@@ -1,0 +1,53 @@
+# === Dependencies ===
+node_modules/
+.pnp
+.pnp.*
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+.npm/
+
+# === Next.js (App Router) & Build ===
+.next/
+out/
+build/
+dist/
+.turbo/
+.vercel/
+
+# === TypeScript ===
+*.tsbuildinfo
+next-env.d.ts
+
+# === Testing & Linters ===
+coverage/
+.nyc_output/
+.eslintcache
+.stylelintcache
+playwright-report/
+test-results/
+
+# === Debug & Logs ===
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# === Environment & Secrets ===
+.env
+.env*.local
+!.env.example
+!.env.template
+
+# === IDEs & OS ===
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+desktop.ini
