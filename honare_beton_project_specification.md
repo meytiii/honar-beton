@@ -1,305 +1,365 @@
 # Honare Beton (هنربتن) — Master Project Specification
 
-## 1. Project Overview & Business Model
+## 1. Executive Summary & Business Model
 
-**Honare Beton (هنربتن)** is a Persian (RTL) B2B/B2C e-commerce and multi-vendor marketplace platform for construction materials in Iran.
+**Honare Beton (هنربتن)**, led by **Eng. Mehdi Sabouri (مهندس مهدی صبوری)**, is a focused, high-trust Persian (RTL) construction materials storefront, cost estimator ("متره و برآورد"), and project/contractor matching platform.
 
-### Core Business Pillars
-1. **First-Party Storefront (Main Admin):** Honare Beton sells its own catalog of construction materials directly to customers, with full control over products, categories, pricing, discounts, custom selling units, and Minimum Order Quantities (MOQ).
-2. **Multi-Vendor Marketplace (Paid Vendor Profiles):** Third-party construction material suppliers/factories contact the Main Admin offline (via WhatsApp or phone), negotiate, and pay a **one-time onboarding fee** based on **tiered plans** (e.g., Basic, Pro, Featured). Once paid, the Main Admin creates and activates the vendor's profile. Vendors receive their own **Vendor Dashboard** to customize their storefront page, manage their products, and track orders/commissions.
-3. **WhatsApp-Coordinated Checkout (Phase 1) & Commission Model:**
-   - Because there is **no online payment gateway (درگاه پرداخت)** in Phase 1, customers add items to a cart and generate a **WhatsApp Order Inquiry**.
-   - **Single-Vendor Cart Rule:** A shopping cart can only contain products from **one seller at a time** (either exclusively Honare Beton or exclusively a single third-party vendor).
-   - **WhatsApp Handoff:** Clicking "Finalize Order via WhatsApp" creates an `Order` record in the database (with status `PENDING_WHATSAPP`) and redirects the customer to the Main Admin's WhatsApp with a pre-filled message containing the Order ID, product links, quantities, units, and estimated total.
-   - **Commission Tracking:** A **fixed global commission percentage** (configurable by the Main Admin) is calculated and logged on every vendor order so the Main Admin can track and settle commissions offline.
-4. **Construction Domain Rules:**
-   - **Custom Units & MOQ:** Products support construction-specific units (Ton, Kg, Bag/کیسه, Cubic Meter/متر مکعب, Square Meter/متر مربع, Pallet/پالت, Piece/عدد) and Minimum Order Quantities.
-   - **Dynamic Price Disclaimer:** Since construction prices fluctuate, the cart and checkout clearly note that final pricing is confirmed by the Main Admin on WhatsApp.
-   - **Heavy Freight (پس‌کرایه / هماهنگی باربری):** Shipping is not auto-calculated; checkout explicitly specifies "Pay on Delivery / Freight Coordination" (پس‌کرایه و هماهنگی باربری).
-5. **No-Code CMS & Content Modules:** The Main Admin can edit homepage hero sections, banners, headings, About Us, Contact info, **Blog/Articles** (for SEO), **FAQ Manager**, and **Project Gallery / Portfolio** without writing code.
+### Strategic Pivot (Budget-Friendly & Single-Owner Controlled)
+Unlike a massive open multi-vendor marketplace (which introduces heavy escrow, vendor self-onboarding, and commission-splitting complexity), **Honare Beton operates as a centralized, admin-curated platform** with **three core business pillars**:
+
+1. **First-Party Construction Materials E-Commerce Store:**
+   - Honare Beton exclusively sells its own construction materials catalog (featuring specialized categories from the visual design: **نانو و پوشش‌ها / KTM Nano**, **افزودنی‌های بتن**, **پودر سنگ**, **سنگ‌های رنگی**, **مصالح پایه**, and **سایر محصولات**).
+   - Supports custom construction selling units (Ton, Kg, Bag, $m^2$, $m^3$, Pallet), Minimum Order Quantities (MOQ), dynamic technical attributes, and **WhatsApp-coordinated checkout** (no payment gateway in Phase 1) with **Pay on Delivery / Freight Coordination (پس‌کرایه / هماهنگی باربری)**.
+
+2. **Interactive Cost & Material Estimator ("متره و برآورد" — inspired by `sivanland.com`):**
+   - Users select building parameters (Project Type e.g., Villa/Apartment/Facade, Area in $m^2$, Number of Floors, Structure Type, Material Quality Tier) and receive an instant **Estimated Cost & Duration Breakdown**.
+   - **Dual Comparison Output:** Shows standard market estimated cost vs. **Execution with Eng. Sabouri & Honare Beton** (highlighting material quality, experience, and cost savings), with direct CTAs to request execution or order the estimated materials.
+
+3. **Employer Project Requests & Admin-Curated Contractor Directory:**
+   - **No public contractor self-registration or complex KYC:** Eng. Sabouri manually adds and manages trusted contractors/master craftsmen (مجریان و استادکاران) and their portfolios from the Admin Panel.
+   - **Lead-Routing Monetization:** Employers (کارفرمایان) register/log in and submit a **Project Execution / Quote Request** (نوع پروژه، متراژ، محل اجرا، توضیحات، نقشه/تصاویر). All project requests go **exclusively to the Main Admin (Eng. Sabouri)**, who reviews the lead and assigns/brokers it offline to himself or one of his vetted contractors.
+
+4. **No-Code CMS, Portfolio, Blog & FAQ:**
+   - Full no-code management for homepage sections, hero banners, **KTM Nano** promotional showcase, **Honare Beton Executed Projects (نمونه‌کارها)**, **SEO Blog/Articles**, and **FAQ Manager**.
 
 ---
 
-## 2. Monorepo Structure & Deployment (ArvanCloud)
+## 2. Visual Blueprint & Homepage Architecture (From Approved UI Mockup)
 
-The entire project lives in a single Git monorepo:
+The frontend layout directly implements the visual structure of the approved UI mockup (branded strictly as **هنربتن — Honare Beton**):
+
+1. **Top Navigation Bar (Sticky, RTL):**
+   - **Right:** Honare Beton Logo & Brand Tagline (`همراه مطمئن پروژه‌های ساختمانی`).
+   - **Center Navigation Links:**
+     - `خانه` (Home)
+     - `محصولات` (Products — with category dropdown)
+     - `متره و برآورد` (Cost & Material Estimator)
+     - `نانو` (KTM Nano Showcase)
+     - `پیمانکاران` (Vetted Contractors Directory)
+     - `نمونه‌کارها` (Executed Projects Portfolio)
+     - `مقالات` (Blog)
+     - `درباره ما` / `تماس` (About & Contact)
+   - **Left:** Live Global Search Bar (`جستجوی محصولات، خدمات و...`), Cart Icon (with badge), and Login / User Panel button.
+
+2. **Hero Section:**
+   - **Headline:** `نیاز پروژه‌ات را ثبت کن؛ تأمین و اجرا را پیگیری کن`
+   - **Subheadline:** `مسیر روشن از ثبت نیاز تا برآورد هزینه، تأمین مصالح و اجرای تخصصی`
+   - **Primary CTAs:**
+     - `ثبت درخواست پروژه` (Opens Employer Project Request form)
+     - `محاسبه هزینه ساخت (متره)` / `استعلام محصول`
+   - **Trust Badges Column:** `کیفیت در ساخت و ساز`, `راهکارهای نوآورانه با فناوری نانو`, `اجرای تخصصی با تیم مهندس صبوری`.
+
+3. **Three Core Pathways ("مسیرهای اصلی"):**
+   - **Card 1 — کارفرما: ثبت پروژه:** Submit project specifications (area, facade/concrete/renovation type) and request execution/pricing (`ثبت پروژه`).
+   - **Card 2 — مجریان و استادکاران:** Browse vetted contractors & master craftsmen curated by Honare Beton (`مشاهده پیمانکاران`).
+   - **Card 3 — فروشگاه مصالح و استعلام:** Browse construction materials, check daily specs, and order via WhatsApp (`مشاهده محصولات`).
+
+4. **Specialized Promotional Banner — `نانو KTM` (Nano Technology Showcase):**
+   - Dark architectural highlight card showcasing KTM Nano products (`مقاومت بیشتر`, `دوام بالاتر`, `راهکارهای نوین برای سازه‌های ماندگار`) with CTA button `استعلام و محصولات نانو`.
+
+5. **Product Catalog Grid ("کاتالوگ محصولات"):**
+   - Clean 6-card visual category grid matching the mockup:
+     1. `نانو و پوشش‌ها` (Nano & Coatings)
+     2. `افزودنی‌های بتن` (Concrete Additives)
+     3. `پودر سنگ` (Stone Powder)
+     4. `سنگ‌های رنگی` (Colored Stones)
+     5. `مصالح پایه` (Base Materials — Cement, Sand, Gravel)
+     6. `سایر محصولات قابل عرضه` (Other Construction Materials)
+
+6. **Honare Beton Portfolio Showcase ("هنر بتن — نمونه‌کارها"):**
+   - Split layout featuring architectural concrete & facade execution gallery cards + `مشاهده نمونه‌کارها` and `درخواست اجرای نما` buttons.
+
+7. **5-Step Collaboration Workflow ("فرآیند همکاری در هنربتن"):**
+   - Horizontal 5-step visual stepper:
+     `۱. ثبت نیاز` $\rightarrow$ `۲. بررسی تخصصی` $\rightarrow$ `۳. ارائه پیشنهاد و برآورد` $\rightarrow$ `۴. توافق` $\rightarrow$ `۵. تأمین، اجرا و پشتیبانی`
+
+8. **About Eng. Mehdi Sabouri & Footer:**
+   - Dedicated dark slate banner introducing **مهدی صبوری (بنیان‌گذار هنربتن)**, his executive background in concrete/facade projects, quality guarantee, direct phone numbers, and clean legal/navigation footer.
+
+---
+
+## 3. Monorepo Structure & Deployment (ArvanCloud)
 
 ```text
 honare-beton/
-├── backend/                 # Django + DRF Backend
-│   ├── config/              # Settings (base, dev, prod), urls, wsgi, asgi
-│   ├── apps/                # Modular Django apps (accounts, catalog, vendors, orders, cms, blog)
+├── backend/                 # Django 5 + Django REST Framework
+│   ├── config/              # settings (base, dev, prod), urls, wsgi
+│   ├── apps/
+│   │   ├── accounts/        # Custom User (Email + Username + Password), Employer profiles
+│   │   ├── catalog/         # Categories, Units, Dynamic Attributes, Products, KTM Nano
+│   │   ├── orders/          # Cart, WhatsApp Checkout Orders, Platform Settings
+│   │   ├── contractors/     # Admin-curated Contractors & Contractor Portfolios
+│   │   ├── projects/        # Employer Project Requests & Admin Lead Workflow
+│   │   ├── estimator/       # Metre & Cost Estimation Formulas & Configs
+│   │   ├── cms/             # SiteConfig, Hero, Sections, Portfolio, FAQs
+│   │   └── blog/            # SEO Blog Categories & Articles
 │   ├── Dockerfile
 │   └── requirements.txt
-├── frontend/                # Next.js (App Router) + TypeScript + Tailwind CSS
+├── frontend/                # Next.js 15 (App Router) + TypeScript + Tailwind CSS
 │   ├── public/
-│   │   └── fonts/           # Locally hosted IRANYekan (.woff2) files
+│   │   └── fonts/iranyekan/ # Locally hosted IRANYekan (.woff2) font files
 │   ├── src/
-│   │   ├── app/             # Next.js App Router pages
-│   │   ├── components/      # Reusable UI, layout, storefront, dashboard components
-│   │   ├── lib/             # API client, auth helpers, WhatsApp link builder
+│   │   ├── app/             # Public pages, Estimator, User Dashboard, Admin Panel
+│   │   ├── components/      # Header, Hero, Pathways, Catalog, Estimator, Modals
+│   │   ├── lib/             # API client, JWT auth, Persian formatters, WhatsApp link builder
 │   │   └── types/           # TypeScript interfaces
 │   ├── Dockerfile
 │   └── package.json
-├── docker-compose.yml       # Local development & production orchestration
-├── nginx/                   # Reverse proxy config (routes /api & /admin to Django, / to Next.js)
-└── HONARE_BETON_SPEC.md     # This specification file
+├── docker-compose.yml       # PostgreSQL, Redis, Django, Next.js
+├── nginx/                   # Reverse proxy (/api & /admin -> Django, / -> Next.js)
+└── HONARE_BETON_SPEC.md     # This specification
 ```
 
-### Deployment Target: ArvanCloud (ابر آروان)
-- **Compute:** ArvanCloud Cloud Server (Ubuntu 22.04/24.04) running Docker & Docker Compose, behind Nginx + ArvanCloud CDN/SSL.
-- **Database:** PostgreSQL 16 (containerized with persistent volume or managed DB).
-- **Media Storage:** **ArvanCloud Object Storage (S3-compatible)** using `django-storages` + `boto3` for all product images, vendor logos, CMS banners, and portfolio photos.
-- **Cache:** Redis (for API caching, rate limiting, and future OTP/Celery queues).
+### Deployment on ArvanCloud (ابر آروان)
+- **Server:** ArvanCloud Linux VPS running Docker & Docker Compose behind Nginx + ArvanCloud CDN/SSL.
+- **Database:** PostgreSQL 16 (persistent Docker volume).
+- **Object Storage:** ArvanCloud S3 (`django-storages` + `boto3`) for product photos, project galleries, contractor portfolios, and CMS banners.
 
 ---
 
 # PART 1: BACKEND SPECIFICATION (`./backend`)
 
-## 1.1 Tech Stack & Libraries
-- **Framework:** Python 3.12+, Django 5.x, Django REST Framework (DRF)
+## 1.1 Tech Stack
+- **Language & Framework:** Python 3.12+, Django 5.x, Django REST Framework (DRF)
 - **Database:** PostgreSQL 16 (`psycopg[binary]`)
-- **Authentication:** `djangorestframework-simplejwt` (JWT Access & Refresh tokens via HTTP-only cookies or Authorization header)
-- **API Documentation:** `drf-spectacular` (Auto-generated OpenAPI 3 / Swagger UI at `/api/docs/`)
-- **Filtering & Search:** `django-filter`, PostgreSQL Full-Text Search
-- **Media & Images:** `Pillow`, `django-storages`, `boto3` (ArvanCloud S3)
-- **CORS:** `django-cors-headers`
-- **Admin Enhancement (Optional):** `django-unfold` (modern RTL-friendly Django Admin fallback alongside the custom frontend Admin Panel)
+- **Authentication:** `djangorestframework-simplejwt` (JWT Access + Refresh tokens)
+- **API Docs:** `drf-spectacular` (OpenAPI 3 / Swagger UI at `/api/docs/`)
+- **Filtering & Search:** `django-filter`, PostgreSQL `SearchVector`
+- **Storage & Media:** `Pillow`, `django-storages`, `boto3` (ArvanCloud S3)
 
-## 1.2 Authentication & Role-Based Access Control (RBAC)
-
-### Phase 1 Auth Flow
+## 1.2 Authentication & User Roles
 - **Registration:** `email` + `username` + `password` (+ `full_name`).
 - **Login:** `username` OR `email` + `password`.
-- **Future-Proofing (Phase 2):** Include nullable `phone_number` (unique when set) and `is_phone_verified` fields on the Custom User model so SMS OTP (e.g., Kavenegar/Melipayamak) can be added later without breaking migrations.
+- **Future-Proofing:** Nullable `phone_number` and `is_phone_verified` fields included on `User` model for Phase 2 SMS OTP.
+- **Roles (Simple & Clean):**
+  1. `USER` (Default — can shop via WhatsApp, use the Cost Estimator, and submit Project Requests as an Employer).
+  2. `ADMIN` (Eng. Sabouri / Staff — full access to Admin Panel, Products, Contractors, Project Leads, Estimator Rates, and CMS).
 
-### User Roles
-1. `CUSTOMER`: Default role. Can browse, manage cart, place WhatsApp orders, view order history, and post reviews/comments.
-2. `VENDOR`: Assigned by the Main Admin when onboarding a paid supplier. Can access `/api/vendor/*` endpoints to edit their own `VendorProfile` and manage their own `Product` catalog.
-3. `ADMIN` (Superuser / Staff): Full access to `/api/admin/*`, CMS management, vendor onboarding/plan assignment, global commission settings, and order status/commission reconciliation.
+## 1.3 Database Models by App
 
-## 1.3 Database Schema & Django Apps
-
-### App 1: `accounts`
+### 1. `accounts`
 - **`User` (extends `AbstractUser`):**
   - `email` (Unique, required)
   - `username` (Unique, required)
   - `full_name` (CharField)
-  - `phone_number` (CharField, nullable, unique, for future OTP)
-  - `is_phone_verified` (Boolean, default=False)
-  - `role` (Choices: `CUSTOMER`, `VENDOR`, `ADMIN`)
-  - `avatar` (ImageField, nullable)
+  - `phone_number` (CharField, nullable — for contact/future OTP)
+  - `company_name` (CharField, nullable — for corporate employers)
+  - `role` (Choices: `USER`, `ADMIN`)
 
-### App 2: `vendors`
-- **`VendorPlan`:**
-  - `name` (e.g., "برنزی", "نقره‌ای", "طلایی / ویژه")
-  - `slug`, `description`, `features` (JSONField list of strings)
-  - `one_time_price` (BigIntegerField — Toman)
-  - `max_products` (IntegerField, nullable for unlimited)
-  - `is_featured_on_home` (Boolean)
-  - `priority_order` (IntegerField)
-- **`VendorProfile`:**
-  - `user` (OneToOneField -> `User`)
-  - `store_name` (CharField, unique)
-  - `slug` (SlugField, unique — used for `/vendors/{slug}`)
-  - `logo`, `banner` (ImageField)
-  - `description` (TextField)
-  - `province`, `city`, `address` (CharField)
-  - `contact_phone`, `whatsapp_number` (CharField)
-  - `plan` (ForeignKey -> `VendorPlan`)
-  - `is_verified` (Boolean — shows verified badge)
-  - `is_active` (Boolean — controlled by Main Admin)
-  - `onboarded_at` (DateTimeField)
-  - `payment_notes` (TextField — Admin's offline payment/negotiation notes)
-
-### App 3: `catalog`
+### 2. `catalog` (First-Party Storefront & KTM Nano)
 - **`Category`:**
-  - `name`, `slug`, `parent` (Self-referential FK for nested categories), `icon`/`image`, `description`, `is_active`, `display_order`
+  - `name`, `slug`, `parent` (Self-FK, nullable), `icon`, `image`, `description`, `is_nano_category` (Boolean — highlights KTM Nano products), `display_order`, `is_active`.
 - **`Unit`:**
-  - `name` (e.g., "تن", "کیلوگرم", "کیسه ۵۰ کیلویی", "متر مکعب", "متر مربع", "پالت", "عدد")
-  - `symbol` (e.g., "ton", "kg", "m³")
+  - `name` (e.g., `تن`, `کیلوگرم`, `کیسه ۵۰ کیلویی`, `متر مکعب`, `متر مربع`, `گالن / لیتر`, `عدد`), `symbol`.
+- **`CategoryAttribute`:**
+  - Defines dynamic technical specs per category (e.g., for Cement: `تیپ`, `مقاومت فشاری`; for Nano Coatings: `میزان پوشش‌دهی`, `نوع سطح`).
 - **`Product`:**
-  - `vendor` (ForeignKey -> `VendorProfile`, **nullable**: `NULL` means the product belongs directly to **Honare Beton / Main Admin**)
-  - `category` (ForeignKey -> `Category`)
-  - `title`, `slug` (unique)
-  - `sku` (CharField, unique)
-  - `short_description`, `full_description` (Rich text / HTML)
-  - `specifications` (JSONField — e.g., `{"عیار": "400", "وزن": "50 کیلوگرم", "استاندارد": "ISIRI"}`)
-  - `unit` (ForeignKey -> `Unit`)
+  - `category` (FK -> `Category`)
+  - `title`, `slug` (unique), `sku` (unique)
+  - `short_description`, `full_description` (Rich HTML)
+  - `specifications` (JSONField — key-value technical attributes)
+  - `unit` (FK -> `Unit`)
   - `min_order_quantity` (DecimalField, default=1 — MOQ)
-  - `price` (BigIntegerField — Toman; nullable if "Call for Price" only)
+  - `price` (BigIntegerField — Toman, nullable if inquiry-only)
   - `discount_price` (BigIntegerField, nullable)
   - `is_call_for_price` (Boolean, default=False)
-  - `stock_status` (Choices: `IN_STOCK`, `LOW_STOCK`, `OUT_OF_STOCK`, `PRE_ORDER`)
-  - `is_active` (Boolean), `is_featured` (Boolean)
-  - `created_at`, `updated_at`
+  - `is_nano_product` (Boolean, default=False — links to KTM Nano section)
+  - `datasheet_pdf` (FileField, nullable — technical catalog/datasheet)
+  - `stock_status` (Choices: `IN_STOCK`, `LOW_STOCK`, `OUT_OF_STOCK`, `CUSTOM_ORDER`)
+  - `is_featured`, `is_active`, `created_at`, `updated_at`.
 - **`ProductImage`:**
-  - `product` (FK -> `Product`), `image` (ImageField), `alt_text`, `is_primary` (Boolean), `order` (Integer)
+  - `product` (FK), `image`, `alt_text`, `is_primary`, `order`.
 
-### App 4: `orders`
-- **`PlatformSettings` (Singleton Model):**
-  - `global_commission_rate` (DecimalField, e.g., `5.00` for 5%)
-  - `admin_whatsapp_number` (CharField — e.g., `989123456789`)
-  - `whatsapp_message_template` (TextField)
-  - `freight_disclaimer_text` (TextField — e.g., "هزینه حمل و نقل به صورت پس‌کرایه و با هماهنگی باربری محاسبه می‌گردد.")
+### 3. `orders` (Cart & WhatsApp Inquiry Checkout)
+- **`PlatformSettings` (Singleton):**
+  - `admin_whatsapp_number` (CharField — e.g., `989124820414`)
+  - `admin_phone_number` (CharField — e.g., `02128423272`)
+  - `whatsapp_order_template` (TextField)
+  - `freight_disclaimer` (TextField — default: `"ارسال بار به صورت پس‌کرایه و با هماهنگی باربری انجام می‌شود. قیمت نهایی در واتساپ تایید می‌گردد."`)
 - **`Cart` & `CartItem`:**
-  - `Cart`: `user` (OneToOneField -> `User`, or `session_key` for guests), `vendor` (FK -> `VendorProfile`, nullable — tracks the active seller of the cart).
-  - **Strict Validation Rule:** When adding a `Product` to `Cart`:
-    - If cart is empty, set `cart.vendor = product.vendor` (which is `None` for Honare Beton).
-    - If cart is non-empty and `product.vendor != cart.vendor`, return `400 Bad Request` with a clear error code (`MIXED_VENDOR_CART`) prompting the frontend to ask the user if they want to clear the current cart to switch sellers.
-  - `CartItem`: `cart`, `product`, `quantity` (must be `>= product.min_order_quantity`).
+  - `Cart`: `user` (OneToOne -> `User`, nullable) or `session_key` (for guest carts before login/checkout).
+  - `CartItem`: `cart` (FK), `product` (FK), `quantity` (validated `>= product.min_order_quantity`).
 - **`Order`:**
-  - `order_code` (Unique short code, e.g., `HB-1405-0042`)
-  - `customer` (FK -> `User`, nullable for guest inquiries if allowed, or required)
-  - `vendor` (FK -> `VendorProfile`, nullable — `None` = Honare Beton direct sale)
+  - `order_code` (Unique, e.g., `HB-1405-1024`)
+  - `customer` (FK -> `User`, nullable if guest submits name + phone)
+  - `customer_name`, `customer_phone`, `delivery_city`, `customer_note`
   - `status` (Choices: `PENDING_WHATSAPP`, `NEGOTIATING`, `CONFIRMED`, `DISPATCHED`, `COMPLETED`, `CANCELLED`)
   - `estimated_subtotal` (BigIntegerField)
-  - `final_agreed_amount` (BigIntegerField, nullable — entered by Admin after WhatsApp negotiation)
-  - `commission_rate_snapshot` (DecimalField — copied from `PlatformSettings` at order creation)
-  - `commission_amount` (BigIntegerField — auto-calculated on `final_agreed_amount` for vendor orders)
-  - `commission_settled` (Boolean, default=False)
-  - `shipping_method` (Default: `FREIGHT_PAY_ON_DELIVERY` — پس‌کرایه / هماهنگی باربری)
-  - `customer_note`, `admin_internal_note` (TextField)
-  - `payment_gateway_ref` (CharField, nullable — reserved for Phase 2 Zarinpal/Zibal integration)
-  - `created_at`, `updated_at`
+  - `final_agreed_amount` (BigIntegerField, nullable)
+  - `shipping_method` (Default: `PAY_ON_DELIVERY_FREIGHT` — پس‌کرایه)
+  - `admin_note` (TextField)
+  - `payment_gateway_ref` (CharField, nullable — reserved for future Zarinpal integration)
+  - `created_at`, `updated_at`.
 - **`OrderItem`:**
-  - `order` (FK -> `Order`), `product` (FK -> `Product`), `product_title_snapshot`, `unit_name_snapshot`, `quantity`, `unit_price_snapshot`
+  - `order` (FK), `product` (FK), `product_title_snapshot`, `unit_snapshot`, `quantity`, `unit_price_snapshot`.
 
-### App 5: `cms` (No-Code Content Management)
-- **`SiteConfig` (Singleton):** Site title, meta description, logo, favicon, footer text, phone, email, address, working hours, social links (WhatsApp, Instagram, Telegram, LinkedIn), eNamad/trust badge HTML snippets.
-- **`PageSection`:** Key-value / structured blocks for homepage & static pages (`hero_section`, `about_us`, `why_honare_beton`, `vendor_cta_banner`, `contact_page`). Contains `key`, `title`, `subtitle`, `body_html`, `image`, `cta_text`, `cta_link`, `extra_data` (JSONField), `is_active`.
-- **`HeroBanner`:** Slider/banner items (`title`, `subtitle`, `desktop_image`, `mobile_image`, `link_url`, `order`, `is_active`).
-- **`FAQ`:** `question`, `answer`, `category` (e.g., "خرید و سفارش", "فروشندگان", "ارسال و باربری"), `order`, `is_active`.
-- **`ProjectPortfolio`:** `title`, `slug`, `client_name`, `location`, `completion_date`, `summary`, `description`, `cover_image`, `materials_used` (M2M -> `Product`), `is_featured`.
-- **`ProjectImage`:** Gallery images for each `ProjectPortfolio`.
+### 4. `contractors` (Admin-Curated Directory — No Self-Registration)
+- **`ContractorSpecialty`:**
+  - `name` (e.g., `اجرای نمای بتنی و اکسپوز`, `اجرای پوشش‌های نانو`, `اسکلت بتنی و قالب‌بندی`, `کف‌سازی صنعتی`, `بازسازی و مقاوم‌سازی`), `slug`, `icon`.
+- **`Contractor`:**
+  - Managed **exclusively by Main Admin (Eng. Sabouri)**:
+  - `full_name` (or Team/Company Name), `slug` (unique)
+  - `avatar`, `cover_image`
+  - `specialties` (M2M -> `ContractorSpecialty`)
+  - `experience_years` (IntegerField)
+  - `completed_projects_count` (IntegerField)
+  - `province`, `city`
+  - `bio` (TextField — resume & background)
+  - `internal_phone` (CharField — **hidden from public API**; only visible to Main Admin so leads route through Eng. Sabouri!)
+  - `is_sabouri_team` (Boolean — highlights Eng. Sabouri's own execution team)
+  - `is_featured`, `is_active`, `display_order`.
+- **`ContractorPortfolio`:**
+  - `contractor` (FK -> `Contractor`), `title`, `location`, `area_sqm`, `year`, `description`, `cover_image`.
+- **`ContractorPortfolioImage`:**
+  - `portfolio` (FK), `image`, `caption`.
 
-### App 6: `blog`
-- **`BlogCategory`:** `name`, `slug`
-- **`BlogPost`:** `title`, `slug`, `author` (FK -> `User`), `category`, `cover_image`, `excerpt`, `content` (Rich HTML/Markdown), `meta_title`, `meta_description`, `tags`, `is_published`, `published_at`, `views_count`.
+### 5. `projects` (Employer Project Requests -> Admin Lead Inbox)
+- **`ProjectRequest`:**
+  - Submitted by Employers (`USER`) via form:
+  - `request_code` (Unique, e.g., `PRJ-1405-088`)
+  - `employer` (FK -> `User`, nullable for guest quick-inquiry with phone)
+  - `contact_name`, `contact_phone`
+  - `title` (e.g., `اجرای نمای بتنی ساختمان ۴ طبقه`)
+  - `specialty` (FK -> `ContractorSpecialty`)
+  - `preferred_contractor` (FK -> `Contractor`, nullable — if the employer clicked "درخواست اجرا" on a specific contractor's page or selected Eng. Sabouri)
+  - `province`, `city`, `address`
+  - `area_sqm` (DecimalField — متراژ بنا/کار)
+  - `estimated_budget` (BigIntegerField, nullable)
+  - `expected_start_date` (CharField / DateField, nullable)
+  - `description` (TextField)
+  - `status` (Choices: `NEW`, `REVIEWING`, `CONTACTED_EMPLOYER`, `ASSIGNED_TO_CONTRACTOR`, `IN_PROGRESS`, `COMPLETED`, `REJECTED`)
+  - `assigned_contractor` (FK -> `Contractor`, nullable — set internally by Admin)
+  - `admin_notes` (TextField — internal brokering notes)
+  - `created_at`, `updated_at`.
+- **`ProjectRequestAttachment`:**
+  - `project_request` (FK), `file` (Images, PDFs, AutoCAD/ZIP plans), `uploaded_at`.
 
-## 1.4 Core REST API Endpoints
+### 6. `estimator` (Cost & Material Calculator — "متره و برآورد")
+- **`EstimatorConfig` (Admin-Configurable Rates):**
+  - Allows Eng. Sabouri to update base construction rates per $m^2$ without touching code when market prices change:
+  - `project_type` (Choices: `VILLA`, `APARTMENT`, `FACADE_CONCRETE`, `NANO_INSULATION`, `RENOVATION`)
+  - `structure_type` (Choices: `CONCRETE`, `STEEL`, `MASONRY`, `NOT_APPLICABLE`)
+  - `quality_tier` (Choices: `ECONOMIC`, `STANDARD`, `LUXURY`)
+  - `market_base_cost_per_sqm` (BigIntegerField — Toman per $m^2$ in general market)
+  - `honare_beton_cost_per_sqm` (BigIntegerField — Toman per $m^2$ when executed with Eng. Sabouri & Honare Beton)
+  - `base_duration_days_per_100sqm` (IntegerField)
+  - `material_ratios` (JSONField — e.g., estimated bags of cement, kg of nano coating, or stone powder per $m^2$, linked to `Product` IDs).
 
-| Domain | Endpoints | Access |
+### 7. `cms` & `blog` (No-Code Site Management)
+- **`SiteConfig` (Singleton):** Site name, logo, favicon, founder section (`درباره مهدی صبوری` text, photo, highlights), phone, WhatsApp, address, social links, footer text.
+- **`HeroSection` (Singleton/List):** Main headline, subheadline, background image, primary/secondary CTA labels & links, 3 trust badges.
+- **`PromoBanner`:** Dedicated banners such as the **KTM Nano** banner (`title`, `subtitle`, `bullet_points`, `cta_text`, `cta_link`, `image`, `is_active`).
+- **`PortfolioProject` (Honare Beton's Own Executed Works):** `title`, `slug`, `client_name`, `location`, `area_sqm`, `execution_type`, `description`, `cover_image`, `materials_used` (M2M -> `Product`), `is_featured`.
+- **`PortfolioProjectImage`:** Gallery images for Honare Beton's portfolio.
+- **`FAQ`:** `question`, `answer`, `category`, `order`, `is_active`.
+- **`BlogCategory` & `BlogPost`:** `title`, `slug`, `category`, `cover_image`, `excerpt`, `content` (Rich HTML), `meta_title`, `meta_description`, `is_published`, `published_at`.
+
+## 1.4 Key REST API Endpoints
+
+| Module | Endpoints | Access |
 | :--- | :--- | :--- |
 | **Auth** | `POST /api/auth/register/`, `POST /api/auth/login/`, `POST /api/auth/refresh/`, `GET/PATCH /api/auth/me/` | Public / Auth |
-| **Catalog** | `GET /api/products/`, `GET /api/products/{slug}/`, `GET /api/categories/`, `GET /api/units/` | Public |
-| **Vendors** | `GET /api/vendors/`, `GET /api/vendors/{slug}/`, `GET /api/vendor-plans/` | Public |
-| **Cart & Orders** | `GET /api/cart/`, `POST /api/cart/items/`, `PATCH/DELETE /api/cart/items/{id}/`, `POST /api/cart/clear/`, `POST /api/orders/whatsapp-checkout/`, `GET /api/orders/my/` | Auth |
-| **CMS & Blog** | `GET /api/cms/config/`, `GET /api/cms/sections/`, `GET /api/cms/banners/`, `GET /api/cms/faqs/`, `GET /api/cms/projects/`, `GET /api/blog/posts/`, `GET /api/blog/posts/{slug}/` | Public |
-| **Vendor Panel** | `GET/PATCH /api/vendor/profile/`, `CRUD /api/vendor/products/`, `GET /api/vendor/orders/`, `GET /api/vendor/stats/` | `VENDOR` only |
-| **Admin & CMS Panel** | `CRUD /api/admin/products/`, `CRUD /api/admin/vendors/`, `CRUD /api/admin/vendor-plans/`, `CRUD /api/admin/orders/`, `PATCH /api/admin/settings/`, `CRUD /api/admin/cms/*`, `CRUD /api/admin/blog/*` | `ADMIN` only |
+| **Catalog** | `GET /api/products/`, `GET /api/products/{slug}/`, `GET /api/categories/`, `GET /api/nano-products/` | Public |
+| **Cart & Orders** | `GET /api/cart/`, `POST /api/cart/items/`, `PATCH/DELETE /api/cart/items/{id}/`, `POST /api/orders/whatsapp-checkout/`, `GET /api/orders/my/` | Public (Session) / Auth |
+| **Estimator** | `GET /api/estimator/options/`, `POST /api/estimator/calculate/` | Public |
+| **Contractors** | `GET /api/contractors/`, `GET /api/contractors/{slug}/`, `GET /api/specialties/` | Public (Phone hidden) |
+| **Projects** | `POST /api/projects/requests/`, `GET /api/projects/my-requests/` | Auth (or Guest w/ Phone) |
+| **CMS & Blog** | `GET /api/cms/home/`, `GET /api/cms/portfolio/`, `GET /api/cms/faqs/`, `GET /api/blog/posts/`, `GET /api/blog/posts/{slug}/` | Public |
+| **Admin Panel** | `CRUD /api/admin/products/`, `CRUD /api/admin/orders/`, `CRUD /api/admin/contractors/`, `CRUD /api/admin/project-requests/`, `CRUD /api/admin/estimator-configs/`, `CRUD /api/admin/cms/*`, `CRUD /api/admin/blog/*` | `ADMIN` only |
 
 ---
 
 # PART 2: FRONTEND SPECIFICATION (`./frontend`)
 
-## 2.1 Recommended Tech Stack
+## 2.1 Tech Stack
 - **Framework:** **Next.js 15+ (App Router)** with **TypeScript**
-  - *Why Next.js?* Essential for **SEO** (SSR/ISR for product pages, vendor pages, and Persian blog articles), fast initial loads on Iranian networks, and clean separation of public storefront vs. authenticated dashboards.
-- **Styling:** **Tailwind CSS v4** with full **RTL (`dir="rtl"`)** support.
-- **UI Components:** **shadcn/ui** (built on Radix UI primitives — accessible, customizable, RTL-compatible) + **Lucide React** icons.
-- **State & Data Fetching:** **TanStack Query (React Query)** for server state + **Zustand** for lightweight UI/Cart state.
-- **Forms & Validation:** **React Hook Form** + **Zod**.
-- **Rich Text Editor (for Admin CMS & Blog):** **Tiptap** (with RTL direction support).
+- **Styling:** **Tailwind CSS v4** (`dir="rtl"` native layout)
+- **UI Components:** **shadcn/ui** + **Lucide React** icons
+- **Data Fetching:** **TanStack Query (React Query)**
+- **State Management:** **Zustand** (Cart drawer & Estimator state)
+- **Forms & Validation:** **React Hook Form** + **Zod**
+- **Rich Text Editor (Admin CMS & Blog):** **Tiptap** (RTL enabled)
 
 ## 2.2 Typography & Localization (Strictly Persian RTL)
-- **Direction:** `<html lang="fa" dir="rtl">` globally.
-- **Font:** Local **IRANYekan** (`.woff2` files stored in `./frontend/public/fonts/iranyekan/` and loaded via `next/font/local` for zero layout shift and zero external CDN dependency).
-  - Weights: Light (`300`), Regular (`400`), Medium (`500`), Bold (`700`), ExtraBold (`800`).
-- **Numbers & Currency:** Format all prices with Persian digits and thousand separators (e.g., `۱۲,۵۰۰,۰۰۰ تومان`). Use `fa-IR` locale and Jalali (Shamsi) dates (via `dayjs` + `jalaliday` or `Intl.DateTimeFormat('fa-IR')`).
+- **HTML Root:** `<html lang="fa" dir="rtl">`
+- **Local Font:** **IRANYekan** (`.woff2` files located in `./frontend/public/fonts/iranyekan/`) loaded via `next/font/local` (`300`, `400`, `500`, `700`, `800`).
+- **Formatting:** Persian numerals (`۰-۹`), Toman currency (`تومان`), and Jalali/Shamsi dates (`۱۴۰۵/۰۹/۱۹`).
 
-## 2.3 Design System, Theme & Color Palette
-Inspired by modern B2B Iranian construction platforms (`toseesakhteman.com`) and industrial concrete aesthetics: clean, high-trust, structured card grids, generous whitespace, and clear visual hierarchy.
+## 2.3 Design System & Color Palette (Extracted from Approved Mockup)
 
-### Color Palette (Light Mode Primary)
+The UI mockup uses a sophisticated **Architectural Petrol-Teal & Slate** palette paired with warm concrete surfaces and crisp white cards:
+
 | Role | Name | Hex Code | Usage |
 | :--- | :--- | :--- | :--- |
-| **Primary Brand** | Industrial Slate Navy | `#1E293B` | Headers, primary buttons, footer, strong headings |
-| **Secondary / Concrete** | Architectural Concrete | `#475569` | Secondary text, borders, subheadings, icons |
-| **Accent / CTA** | Construction Amber | `#F59E0B` | Primary CTAs, "Verified Vendor" badges, highlights, discounts |
-| **Accent Hover** | Deep Amber | `#D97706` | Hover state for primary CTAs |
-| **WhatsApp Action** | WhatsApp Green | `#16A34A` | "ثبت سفارش در واتساپ" (WhatsApp Checkout) button |
-| **Background (Page)** | Crisp Off-White | `#F8FAFC` | Main page background |
-| **Surface (Cards)** | Pure White | `#FFFFFF` | Product cards, vendor cards, dashboard widgets |
-| **Border / Divider** | Concrete Mist | `#E2E8F0` | Card borders, table dividers, input outlines |
-| **Text Primary** | Charcoal Ink | `#0F172A` | Body copy and titles |
-| **Text Muted** | Cool Gray | `#64748B` | Captions, metadata, placeholders |
-| **Semantic** | Success / Warning / Error | `#10B981` / `#F59E0B` / `#EF4444` | Stock status, MOQ alerts, form validation |
+| **Primary Brand** | Deep Architectural Teal | `#1B4965` | Primary buttons (`ثبت درخواست پروژه`), active badges, section accents |
+| **Primary Dark** | Midnight Petrol Slate | `#0F293A` | Top Navigation Bar, KTM Nano banner, Founder/Footer dark section |
+| **Secondary Accent** | Construction Gold / Amber | `#D97706` / `#F59E0B` | Highlights, Eng. Sabouri recommended badge, discount tags |
+| **WhatsApp Action** | WhatsApp Green | `#16A34A` | `تکمیل و ارسال سفارش به واتساپ` checkout CTA |
+| **Page Background** | Warm Architectural Gray | `#F4F6F8` | Main canvas background |
+| **Surface / Cards** | Pure White | `#FFFFFF` | Pathway cards, Product category cards, Estimator box |
+| **Subtle Surface** | Soft Concrete Tint | `#E2E8F0` | Card borders, step connectors, table headers |
+| **Text Primary** | Charcoal Slate | `#1E293B` | Headings and primary body copy |
+| **Text Muted** | Cool Concrete Gray | `#64748B` | Subtitles, unit labels, metadata |
 
-### UI/UX Principles
-- **Structured B2B Cards:** Clean white cards with `1px solid #E2E8F0`, `rounded-xl`, subtle hover elevation, clear unit & MOQ badges (e.g., `حداقل سفارش: ۵ تن`).
-- **Mobile-First Responsive:** Sticky bottom bar on mobile product pages showing price + "افزودن به سبد خرید" (Add to Cart).
+## 2.4 Frontend Pages & Interactive Modules
 
-## 2.4 Page-by-Page Architecture
+### 1. Homepage (`/`)
+- Renders all 8 visual sections from the mockup dynamically via `/api/cms/home/`:
+  - Hero with dual CTAs (`ثبت درخواست پروژه` & `استعلام محصول / متره`)
+  - 3 Core Pathway Cards (`کارفرما: ثبت پروژه`, `مجریان و استادکاران`, `تأمین مصالح و فروشگاه`)
+  - `نانو KTM` dark promotional card
+  - 6-item `کاتالوگ محصولات` category grid
+  - `هنر بتن` executed projects showcase
+  - 5-step horizontal collaboration timeline (`فرآیند همکاری در هنربتن`)
+  - `درباره مهدی صبوری` founder & trust banner + footer.
 
-### A. Public Storefront & Content Pages
-1. **Homepage (`/`):** (All text/banners powered by CMS API)
-   - Sticky Header: Logo, Mega-menu of Material Categories, Search Bar, Cart Icon (with item count), Login/Dashboard button.
-   - Hero Section: Value proposition, CTA buttons ("مشاهده محصولات", "ثبت‌نام فروشندگان").
-   - Category Grid: Quick-access cards for Cement, Concrete, Steel, Blocks, Insulation, etc.
-   - Featured Honare Beton Products Carousel.
-   - **Active Verified Vendors / Factories Grid** (inspired by `toseesakhteman.com` — logo, city/province, verified badge, link to vendor page).
-   - **Vendor Onboarding & Plans Section:** Displays the tiered one-time plans + direct WhatsApp button to negotiate with Main Admin.
-   - **Project Gallery / Portfolio Showcase:** Highlighted construction projects supplied by Honare Beton.
-   - **Latest Blog Articles** (3–4 cards for SEO & industry authority).
-   - **FAQ Accordion** (collapsible common questions).
-   - **Rich Footer:** About snippet, quick links, contact info, working hours, social links, trust badges.
-2. **Product Catalog (`/products` & `/categories/[slug]`):**
-   - Sidebar filters: Category, Seller (Honare Beton vs. Specific Vendor), Price Range, Unit Type, Stock Status.
-   - Sort by: Newest, Lowest Price, Highest Price, Featured.
-3. **Product Detail Page (`/products/[slug]`):**
-   - Image gallery with zoom.
-   - Seller badge (Honare Beton Official OR Vendor Name + Link to Vendor Storefront).
-   - Price per unit (or "استعلام قیمت") + Discount badge.
-   - Quantity selector enforcing `min_order_quantity` (MOQ) with unit label.
-   - Freight notice badge: *"ارسال به صورت پس‌کرایه و با هماهنگی باربری"*.
-   - Technical specifications table, full description, related products.
-4. **Vendors Directory (`/vendors`) & Vendor Storefront (`/vendors/[slug]`):**
-   - Vendor banner, logo, verified badge, province/city, description, and a filtered grid of that vendor's products.
-5. **Cart & WhatsApp Checkout (`/cart`):**
-   - Displays active seller name (Honare Beton or specific Vendor).
-   - List of items with MOQ-validated quantity controls.
-   - Clear notice: *"قیمت نهایی و هزینه باربری (پس‌کرایه) پس از ارسال سفارش در واتساپ توسط کارشناسان هنربتن تایید می‌گردد."*
-   - Primary green button: **"تکمیل و ارسال سفارش به واتساپ ادمین"**.
-   - On click: calls `POST /api/orders/whatsapp-checkout/`, receives `order_code` and formatted WhatsApp URL (`https://wa.me/{admin_whatsapp}?text=...`), clears cart, shows Order Confirmation screen, and opens WhatsApp.
-6. **Blog (`/blog` & `/blog/[slug]`):** SEO-optimized articles with `generateMetadata`, OpenGraph tags, and structured JSON-LD (`Article` schema).
-7. **Project Gallery (`/projects` & `/projects/[slug]`):** Portfolio showcase with photo galleries and linked materials used.
-8. **Static CMS Pages:** `/about`, `/contact`, `/faq`, `/become-a-vendor` (explains plans + WhatsApp contact).
-9. **Auth Pages:** `/login`, `/register`.
+### 2. Cost & Material Estimator (`/metre` — "متره و برآورد هزینه ساخت")
+- Inspired by `sivanland.com/metre`:
+  - **Step 1 (Inputs):** Project Type (ویلایی / آپارتمان / اجرای نما / پوشش نانو / بازسازی), Area ($m^2$ slider + numeric input), Floors, Structure Type, Quality Tier.
+  - **Step 2 (Instant Results Dashboard):**
+    - **Comparison Card 1:** Estimated General Market Cost (`برآورد هزینه در بازار آزاد`) + Estimated Timeline.
+    - **Comparison Card 2 (Highlighted):** **Execution with Eng. Mehdi Sabouri & Honare Beton (`اجرا با مهندس صبوری و تیم هنربتن`)** — shows optimized cost, material guarantee, and 1-click button: **"درخواست اجرا با مهندس صبوری"** (pre-fills the Employer Project Request form with all estimator specs!).
+    - **Estimated Materials List:** Auto-calculated quantities of Honare Beton products needed (e.g., bags of cement, gallons of KTM Nano) with 1-click **"افزودن مصالح برآورد شده به سبد خرید"**.
 
-### B. Vendor Panel (`/vendor-panel/*`)
-Accessible only to authenticated users with role `VENDOR`:
-- **Dashboard Overview:** Total products, total WhatsApp orders received, plan status & product limit usage.
-- **My Store Profile:** Edit store name, logo, banner, description, address, contact info.
-- **My Products:** Create, edit, delete products (with custom units, MOQ, specs, images). Enforces `max_products` limit from their assigned plan.
-- **My Orders & Commissions:** Read-only table of orders placed for their products, showing order status, final agreed amount, and Honare Beton's commission.
+### 3. Storefront & Product Pages (`/products`, `/products/[slug]`, `/nano`)
+- **Catalog (`/products`):** Filter by Category (including the 6 main categories), KTM Nano toggle, Price Range, Stock Status.
+- **Product Detail (`/products/[slug]`):**
+  - Gallery, technical specs table, downloadable PDF datasheet, MOQ-enforced quantity selector (`حداقل سفارش: X تن/کیسه`), freight notice (`ارسال به صورت پس‌کرایه و هماهنگی باربری`), and **Add to Cart**.
+- **Dedicated KTM Nano Page (`/nano`):** Technical overview of nano construction coatings/additives + filtered Nano catalog + direct WhatsApp consultation button.
 
-### C. Super Admin & CMS Panel (`/admin-panel/*`)
-Accessible only to authenticated users with role `ADMIN`:
-- **Dashboard Overview:** Platform KPIs (total orders, Honare Beton sales vs. Vendor sales, pending commissions, active vendors).
-- **Honare Beton Products & Categories:** Full CRUD for first-party products, categories, discounts, and selling units.
-- **Vendor Management:**
-  - Create/activate vendor accounts after offline payment, assign `VendorPlan`, toggle `is_verified` / `is_active`, log offline payment notes.
-  - Manage Vendor Plans (tiers, prices, features).
-- **Order & Commission Manager:**
-  - View all WhatsApp orders (filter by Honare Beton vs. Vendor).
-  - Update order status (`NEGOTIATING`, `CONFIRMED`, `COMPLETED`, etc.), enter `final_agreed_amount`, and mark vendor commissions as settled.
-- **No-Code CMS Manager:**
-  - **Site Settings:** Logo, contact info, Admin WhatsApp number, global commission percentage, freight disclaimer.
-  - **Homepage & Page Sections:** Visual form to edit hero text, banners, About Us, and section headings.
-  - **Blog Manager:** Create/edit/publish SEO articles with Tiptap rich text editor.
-  - **FAQ Manager:** Add/edit/reorder FAQs.
-  - **Project Gallery Manager:** Upload portfolio projects and galleries.
+### 4. Cart & WhatsApp Checkout (`/cart`)
+- Reviews selected Honare Beton items, quantities, and estimated subtotal.
+- Displays freight & price-fluctuation notice (`قیمت نهایی و کرایه حمل در واتساپ توسط کارشناسان هنربتن تایید می‌شود`).
+- **Checkout Action:** Submits `POST /api/orders/whatsapp-checkout/`, generates `order_code`, and redirects to `https://wa.me/989124820414?text=...` with a clean Persian summary of the order and product links.
+
+### 5. Vetted Contractors Directory (`/contractors` & `/contractors/[slug]`)
+- **Directory (`/contractors`):** Filter by Specialty (`نما`, `بتن اکسپوز`, `نانو`, `سفت‌کاری`, etc.) and City. Highlights **تیم اجرایی مهندس صبوری** at the top.
+- **Contractor Profile (`/contractors/[slug]`):** Displays bio, years of experience, completed projects count, specialties, and portfolio photo gallery. **No direct contractor phone number is exposed**—instead, a prominent **"درخواست اجرای پروژه با این مجری"** button submits a Project Request directly to Eng. Sabouri's Admin Inbox with `preferred_contractor` pre-selected.
+
+### 6. Employer Project Request Form (`/projects/new`) & User Dashboard (`/dashboard`)
+- **Project Request Form:** Clean multi-step or structured form (Project Title, Specialty, Area $m^2$, City/Location, Budget, Description, File Upload for plans/photos).
+- **User Dashboard (`/dashboard`):**
+  - `پروژه‌های من` (Track submitted project requests & status updates from Admin)
+  - `سفارش‌های من` (View past WhatsApp product orders)
+  - `اطلاعات حساب` (Edit profile & password).
+
+### 7. Honare Beton Portfolio (`/portfolio` & `/portfolio/[slug]`), Blog (`/blog`), FAQ (`/faq`), About & Contact (`/about`, `/contact`)
+- Full SEO metadata (`generateMetadata`), JSON-LD structured data, and responsive RTL layouts.
+
+### 8. Super Admin & CMS Panel (`/admin-panel/*`)
+Accessible only to `ADMIN` (Eng. Sabouri):
+- **Dashboard:** KPIs (New Project Requests, WhatsApp Orders, Active Products, Curated Contractors).
+- **Project Leads Inbox (`درخواست‌های پروژه کارفرمایان`):** View all incoming employer requests, download attached plans, update status, and assign internally to a contractor.
+- **Contractors Manager (`مدیریت پیمانکاران`):** Manually add/edit contractors, store their private phone numbers internally, and upload their portfolios.
+- **Storefront Manager:** Manage Categories, Products, KTM Nano items, Units, MOQ, Discounts, and WhatsApp Orders.
+- **Estimator Manager (`تنظیمات متره و برآورد`):** Update per-$m^2$ market rates, Honare Beton rates, and material consumption formulas anytime.
+- **No-Code CMS & Blog:** Edit Hero text/images, KTM Nano banner, Founder bio, Honare Beton Portfolio, FAQs, and SEO Blog articles.
 
 ---
 
-## 3. Implementation Roadmap (Recommended Phases)
+## 4. Development Phases (Budget-Optimized)
 
-1. **Phase 1 (Foundation):** Monorepo setup, Docker Compose (PostgreSQL + Redis), Django project & Custom User Auth, Next.js + Tailwind RTL + local `IRANYekan` font setup.
-2. **Phase 2 (Core Marketplace):** Catalog (Categories, Units, MOQ, Products), Vendor Profiles & Plans, Single-Vendor Cart, and WhatsApp Checkout flow.
-3. **Phase 3 (Panels & CMS):** Vendor Panel, Super Admin Panel, No-Code CMS, Blog, FAQ, and Project Gallery.
-4. **Phase 4 (Deployment & SEO):** ArvanCloud S3 media integration, Nginx reverse proxy, SSR/SEO metadata & sitemaps, production launch.
-5. **Phase 5 (Future Enhancements — Post-Launch):**
-   - Iranian Payment Gateway integration (Zarinpal / Zibal).
-   - Mobile Number + SMS OTP authentication (Kavenegar / Melipayamak).
-   - Automated recurring vendor subscriptions.
+1. **Phase 1 — Core Infrastructure & Storefront:** Monorepo setup, Django models + DRF APIs, Next.js RTL + local `IRANYekan` theme matching the mockup, Product Catalog, KTM Nano page, and WhatsApp Cart Checkout.
+2. **Phase 2 — Cost Estimator & Project/Contractor System:** Interactive `متره و برآورد` calculator, Employer Project Request workflow, and Admin-curated Contractors directory & portfolios.
+3. **Phase 3 — Admin Panel, CMS & Blog:** Full custom Admin Dashboard, No-Code CMS editors, Portfolio manager, FAQ, and SEO Blog.
+4. **Phase 4 — ArvanCloud Deployment:** Docker Compose production build, ArvanCloud S3 media storage, Nginx + SSL configuration, and SEO sitemap submission.
