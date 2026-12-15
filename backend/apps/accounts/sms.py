@@ -20,12 +20,18 @@ class SMSProvider(ABC):
     def send_otp(self, phone_number: str, code: str) -> None:
         raise NotImplementedError
 
+    def send_message(self, phone_number: str, message: str) -> None:
+        raise SMSDeliveryError("This SMS provider does not support generic messages.")
+
 
 class ConsoleSMSProvider(SMSProvider):
     """Development mock provider. Logs the OTP instead of sending an SMS."""
 
     def send_otp(self, phone_number: str, code: str) -> None:
         logger.info("Mock OTP for %s: %s", phone_number, code)
+
+    def send_message(self, phone_number: str, message: str) -> None:
+        logger.info("Mock SMS for %s: %s", phone_number, message)
 
 
 class SmsIrProvider(SMSProvider):
@@ -38,6 +44,12 @@ class SmsIrProvider(SMSProvider):
         self.timeout = settings.SMS_REQUEST_TIMEOUT_SECONDS if timeout is None else timeout
 
     def send_otp(self, phone_number: str, code: str) -> None:
+        self._send_bulk(phone_number, f"کد تایید هنر بتن: {code}")
+
+    def send_message(self, phone_number: str, message: str) -> None:
+        self._send_bulk(phone_number, message)
+
+    def _send_bulk(self, phone_number: str, message_text: str) -> None:
         if not self.api_key or not self.line_number:
             raise SMSDeliveryError("sms.ir credentials are not configured.")
 
@@ -47,7 +59,7 @@ class SmsIrProvider(SMSProvider):
                 "lineNumber": int(self.line_number)
                 if str(self.line_number).isdigit()
                 else self.line_number,
-                "messageText": f"کد تایید هنر بتن: {code}",
+                "messageText": message_text,
                 "mobiles": [mobile],
                 "sendDateTime": None,
             }

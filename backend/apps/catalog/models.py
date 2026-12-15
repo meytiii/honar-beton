@@ -213,3 +213,6 @@ class ImportJob(BaseModel):
 
     def __str__(self):
         return f"{self.category_id}:{self.status}"
+
+
+PRODUCT_VARIANT_PRICING_TYPE_CHOICES = ProductVariant.PricingType.choices

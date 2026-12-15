@@ -21,6 +21,7 @@ INSTALLED_APPS = [
     "drf_spectacular",
     "apps.core",
     "apps.accounts",
+    "apps.notifications",
     "apps.catalog",
     "apps.quotes",
     "apps.orders",
@@ -127,6 +128,13 @@ SPECTACULAR_SETTINGS = {
     "OAS_VERSION": "3.1.0",
     "SERVE_INCLUDE_SCHEMA": False,
     "COMPONENT_SPLIT_REQUEST": True,
+    "ENUM_NAME_OVERRIDES": {
+        "QuoteRequestStatusEnum": "apps.quotes.models.QUOTE_REQUEST_STATUS_CHOICES",
+        "QuoteRequestItemStatusEnum": "apps.quotes.models.QUOTE_REQUEST_ITEM_STATUS_CHOICES",
+        "OrderStatusEnum": "apps.orders.models.ORDER_STATUS_CHOICES",
+        "OrderShippingMethodEnum": "apps.orders.models.ORDER_SHIPPING_METHOD_CHOICES",
+        "PricingTypeEnum": "apps.catalog.models.PRODUCT_VARIANT_PRICING_TYPE_CHOICES",
+    },
 }
 
 # OTP & SMS
@@ -163,3 +171,12 @@ CATALOG_IMPORT_MAX_FILE_SIZE = env.int(
     "CATALOG_IMPORT_MAX_FILE_SIZE", default=10 * 1024 * 1024
 )
 CATALOG_IMPORT_ASYNC_THRESHOLD = env.int("CATALOG_IMPORT_ASYNC_THRESHOLD", default=200)
+# Quotes & orders
+DEFAULT_QUOTE_VALIDITY_HOURS = env.int("DEFAULT_QUOTE_VALIDITY_HOURS", default=48)
+DEPOSIT_PERCENTAGE = env("DEPOSIT_PERCENTAGE", default="5.00")
+CELERY_BEAT_SCHEDULE = {
+    "expire-overdue-quotes": {
+        "task": "apps.quotes.tasks.expire_overdue_quotes_task",
+        "schedule": 300.0,
+    },
+}

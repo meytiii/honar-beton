@@ -80,3 +80,21 @@ class SMSServiceUnavailable(APIError):
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
     default_code = "SMS_SERVICE_UNAVAILABLE"
     default_detail = "ارسال پیامک با خطا مواجه شد. لطفاً دوباره تلاش کنید."
+
+
+class PriceChanged(ConflictError):
+    default_code = "PRICE_CHANGED"
+    default_detail = (
+        "قیمت برخی اقلام سبد خرید تغییر کرده است. لطفاً تغییرات را تأیید کنید "
+        "و مجدداً ثبت سفارش را انجام دهید."
+    )
+
+
+class CheckoutLocked(ConflictError):
+    default_code = "CHECKOUT_LOCKED"
+    default_detail = "امکان ثبت سفارش وجود ندارد؛ ابتدا موارد مسدودکننده را برطرف کنید."
+
+
+class InvalidStateTransition(ConflictError):
+    default_code = "INVALID_STATE_TRANSITION"
+    default_detail = "تغییر وضعیت درخواستی در وضعیت فعلی مجاز نیست."

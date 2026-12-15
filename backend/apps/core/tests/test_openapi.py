@@ -27,3 +27,35 @@ def test_openapi_schema_is_31_and_documents_phase_one_endpoints():
     assert "/api/v1/admin/catalog/categories/{category_id}/export/" in schema["paths"]
     assert "/api/v1/admin/catalog/products/{product_id}/variants/" in schema["paths"]
     assert "/api/v1/admin/catalog/import-jobs/{job_id}/commit/" in schema["paths"]
+
+
+def test_openapi_schema_documents_phase_three_endpoints():
+    response = APIClient().get(
+        "/api/schema/",
+        HTTP_ACCEPT="application/vnd.oai.openapi+json",
+    )
+    assert response.status_code == 200
+    schema = response.json()
+    paths = schema["paths"]
+    for path in [
+        "/api/v1/quotes/",
+        "/api/v1/quotes/{quote_id}/",
+        "/api/v1/quotes/{quote_id}/items/{item_id}/decide/",
+        "/api/v1/cart/",
+        "/api/v1/cart/items/",
+        "/api/v1/cart/items/{item_id}/",
+        "/api/v1/orders/",
+        "/api/v1/orders/{order_number}/",
+        "/api/v1/orders/{order_number}/items/{item_id}/remove-expired/",
+        "/api/v1/admin/quotes/",
+        "/api/v1/admin/quotes/{id}/",
+        "/api/v1/admin/quotes/{quote_id}/items/{item_id}/",
+        "/api/v1/admin/orders/",
+        "/api/v1/admin/orders/{order_number}/",
+        "/api/v1/admin/orders/{order_number}/set-shipping/",
+        "/api/v1/admin/orders/{order_number}/status/",
+        "/api/v1/admin/orders/{order_number}/revise-items/",
+        "/api/v1/me/notifications/",
+        "/api/v1/me/notifications/mark-read/",
+    ]:
+        assert path in paths, path
