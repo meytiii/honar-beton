@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Instagram, MapPin, Phone, Mail, Clock } from 'lucide-vue-next'
+import { Instagram, MapPin, Phone, Mail, Clock, Heart } from 'lucide-vue-next'
 import { site } from '~/config/site'
 import { isMockMode } from '~/services/http'
 
@@ -72,8 +72,13 @@ const isMock = computed(() => isMockMode())
     </div>
 
     <div class="border-t border-white/10">
-      <div class="container-page flex flex-col items-center justify-between gap-3 py-5 text-[13px] text-white/60 sm:flex-row">
+      <div class="container-page flex flex-col flex-wrap items-center justify-between gap-3 py-5 text-[13px] text-white/70 md:flex-row">
         <p>© {{ toFaDigits(year) }} هنربتن — تمامی حقوق محفوظ است.</p>
+        <p class="inline-flex items-center gap-1.5 text-white/80">
+          <span>تهیه شده با</span>
+          <Heart :size="14" :stroke-width="2" class="shrink-0 fill-rose-400 text-rose-400" aria-hidden="true" />
+          <span>توسط تیم بسپرمن.</span>
+        </p>
         <div class="flex flex-wrap items-center justify-center gap-x-5 gap-y-2">
           <NuxtLink to="/terms" class="transition-colors hover:text-white">قوانین و مقررات</NuxtLink>
           <NuxtLink to="/privacy" class="transition-colors hover:text-white">حریم خصوصی</NuxtLink>
