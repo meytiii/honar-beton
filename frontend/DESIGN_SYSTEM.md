@@ -226,7 +226,7 @@ Rules: never reference `frontend/` root assets directly; never add remote stock 
 | 3 | Category tiles — 6 categories (home) | 1:1 | 800×800 | Small isometric spot illustrations replacing/augmenting the lucide icons; transparent PNG/WebP |
 | 4 | Product cards & product page main image | 4:3 | 1600×1200 | Packshot per product on the light blueprint grid; subject centered with ~12% margin |
 | 5 | Product gallery extra images | 4:3 | 1600×1200 | Extra angles / usage details, same framing as the main packshot |
-| 6 | Portfolio covers (`/portfolio`, home showcase, detail) | 4:3 | 1600×1200 | Real facade photo or blueprint-style illustration; keep the subject in the central area (auto-cropped to 16:10 in cards/detail and 3:4 in the home showcase) |
+| 6 | Portfolio covers (`/portfolio`, home showcase, detail) | 4:3 or 16:9 | ~1150×864 (4:3) | Real facade photo or blueprint-style illustration; keep the subject in the central area (auto-cropped to 16:10 in cards/detail and 4:3 in the home showcase) |
 | 7 | Specialist avatars (`/specialists`, profile) | 1:1 | 800×800 | Portrait photo or specialty illustration; face centered, circle-crop safe |
 | 8 | Specialist portfolio items (profile) | 16:10 | 1600×1000 | Real project photos for that specialist |
 | 9 | Process steps — 5 items (home, `/about`) | 1:1 | 600×600 | Five small spot illustrations: request form, review, proposal, agreement, delivery; transparent |
@@ -242,10 +242,13 @@ Rules: never reference `frontend/` root assets directly; never add remote stock 
 
 **Delivered local artwork (supplied by client, optimized in `public/images/`):**
 
-- Slot 1 → `/images/ktm_nano_card.webp` (currently 700×700, restored from a preview; re-export the original at 1200×1200 when re-supplied). Dark petrol bg; rendered with a `mask-image` fade into the card.
+- Slot 1 → `/images/ktm_nano_card.webp` (1200×1200, dark petrol bg; rendered with a `mask-image` fade into the card on desktop and a 16:9 band below lg).
 - Slot 3 → `/images/category_{base_materials,colored_stone,concrete_additives,nano_coatings,other,stone_powder}.webp` (800×800 transparent WebP, content normalized to a 700px inner box). `CategoryTile.vue` maps them by category slug; unknown slugs fall back to the lucide icon.
 - Slot 4 → `/images/product_{ready_mix,rebar_bundle,cement_bag,additive_jerrycan,nano_bucket}.webp` (1600×1200). Mapped per product slug in `app/mocks/data.ts` (`localProductImages`, mock-only — the real API returns backend media keys instead). Pending 4:3 packshots for: white stone powder, colored facade stone, dry mortar adhesive (still on `product_placeholder.webp`).
-- Slots 2, 5, 6–17: still open.
+- Slot 6 → `/images/portfolio_{residential_villa,roof_nano_waterproofing,hybrid_modern,renovation_split}.webp` (1152×864 4:3; roof_nano is 1376×768 16:9), mapped in `mockTeamPortfolio.media_keys`: villa-beton-kuhistan, majtame-aftab, office-headquarters-facade, office-facade-renovation. Pending: arghavan-villas (and any other team project) still on `project_placeholder.webp`.
+- Slot 7 → `/images/avatar_{civil_structural,facade_exposed_concrete}.webp` (800×800), mapped via `avatar_key` to specialists reza-farhadi and samaneh-rezaei; specialists without an avatar fall back to initials. `avatar_nano_waterproofing.webp` is uploaded and optimized but not assigned yet (no nano/waterproofing specialist in the mock data).
+- Slot 8 → `/images/specialist_{concrete_building,commercial_building}.webp` (1600×1000 16:10), mapped in specialist `portfolio_items.media_keys`: reza-farhadi / spi-1-1 (اسکلت بتنی مجتمع ۶ طبقه) and jafar-mohammadi / spi-4-1 (نمای بتنی ساختمان تجاری).
+- Slots 2, 5, 9–17: still open.
 
 **General rules:** export photos/scenes as WebP (quality ~80, ideally under 250 KB) and spots as transparent PNG/WebP; use sRGB; do not bake Persian text into images (text stays in HTML for SEO, accessibility and RTL); keep the focal subject centered with a ~10% safe margin; stay in the blueprint line-art palette (petrol `#0F293A` / `#1B4965`, mint `#38B2AC`, light grid `#F5F8FA`).
 

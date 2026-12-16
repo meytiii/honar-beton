@@ -528,7 +528,7 @@ export const mockSpecialists: PublicSpecialistDetail[] = [
     avatar_key: '/images/avatar_civil_structural.webp',
     resume_summary: 'کارشناسی ارشد سازه، ۱۴ سال سابقه اجرا و نظارت در پروژه‌های مسکونی و تجاری تهران و استان‌های هم‌جوار.',
     portfolio_items: [
-      { id: 'spi-1-1', title: 'اسکلت بتنی مجتمع ۶ طبقه', description: 'اجرای کامل اسکلت بتنی با نظارت کارگاهی.', city: 'تهران', media_keys: [] },
+      { id: 'spi-1-1', title: 'اسکلت بتنی مجتمع ۶ طبقه', description: 'اجرای کامل اسکلت بتنی با نظارت کارگاهی.', city: 'تهران', media_keys: ['/images/specialist_concrete_building.webp'] },
       { id: 'spi-1-2', title: 'مقاوم‌سازی ساختمان اداری', description: 'تقویت ستون‌ها و اجرای ژاکت بتنی.', city: 'کرج', media_keys: [] },
     ],
   },
@@ -578,7 +578,7 @@ export const mockSpecialists: PublicSpecialistDetail[] = [
     avatar_key: null,
     resume_summary: '۱۸ سال سابقه اجرای نما و نازک‌کاری در پروژه‌های مسکونی و تجاری زنجان و قیدار.',
     portfolio_items: [
-      { id: 'spi-4-1', title: 'نمای بتنی ساختمان تجاری', description: 'اجرای نما با بتن اکسپوز.', city: 'زنجان', media_keys: [] },
+      { id: 'spi-4-1', title: 'نمای بتنی ساختمان تجاری', description: 'اجرای نما با بتن اکسپوز.', city: 'زنجان', media_keys: ['/images/specialist_commercial_building.webp'] },
       { id: 'spi-4-2', title: 'نمای سنگی ویلای شخصی', description: 'نصب سنگ نما با زیرسازی کامل.', city: 'قیدار', media_keys: [] },
     ],
   },
@@ -632,7 +632,7 @@ export const mockTeamPortfolio: PublicTeamPortfolio[] = [
       'اجرای نمای بتنی اکسپوز برای یک ویلای دوبلکس با تمرکز بر خطوط ساده و بافت طبیعی بتن. قالب‌بندی اختصاصی و پرداخت سطح پس از اجرا انجام شد.',
     location: 'قیدار، زنجان',
     completion_year: 1404,
-    media_keys: ['/images/portfolio_exposed_concrete.webp'],
+    media_keys: ['/images/portfolio_residential_villa.webp'],
   },
   {
     id: 'tp-2',
@@ -643,7 +643,7 @@ export const mockTeamPortfolio: PublicTeamPortfolio[] = [
       'اجرای نمای ترکیبی بتنی و پوشش نانو برای یک مجتمع مسکونی میان‌مرتبه؛ هدف، کاهش هزینه نگهداری و مقاومت در برابر رطوبت و اشعه UV بود.',
     location: 'زنجان',
     completion_year: 1403,
-    media_keys: [],
+    media_keys: ['/images/portfolio_roof_nano_waterproofing.webp'],
   },
   {
     id: 'tp-3',
@@ -676,7 +676,7 @@ export const mockTeamPortfolio: PublicTeamPortfolio[] = [
       'اجرای صفر تا صد پنج واحد ویلایی؛ از فونداسیون و اسکلت تا نما و محوطه‌سازی با نظارت مستقیم مهندس صبوری.',
     location: 'قیدار',
     completion_year: 1403,
-    media_keys: ['/images/portfolio_residential_villa.webp'],
+    media_keys: [],
   },
   {
     id: 'tp-6',
