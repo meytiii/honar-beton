@@ -30,7 +30,7 @@ const values = [
     </header>
 
     <!-- Founder -->
-    <section class="blueprint-dark mt-8 overflow-hidden rounded-2xl bg-brand-dark text-white">
+    <section v-reveal="{ variant: 'panel' }" class="blueprint-dark mt-8 overflow-hidden rounded-2xl bg-brand-dark text-white">
       <div class="grid gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
         <div class="lg:col-span-7">
           <h2 class="text-2xl font-bold">درباره مهندس مهدی صبوری</h2>
@@ -60,7 +60,7 @@ const values = [
       <h2 id="about-services-title" class="text-2xl font-bold text-ink">خدمات هنربتن</h2>
       <p class="mt-1.5 text-sm text-ink-2">خدماتی که تیم اجرایی هنربتن برای پروژه‌های ساختمانی ارائه می‌دهد</p>
       <div class="mt-5 grid gap-4 md:grid-cols-3">
-        <article v-for="s in services" :key="s.id" class="card flex flex-col p-5">
+        <article v-for="s in services" :key="s.id" v-reveal="{ variant: 'card' }" class="card flex flex-col p-5">
           <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-tint text-brand">
             <HardHat :size="22" :stroke-width="1.5" aria-hidden="true" />
           </span>
@@ -79,7 +79,7 @@ const values = [
     </section>
 
     <!-- Process -->
-    <section class="mt-12" aria-labelledby="about-process-title">
+    <section v-reveal="{ variant: 'panel' }" class="mt-12" aria-labelledby="about-process-title">
       <div class="card p-5 sm:p-7">
         <h2 id="about-process-title" class="text-2xl font-bold text-ink">فرآیند همکاری در هنربتن</h2>
         <p class="mt-1.5 text-sm text-ink-2">از ثبت نیاز تا تحویل، مسیر شفاف و مرحله‌به‌مرحله</p>
@@ -90,7 +90,7 @@ const values = [
     </section>
 
     <!-- CTA -->
-    <section class="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl bg-brand-dark p-6 text-white sm:flex-row sm:items-center sm:p-8">
+    <section v-reveal="{ variant: 'panel' }" class="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl bg-brand-dark p-6 text-white sm:flex-row sm:items-center sm:p-8">
       <div>
         <h2 class="text-xl font-bold">پروژه‌ای برای شروع دارید؟</h2>
         <p class="mt-1.5 text-sm leading-7 text-white/75">درخواست خود را ثبت کنید تا کارشناسان هنربتن راهکار و پیشنهاد مناسب را اعلام کنند.</p>

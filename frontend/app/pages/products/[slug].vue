@@ -480,10 +480,10 @@ const breadcrumbItems = computed(() => [
     </div>
 
     <!-- Specs -->
-    <section v-if="specRows.length" class="mt-10 lg:mt-14" aria-labelledby="specs-title">
+    <section v-if="specRows.length" v-reveal="{ variant: 'panel' }" class="mt-10 lg:mt-14" aria-labelledby="specs-title">
       <h2 id="specs-title" class="text-xl font-bold text-ink sm:text-2xl">مشخصات فنی</h2>
       <dl class="card mt-4 divide-y divide-line overflow-hidden">
-        <div v-for="row in specRows" :key="row.code" class="grid grid-cols-[minmax(120px,34%)_1fr] gap-4 px-4 py-3.5 text-sm sm:px-5">
+        <div v-for="row in specRows" :key="row.code" v-reveal="{ variant: 'item' }" class="grid grid-cols-[minmax(120px,34%)_1fr] gap-4 px-4 py-3.5 text-sm sm:px-5">
           <dt class="text-ink-2">{{ row.label }}</dt>
           <dd class="font-medium text-ink">{{ row.display }}</dd>
         </div>
@@ -494,7 +494,7 @@ const breadcrumbItems = computed(() => [
     <section v-if="related?.length" class="mt-10 lg:mt-14" aria-labelledby="related-title">
       <h2 id="related-title" class="text-xl font-bold text-ink sm:text-2xl">محصولات مرتبط</h2>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <ProductCard v-for="p in related" :key="p.id" :product="p" />
+        <ProductCard v-for="p in related" :key="p.id" v-reveal="{ variant: 'card' }" :product="p" />
       </div>
     </section>
   </div>

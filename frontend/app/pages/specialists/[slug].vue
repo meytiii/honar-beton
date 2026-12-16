@@ -255,13 +255,13 @@ const breadcrumbItems = computed(() => [
         <section v-if="specialist.portfolio_items.length" aria-labelledby="sp-portfolio-title">
           <h2 id="sp-portfolio-title" class="text-xl font-bold text-ink">نمونه‌کارهای متخصص</h2>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
-            <article v-for="item in specialist.portfolio_items" :key="item.id" class="card overflow-hidden">
+            <article v-for="item in specialist.portfolio_items" :key="item.id" v-reveal="{ variant: 'card' }" class="card overflow-hidden">
               <div class="aspect-[16/10] w-full border-b border-line bg-canvas">
                 <SmartImage
                   :src="portfolioImage(item.media_keys[0])"
                   :alt="item.title"
-                  :width="900"
-                  :height="1200"
+                  :width="1600"
+                  :height="1000"
                   loading="lazy"
                   fallback-src="/images/project_placeholder.webp"
                   img-class="h-full w-full object-cover"

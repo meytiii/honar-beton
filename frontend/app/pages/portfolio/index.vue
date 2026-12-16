@@ -174,10 +174,10 @@ function clearFilters() {
     </div>
 
     <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <PortfolioCard v-for="p in projects" :key="p.id" :project="p" />
+      <PortfolioCard v-for="p in projects" :key="p.id" v-reveal="{ variant: 'card' }" :project="p" />
     </div>
 
-    <section class="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl bg-brand-dark p-6 text-white sm:flex-row sm:items-center sm:p-8">
+    <section v-reveal="{ variant: 'panel' }" class="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl bg-brand-dark p-6 text-white sm:flex-row sm:items-center sm:p-8">
       <div>
         <h2 class="text-xl font-bold">پروژه مشابهی در پیش دارید؟</h2>
         <p class="mt-1.5 text-sm leading-7 text-white/75">متراژ و نوع عملیات را ثبت کنید تا کارشناسان هنربتن پس از بررسی، پیشنهاد اجرا را اعلام کنند.</p>

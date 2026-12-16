@@ -14,7 +14,7 @@ const icons: Record<string, unknown> = {
 <template>
   <ol class="hidden items-start justify-between gap-1 md:flex">
     <template v-for="(step, i) in site.processSteps" :key="step.title">
-      <li class="flex w-[150px] shrink-0 flex-col items-center text-center lg:w-[172px]">
+      <li v-reveal="{ variant: 'step', delay: i * 75 }" class="flex w-[150px] shrink-0 flex-col items-center text-center lg:w-[172px]">
         <span class="grid h-12 w-12 place-items-center rounded-xl bg-brand-tint text-brand">
           <component :is="icons[step.icon]" :size="22" :stroke-width="1.5" aria-hidden="true" />
         </span>
@@ -29,7 +29,7 @@ const icons: Record<string, unknown> = {
   </ol>
 
   <ol class="space-y-4 md:hidden">
-    <li v-for="step in site.processSteps" :key="step.title" class="flex items-start gap-3">
+    <li v-for="(step, i) in site.processSteps" :key="step.title" v-reveal="{ variant: 'step', delay: i * 70 }" class="flex items-start gap-3">
       <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-brand">
         <component :is="icons[step.icon]" :size="20" :stroke-width="1.5" aria-hidden="true" />
       </span>

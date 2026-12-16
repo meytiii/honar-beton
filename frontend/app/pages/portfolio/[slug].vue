@@ -92,7 +92,7 @@ const requestLink = computed(() => ({
         </div>
         <p class="mt-2.5 text-xs leading-5 text-ink-3">تصویر نمایشی؛ تصاویر واقعی پروژه پس از تأمین محتوا جایگزین می‌شود.</p>
 
-        <section class="card mt-5 p-5 sm:p-6">
+        <section v-reveal="{ variant: 'panel' }" class="card mt-5 p-5 sm:p-6">
           <h2 class="text-lg font-bold text-ink">درباره این پروژه</h2>
           <p class="mt-3 text-[15px] leading-8 text-ink-2">{{ project.description }}</p>
         </section>
@@ -133,7 +133,7 @@ const requestLink = computed(() => ({
         </NuxtLink>
       </div>
       <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <PortfolioCard v-for="p in related" :key="p.id" :project="p" />
+        <PortfolioCard v-for="p in related" :key="p.id" v-reveal="{ variant: 'card' }" :project="p" />
       </div>
     </section>
   </div>

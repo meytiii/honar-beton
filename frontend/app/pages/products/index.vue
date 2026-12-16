@@ -264,7 +264,7 @@ const hasAnyFilter = computed(() => Boolean(flatQuery.value.category || flatQuer
         </div>
 
         <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <ProductCard v-for="product in sorted" :key="product.id" :product="product" />
+          <ProductCard v-for="product in sorted" :key="product.id" v-reveal="{ variant: 'card' }" :product="product" />
         </div>
       </div>
     </div>

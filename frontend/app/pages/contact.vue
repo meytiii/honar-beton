@@ -22,7 +22,7 @@ usePageSeo({
 
     <div class="mt-6 grid gap-6 lg:grid-cols-12">
       <div class="space-y-6 lg:col-span-5">
-        <section class="card p-5 sm:p-6">
+        <section v-reveal="{ variant: 'panel' }" class="card p-5 sm:p-6">
           <h2 class="text-base font-bold text-ink">اطلاعات تماس</h2>
           <ul class="mt-4 space-y-4 text-sm">
             <li class="flex items-start gap-3">
@@ -77,7 +77,7 @@ usePageSeo({
           </ul>
         </section>
 
-        <div class="blueprint-dark overflow-hidden rounded-2xl bg-brand-dark p-6 text-white">
+        <div v-reveal="{ variant: 'panel' }" class="blueprint-dark overflow-hidden rounded-2xl bg-brand-dark p-6 text-white">
           <p class="text-xs text-white/60">موقعیت</p>
           <p class="mt-1 text-lg font-bold">زنجان، قیدار</p>
           <p class="mt-2 text-[13px] leading-6 text-white/70">نشانی دقیق و نقشه پس از تأیید کارفرما در این بخش قرار می‌گیرد.</p>
@@ -87,7 +87,7 @@ usePageSeo({
       <div class="space-y-4 lg:col-span-7">
         <h2 class="text-base font-bold text-ink">از کدام مسیر شروع می‌کنید؟</h2>
 
-        <NuxtLink to="/project-request" class="card card-link group flex items-start justify-between gap-4 p-5">
+        <NuxtLink v-reveal="{ variant: 'card' }" to="/project-request" class="card card-link group flex items-start justify-between gap-4 p-5">
           <div>
             <h3 class="text-[15px] font-bold text-ink">ثبت درخواست پروژه و اجرای نما</h3>
             <p class="mt-1.5 text-[13px] leading-7 text-ink-2">برای اجرای صفر تا صد، اجرای نما یا مشاوره و نظارت؛ بدون نیاز به ساخت حساب کاربری.</p>
@@ -96,7 +96,7 @@ usePageSeo({
           <ArrowLeft :size="20" :stroke-width="1.75" class="mt-1 shrink-0 text-ink-3 transition-colors group-hover:text-brand" aria-hidden="true" />
         </NuxtLink>
 
-        <NuxtLink to="/products" class="card card-link group flex items-start justify-between gap-4 p-5">
+        <NuxtLink v-reveal="{ variant: 'card' }" to="/products" class="card card-link group flex items-start justify-between gap-4 p-5">
           <div>
             <h3 class="text-[15px] font-bold text-ink">استعلام قیمت مصالح ساختمانی</h3>
             <p class="mt-1.5 text-[13px] leading-7 text-ink-2">کاتالوگ محصولات را ببینید؛ اقلام قیمت‌ثابت را به سبد اضافه کنید و برای بقیه استعلام بگیرید.</p>
@@ -105,7 +105,7 @@ usePageSeo({
           <ArrowLeft :size="20" :stroke-width="1.75" class="mt-1 shrink-0 text-ink-3 transition-colors group-hover:text-brand" aria-hidden="true" />
         </NuxtLink>
 
-        <NuxtLink to="/specialists" class="card card-link group flex items-start justify-between gap-4 p-5">
+        <NuxtLink v-reveal="{ variant: 'card' }" to="/specialists" class="card card-link group flex items-start justify-between gap-4 p-5">
           <div>
             <h3 class="text-[15px] font-bold text-ink">درخواست همکاری با مهندس یا پیمانکار</h3>
             <p class="mt-1.5 text-[13px] leading-7 text-ink-2">از فهرست متخصصان تأییدشده، متخصص مناسب را انتخاب کنید و درخواست بفرستید.</p>

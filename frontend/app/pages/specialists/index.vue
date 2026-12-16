@@ -194,7 +194,7 @@ const cityDropdownOptions = [
     </div>
 
     <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-      <SpecialistCard v-for="s in specialists" :key="s.id" :specialist="s" />
+      <SpecialistCard v-for="s in specialists" :key="s.id" v-reveal="{ variant: 'card' }" :specialist="s" />
     </div>
   </div>
 </template>

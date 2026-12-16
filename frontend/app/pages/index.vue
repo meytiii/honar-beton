@@ -152,10 +152,10 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
     <section class="container-page mt-8 lg:mt-10">
       <div class="grid gap-6 lg:grid-cols-2">
         <!-- مسیرهای اصلی -->
-        <div class="order-2 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6 lg:order-1">
+        <div v-reveal="{ variant: 'panel' }" class="order-2 rounded-2xl border border-line bg-surface p-5 shadow-card sm:p-6 lg:order-1">
           <h2 class="text-xl font-bold text-ink sm:text-2xl">مسیرهای اصلی</h2>
           <ul class="mt-3 divide-y divide-line">
-            <li v-for="p in site.pathways" :key="p.key" class="flex items-start gap-4 py-4 first:pt-2 last:pb-0">
+            <li v-for="(p, idx) in site.pathways" :key="p.key" v-reveal="{ variant: 'item', delay: idx * 80 }" class="flex items-start gap-4 py-4 first:pt-2 last:pb-0">
               <span class="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-brand-tint text-brand">
                 <component :is="pathwayIcons[p.icon]" :size="22" :stroke-width="1.5" aria-hidden="true" />
               </span>
@@ -169,7 +169,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
         </div>
 
         <!-- KTM Nano spotlight -->
-        <article class="blueprint-dark relative order-1 overflow-hidden rounded-2xl bg-brand-dark text-white shadow-card lg:order-2">
+        <article v-reveal="{ variant: 'panel', delay: 110 }" class="blueprint-dark relative order-1 overflow-hidden rounded-2xl bg-brand-dark text-white shadow-card lg:order-2">
           <div class="relative z-10 flex flex-col p-6 sm:p-8 lg:h-full lg:pe-[42%]">
             <p class="flex items-center gap-2 text-sm font-medium text-mint">
               <Droplets :size="18" :stroke-width="1.75" aria-hidden="true" />
@@ -229,7 +229,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
     <!-- Honar Beton execution showcase -->
     <section class="container-page mt-12 lg:mt-16">
       <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div class="lg:col-span-4">
+        <div v-reveal="{ variant: 'panel' }" class="lg:col-span-4">
           <h2 class="text-2xl font-bold text-ink">اجرای نما با هنربتن</h2>
           <p class="mt-3 text-base font-medium leading-8 text-ink">ترکیب خلاقیت و دوام در معماری</p>
           <p class="mt-2 text-[15px] leading-8 text-ink-2">
@@ -252,6 +252,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
             <NuxtLink
               v-for="project in featuredPortfolio"
               :key="project.id"
+              v-reveal="{ variant: 'card' }"
               :to="`/portfolio/${project.slug}`"
               class="group relative block overflow-hidden rounded-xl border border-line bg-canvas"
             >
@@ -281,7 +282,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 
     <!-- Product categories -->
     <section class="container-page mt-12 lg:mt-16">
-      <div class="flex items-end justify-between gap-4">
+      <div v-reveal="{ variant: 'item' }" class="flex items-end justify-between gap-4">
         <div>
           <h2 class="text-2xl font-bold text-ink">کاتالوگ محصولات</h2>
           <p class="mt-1.5 text-sm text-ink-2">مصالح پایه، افزودنی‌های بتن، پودر سنگ و پوشش‌های نانو</p>
@@ -291,13 +292,13 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
         </NuxtLink>
       </div>
       <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-        <CategoryTile v-for="cat in data?.categories ?? []" :key="cat.id" :category="cat" :count="categoryCounts[cat.slug]" />
+        <CategoryTile v-for="cat in data?.categories ?? []" :key="cat.id" v-reveal="{ variant: 'card' }" :category="cat" :count="categoryCounts[cat.slug]" />
       </div>
     </section>
 
     <!-- Process -->
     <section class="container-page mt-12 lg:mt-16">
-      <div class="card p-5 sm:p-7 lg:px-8 lg:py-7">
+      <div v-reveal="{ variant: 'panel' }" class="card p-5 sm:p-7 lg:px-8 lg:py-7">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
           <h2 class="text-2xl font-bold text-ink">فرآیند همکاری در هنربتن</h2>
           <p class="text-sm text-ink-2">از ثبت نیاز تا تحویل، مسیر شفاف و مرحله‌به‌مرحله</p>
@@ -310,7 +311,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 
     <!-- Founder -->
     <section class="container-page mt-12 lg:mt-16">
-      <div class="blueprint-dark overflow-hidden rounded-2xl bg-brand-dark text-white">
+      <div v-reveal="{ variant: 'panel' }" class="blueprint-dark overflow-hidden rounded-2xl bg-brand-dark text-white">
         <div class="grid gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
           <div class="lg:col-span-7">
             <h2 class="text-2xl font-bold">درباره مهندس مهدی صبوری</h2>
@@ -322,7 +323,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
           </div>
 
           <ul class="space-y-5 lg:col-span-5">
-            <li v-for="f in founderFeatures" :key="f.title" class="flex items-start gap-3.5">
+            <li v-for="(f, idx) in founderFeatures" :key="f.title" v-reveal="{ variant: 'item', delay: idx * 80 }" class="flex items-start gap-3.5">
               <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white/10 text-mint">
                 <component :is="f.icon" :size="20" :stroke-width="1.75" aria-hidden="true" />
               </span>

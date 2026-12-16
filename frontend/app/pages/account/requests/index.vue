@@ -58,7 +58,7 @@ onMounted(load)
     </div>
 
     <ul v-else class="mt-5 space-y-3">
-      <li v-for="r in requests" :key="r.id">
+      <li v-for="r in requests" :key="r.id" v-reveal="{ variant: 'item' }">
         <NuxtLink :to="`/account/requests/${r.id}`" class="card card-link block p-4 sm:p-5">
           <div class="flex flex-wrap items-center justify-between gap-3">
             <p class="tabular text-base font-bold text-ink">{{ r.tracking_code }}</p>

@@ -59,7 +59,7 @@ const sections = [
     </div>
 
     <article class="card mt-5 max-w-3xl p-5 sm:p-8">
-      <section v-for="s in sections" :key="s.title" class="border-b border-line pb-5 last:border-0 last:pb-0 [&:not(:first-child)]:pt-5">
+      <section v-for="s in sections" :key="s.title" v-reveal="{ variant: 'item' }" class="border-b border-line pb-5 last:border-0 last:pb-0 [&:not(:first-child)]:pt-5">
         <h2 class="text-lg font-bold text-ink">{{ s.title }}</h2>
         <p v-for="(p, i) in s.paragraphs" :key="i" class="mt-2.5 text-sm leading-8 text-ink-2">{{ p }}</p>
       </section>

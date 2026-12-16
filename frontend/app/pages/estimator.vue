@@ -175,7 +175,7 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
       <div class="space-y-6 lg:col-span-7">
         <div class="grid gap-6 md:grid-cols-2">
           <!-- Market estimate -->
-          <section class="card p-5" aria-labelledby="est-market-title">
+          <section v-reveal="{ variant: 'panel' }" class="card p-5" aria-labelledby="est-market-title">
             <h2 id="est-market-title" class="text-base font-bold text-ink">برآورد بازار آزاد</h2>
             <p class="mt-1 text-xs text-ink-3">بازه تقریبی هزینه ساخت (بدون قیمت زمین)</p>
             <p class="tabular mt-4 text-[13px] text-ink-2">بازه برآوردی</p>
@@ -212,7 +212,7 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
           </section>
 
           <!-- Execution with Eng. Sabouri -->
-          <section class="relative overflow-hidden rounded-2xl border-2 border-brand bg-brand-tint/50 p-5" aria-labelledby="est-exec-title">
+          <section v-reveal="{ variant: 'panel', delay: 90 }" class="relative overflow-hidden rounded-2xl border-2 border-brand bg-brand-tint/50 p-5" aria-labelledby="est-exec-title">
             <p class="inline-flex items-center gap-1.5 rounded-md bg-brand px-2.5 py-1 text-xs font-medium text-white">
               <HardHat :size="14" :stroke-width="1.75" aria-hidden="true" />
               پیشنهاد هنربتن — اجرا با {{ site.founder.shortName }}
@@ -235,7 +235,7 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
         </div>
 
         <!-- Materials -->
-        <section class="card p-5" aria-labelledby="est-materials-title">
+        <section v-reveal="{ variant: 'panel' }" class="card p-5" aria-labelledby="est-materials-title">
           <h2 id="est-materials-title" class="text-base font-bold text-ink">برآورد تقریبی مصالح</h2>
           <template v-if="hasMaterials">
             <p class="mt-1 text-xs text-ink-3">مقادیر با ضرایب سرانگشتی محاسبه شده‌اند و جای متره دقیق را نمی‌گیرند.</p>
@@ -260,7 +260,7 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
         </section>
 
         <!-- Disclaimer -->
-        <section class="rounded-2xl border border-line bg-surface p-5">
+        <section v-reveal="{ variant: 'panel' }" class="rounded-2xl border border-line bg-surface p-5">
           <h2 class="flex items-center gap-2 text-sm font-bold text-ink">
             <Layers :size="17" :stroke-width="1.75" class="text-brand" aria-hidden="true" />
             مبنای محاسبه

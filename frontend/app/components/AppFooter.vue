@@ -11,7 +11,7 @@ const isMock = computed(() => isMockMode())
   <footer class="mt-16 bg-brand-dark text-white">
     <div class="container-page py-12">
       <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
-        <div class="lg:col-span-4">
+        <div v-reveal="{ variant: 'item' }" class="lg:col-span-4">
           <AppLogo variant="light" loading="lazy" />
           <p class="mt-4 max-w-sm text-[15px] leading-7 text-white/70">
             تأمین مصالح ساختمانی، معرفی مهندسان و پیمانکاران، و اجرای تخصصی نمای بتنی — همراه پروژه‌های ساختمانی از ثبت نیاز تا تحویل.
@@ -27,7 +27,7 @@ const isMock = computed(() => isMockMode())
           </a>
         </div>
 
-        <nav class="lg:col-span-2" aria-label="دسترسی سریع">
+        <nav v-reveal="{ variant: 'item' }" class="lg:col-span-2" aria-label="دسترسی سریع">
           <h2 class="text-sm font-bold text-white">دسترسی سریع</h2>
           <ul class="mt-4 space-y-2.5">
             <li v-for="link in site.quickLinks" :key="link.to">
@@ -36,7 +36,7 @@ const isMock = computed(() => isMockMode())
           </ul>
         </nav>
 
-        <div class="lg:col-span-3">
+        <div v-reveal="{ variant: 'item' }" class="lg:col-span-3">
           <h2 class="text-sm font-bold text-white">اطلاعات تماس</h2>
           <ul class="mt-4 space-y-3 text-sm text-white/70">
             <li class="flex items-start gap-2.5">
@@ -60,7 +60,7 @@ const isMock = computed(() => isMockMode())
           </ul>
         </div>
 
-        <div class="lg:col-span-3">
+        <div v-reveal="{ variant: 'item' }" class="lg:col-span-3">
           <h2 class="text-sm font-bold text-white">مسیرهای اصلی</h2>
           <ul class="mt-4 space-y-2.5">
             <li v-for="p in site.pathways" :key="p.key">

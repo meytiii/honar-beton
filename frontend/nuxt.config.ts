@@ -23,6 +23,7 @@ export default defineNuxtConfig({
     },
   },
   app: {
+    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'fa', dir: 'rtl' },
       titleTemplate: '%s | هنربتن',

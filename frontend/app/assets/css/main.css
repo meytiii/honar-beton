@@ -230,9 +230,19 @@
     box-shadow: var(--shadow-card);
   }
   .card-link {
-    transition: border-color 180ms var(--ease-brand), box-shadow 180ms var(--ease-brand);
+    transition:
+      border-color 200ms var(--ease-brand),
+      box-shadow 220ms var(--ease-brand),
+      transform 220ms var(--ease-brand);
   }
-  .card-link:hover { border-color: var(--color-line-strong); box-shadow: var(--shadow-card-hover); }
+  .card-link:hover {
+    border-color: var(--color-line-strong);
+    box-shadow: var(--shadow-card-hover);
+    transform: translateY(-2px);
+  }
+  .card-link:active {
+    transform: translateY(0);
+  }
 
   .badge {
     display: inline-flex;
@@ -331,6 +341,66 @@
   to {
     opacity: 1;
     transform: translateY(0);
+  }
+}
+
+/* Page transitions */
+.page-enter-active,
+.page-leave-active {
+  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.page-enter-from {
+  opacity: 0;
+  transform: translateY(6px);
+}
+.page-leave-to {
+  opacity: 0;
+  transform: translateY(-4px);
+}
+
+/* Scroll-triggered progressive reveal (only hides & animates when motion is allowed) */
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-init:not(.reveal-visible) {
+    opacity: 0;
+  }
+
+  .reveal-init:not(.reveal-visible)[data-reveal="card"] {
+    transform: translate3d(0, 22px, 0) scale(0.985);
+  }
+
+  .reveal-init:not(.reveal-visible)[data-reveal="panel"] {
+    transform: translate3d(0, 24px, 0);
+    clip-path: inset(0 0 6% 0 round 1rem);
+  }
+
+  .reveal-init:not(.reveal-visible)[data-reveal="step"] {
+    transform: translate3d(18px, 8px, 0);
+  }
+
+  .reveal-init:not(.reveal-visible)[data-reveal="item"] {
+    transform: translate3d(0, 12px, 0);
+  }
+
+  .reveal-init.reveal-visible:not(.reveal-settled) {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+    clip-path: inset(0 0 0 0 round 1rem);
+    will-change: transform, opacity;
+    transition:
+      opacity 520ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      transform 560ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms),
+      clip-path 580ms cubic-bezier(0.16, 1, 0.3, 1) var(--reveal-delay, 0ms);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-init {
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+  }
+  .card-link:hover {
+    transform: none;
   }
 }
 

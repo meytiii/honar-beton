@@ -87,7 +87,7 @@ async function markOne(n: Notification) {
     </div>
 
     <ul v-else class="mt-5 space-y-3">
-      <li v-for="n in notifications" :key="n.id">
+      <li v-for="n in notifications" :key="n.id" v-reveal="{ variant: 'item' }">
         <button
           type="button"
           class="card block w-full p-4 text-start transition-colors sm:p-5"

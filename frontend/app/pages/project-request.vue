@@ -215,10 +215,10 @@ function resetForm() {
       </div>
 
       <aside class="space-y-6 lg:col-span-5">
-        <section class="card p-5 sm:p-6">
+        <section v-reveal="{ variant: 'panel' }" class="card p-5 sm:p-6">
           <h2 class="text-base font-bold text-ink">بعد از ثبت درخواست چه می‌شود؟</h2>
           <ol class="mt-4 space-y-4">
-            <li v-for="(s, i) in nextSteps" :key="s.title" class="flex items-start gap-3">
+            <li v-for="(s, i) in nextSteps" :key="s.title" v-reveal="{ variant: 'step', delay: i * 75 }" class="flex items-start gap-3">
               <span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-brand-tint text-brand">
                 <component :is="s.icon" :size="20" :stroke-width="1.75" aria-hidden="true" />
               </span>
@@ -230,7 +230,7 @@ function resetForm() {
           </ol>
         </section>
 
-        <section class="card p-5 sm:p-6">
+        <section v-reveal="{ variant: 'panel' }" class="card p-5 sm:p-6">
           <h2 class="text-base font-bold text-ink">به دنبال مجری هستید؟</h2>
           <p class="mt-1.5 text-[13px] leading-7 text-ink-2">
             اگر می‌خواهید چند مهندس یا پیمانکار پیشنهاد بدهند، از فهرست متخصصان درخواست همکاری بفرستید تا پیشنهادها را مقایسه کنید.
@@ -238,7 +238,7 @@ function resetForm() {
           <NuxtLink to="/specialists" class="btn btn-outline btn-sm mt-3">مشاهده پیمانکاران</NuxtLink>
         </section>
 
-        <section class="card p-5 sm:p-6">
+        <section v-reveal="{ variant: 'panel' }" class="card p-5 sm:p-6">
           <h2 class="text-base font-bold text-ink">تماس مستقیم</h2>
           <ul class="mt-3 space-y-2.5 text-sm text-ink-2">
             <li class="flex items-start gap-2.5">
