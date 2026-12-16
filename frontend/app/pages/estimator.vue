@@ -31,7 +31,13 @@ function onAreaChange(e: Event) {
   input.value = String(area.value)
 }
 
-const floorOptions = Array.from({ length: 16 }, (_, i) => i + 1)
+const floorOptions = Array.from({ length: 16 }, (_, i) => {
+  const count = i + 1
+  return {
+    value: count,
+    label: count === 16 ? '۱۶ طبقه و بیشتر' : `${toFaDigits(count)} طبقه`,
+  }
+})
 
 const requestLink = computed(() => ({
   path: '/project-request',
@@ -104,12 +110,17 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
           <!-- Floors -->
           <div>
             <label for="est-floors" class="label">تعداد طبقات</label>
-            <div class="relative">
-              <Building2 :size="17" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-              <select id="est-floors" v-model.number="floors" class="input ps-9">
-                <option v-for="f in floorOptions" :key="f" :value="f">{{ f === 16 ? '۱۶ طبقه و بیشتر' : `${toFaDigits(f)} طبقه` }}</option>
-              </select>
-            </div>
+            <AnimatedDropdown
+              id="est-floors"
+              v-model.number="floors"
+              :options="floorOptions"
+              label="تعداد طبقات"
+              block
+            >
+              <template #leading>
+                <Building2 :size="17" :stroke-width="1.75" class="shrink-0 text-ink-3" aria-hidden="true" />
+              </template>
+            </AnimatedDropdown>
           </div>
 
           <!-- Structure -->

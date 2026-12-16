@@ -67,13 +67,22 @@ const yearOptions = computed(() =>
 
 const hasFilters = computed(() => Object.keys(flatQuery.value).length > 0)
 
+const categoryDropdownOptions = computed(() => [
+  { value: '', label: 'همه دسته‌ها' },
+  ...categoryOptions.value.map((c) => ({ value: c, label: c })),
+])
+const locationDropdownOptions = computed(() => [
+  { value: '', label: 'همه مکان‌ها' },
+  ...locationOptions.value.map((c) => ({ value: c, label: c })),
+])
+const yearDropdownOptions = computed(() => [
+  { value: '', label: 'همه سال‌ها' },
+  ...yearOptions.value.map((y) => ({ value: String(y), label: toFaDigits(y) })),
+])
+
 function clearFilters() {
   searchInput.value = ''
   void router.replace({ query: {} })
-}
-
-function onSelectChange(key: 'category' | 'location' | 'year', e: Event) {
-  updateQuery({ [key]: (e.target as HTMLSelectElement).value || undefined })
 }
 </script>
 
@@ -99,24 +108,36 @@ function onSelectChange(key: 'category' | 'location' | 'year', e: Event) {
         <div class="flex flex-wrap items-center gap-2">
           <div>
             <label for="portfolio-category" class="sr-only">دسته‌بندی پروژه</label>
-            <select id="portfolio-category" class="input h-11 w-40 text-sm" :value="flatQuery.category ?? ''" @change="onSelectChange('category', $event)">
-              <option value="">همه دسته‌ها</option>
-              <option v-for="c in categoryOptions" :key="c" :value="c">{{ c }}</option>
-            </select>
+            <AnimatedDropdown
+              id="portfolio-category"
+              :model-value="flatQuery.category ?? ''"
+              :options="categoryDropdownOptions"
+              label="دسته‌بندی پروژه"
+              class="w-40"
+              @update:model-value="updateQuery({ category: ($event as string) || undefined })"
+            />
           </div>
           <div>
             <label for="portfolio-location" class="sr-only">محل اجرا</label>
-            <select id="portfolio-location" class="input h-11 w-40 text-sm" :value="flatQuery.location ?? ''" @change="onSelectChange('location', $event)">
-              <option value="">همه مکان‌ها</option>
-              <option v-for="c in locationOptions" :key="c" :value="c">{{ c }}</option>
-            </select>
+            <AnimatedDropdown
+              id="portfolio-location"
+              :model-value="flatQuery.location ?? ''"
+              :options="locationDropdownOptions"
+              label="محل اجرا"
+              class="w-40"
+              @update:model-value="updateQuery({ location: ($event as string) || undefined })"
+            />
           </div>
           <div>
             <label for="portfolio-year" class="sr-only">سال اجرا</label>
-            <select id="portfolio-year" class="input h-11 w-32 text-sm" :value="flatQuery.year ?? ''" @change="onSelectChange('year', $event)">
-              <option value="">همه سال‌ها</option>
-              <option v-for="y in yearOptions" :key="y" :value="String(y)">{{ toFaDigits(y) }}</option>
-            </select>
+            <AnimatedDropdown
+              id="portfolio-year"
+              :model-value="flatQuery.year ?? ''"
+              :options="yearDropdownOptions"
+              label="سال اجرا"
+              class="w-32"
+              @update:model-value="updateQuery({ year: ($event as string) || undefined })"
+            />
           </div>
         </div>
       </div>

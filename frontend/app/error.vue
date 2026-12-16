@@ -21,7 +21,18 @@ function goHome() {
     <header class="bg-brand-dark">
       <div class="container-page flex h-[72px] items-center">
         <a href="/" class="inline-flex items-center gap-2.5 rounded-lg" aria-label="هنربتن — صفحه اصلی">
-          <img src="/images/logo.png" alt="" width="40" height="40" class="h-10 w-10 rounded-full ring-1 ring-white/25" />
+          <div class="h-10 w-10 shrink-0 rounded-full ring-1 ring-white/25">
+            <SmartImage
+              src="/images/logo.png"
+              alt=""
+              :width="40"
+              :height="40"
+              loading="eager"
+              rounded="full"
+              fallback-src="/images/logo.png"
+              img-class="h-full w-full object-cover"
+            />
+          </div>
           <span class="text-xl font-extrabold leading-none text-white">هنربتن</span>
         </a>
       </div>

@@ -85,6 +85,12 @@ function applySearch() {
 }
 
 const sort = ref('newest')
+const sortOptions = [
+  { value: 'newest', label: 'جدیدترین' },
+  { value: 'price-asc', label: 'ارزان‌ترین' },
+  { value: 'price-desc', label: 'گران‌ترین' },
+  { value: 'name', label: 'نام محصول' },
+]
 
 function defaultVariant(p: (typeof products.value)[number]) {
   return p.variants.find((v) => v.is_default) ?? p.variants[0]
@@ -179,17 +185,19 @@ const hasAnyFilter = computed(() => Boolean(flatQuery.value.category || flatQuer
                 type="search"
                 placeholder="جست‌وجو در محصولات"
                 aria-label="جست‌وجو در محصولات"
-                class="input h-10 ps-9 text-sm"
+                class="input h-11 ps-9 text-sm"
               />
             </form>
             <div>
               <label for="product-sort" class="sr-only">مرتب‌سازی</label>
-              <select id="product-sort" v-model="sort" class="input h-10 w-36 text-sm sm:w-40">
-                <option value="newest">جدیدترین</option>
-                <option value="price-asc">ارزان‌ترین</option>
-                <option value="price-desc">گران‌ترین</option>
-                <option value="name">نام محصول</option>
-              </select>
+              <AnimatedDropdown
+                id="product-sort"
+                v-model="sort"
+                :options="sortOptions"
+                label="مرتب‌سازی"
+                align="end"
+                class="w-36 sm:w-40"
+              />
             </div>
           </div>
         </div>

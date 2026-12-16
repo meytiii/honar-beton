@@ -68,10 +68,21 @@
 
   --shadow-card: 0 2px 10px -2px rgba(15, 41, 58, 0.06);
   --shadow-card-hover: 0 12px 24px -6px rgba(15, 41, 58, 0.12);
+  --shadow-dropdown: 0 14px 32px -6px rgba(15, 41, 58, 0.14), 0 4px 12px rgba(15, 41, 58, 0.06);
   --shadow-nav: 0 4px 20px rgba(15, 41, 58, 0.15);
   --shadow-sheet: -12px 0 40px rgba(15, 41, 58, 0.18);
 
   --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* Shared UI component token aliases aligned to Honar Beton palette */
+  --color-border-subtle: var(--color-line-strong);
+  --color-border-focus: var(--color-brand);
+  --color-brand-red: var(--color-brand);
+  --color-surface-soft: var(--color-canvas);
+  --color-surface-warm: var(--color-brand-tint);
+  --color-text-primary: var(--color-ink);
+  --color-text-muted: var(--color-ink-3);
 }
 
 @layer base {
@@ -260,6 +271,67 @@
   .contract-content table { width: 100%; border-collapse: collapse; margin-block: 1rem; font-size: 0.875rem; }
   .contract-content th, .contract-content td { border: 1px solid var(--color-line); padding: 0.5rem 0.75rem; text-align: start; }
   .contract-content th { background: var(--color-muted); font-weight: 500; }
+
+  .field-shell {
+    transition: border-color 150ms var(--ease-brand), box-shadow 150ms var(--ease-brand);
+  }
+  .field-shell:focus-within {
+    border-color: var(--color-brand);
+    box-shadow: 0 0 0 3px rgba(27, 73, 101, 0.14);
+  }
+  .field-inset:focus {
+    outline: none;
+  }
+
+  .skeleton-shimmer {
+    background-color: var(--color-muted);
+  }
+  .skeleton-shimmer--dark {
+    background-color: var(--color-brand-dark-2);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton-shimmer {
+      background-image: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.55) 45%, transparent 65%);
+      background-size: 200% 100%;
+      animation: skeleton-sweep 1.6s linear infinite;
+    }
+    .skeleton-shimmer--dark {
+      background-image: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.14) 45%, transparent 65%);
+    }
+  }
+}
+
+@keyframes skeleton-sweep {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+.t-pop-enter-active,
+.t-pop-leave-active {
+  transition: opacity 150ms var(--ease-brand), transform 170ms var(--ease-brand);
+}
+.t-pop-enter-from,
+.t-pop-leave-to {
+  opacity: 0;
+  transform: scale(0.97) translateY(-4px);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dropdown-stagger > * {
+    animation: dropdown-item-in 180ms var(--ease-brand) both;
+    animation-delay: calc(var(--i, 0) * 18ms);
+  }
+}
+
+@keyframes dropdown-item-in {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @layer utilities {

@@ -12,7 +12,7 @@ onMounted(async () => {
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
-  <ToastHost />
-  <AuthOtpModal />
-  <CartDrawer />
+  <LazyToastHost />
+  <LazyAuthOtpModal />
+  <LazyCartDrawer />
 </template>

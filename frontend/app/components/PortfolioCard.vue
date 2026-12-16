@@ -12,14 +12,14 @@ defineProps<{ project: PublicTeamPortfolio }>()
       class="relative block aspect-[16/10] overflow-hidden border-b border-line bg-canvas"
       :aria-label="project.title"
     >
-      <img
+      <SmartImage
         :src="portfolioImage(project.media_keys[0])"
         :alt="project.title"
-        width="900"
-        height="1200"
+        :width="900"
+        :height="1200"
         loading="lazy"
-        decoding="async"
-        class="h-full w-full object-cover transition-transform duration-300 ease-brand hover:scale-[1.02]"
+        fallback-src="/images/project_placeholder.webp"
+        img-class="h-full w-full object-cover transition-transform duration-300 ease-brand hover:scale-[1.02]"
       />
       <span class="badge absolute start-3 top-3 border border-line bg-surface/95 text-ink-2">{{ project.category_label }}</span>
     </NuxtLink>

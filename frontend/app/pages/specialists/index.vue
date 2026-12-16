@@ -86,12 +86,14 @@ const categoryOptions = computed(() => {
   return out
 })
 
-function onCategoryChange(e: Event) {
-  updateQuery({ category: (e.target as HTMLSelectElement).value || undefined })
-}
-function onCityChange(e: Event) {
-  updateQuery({ city: (e.target as HTMLSelectElement).value || undefined })
-}
+const categoryDropdownOptions = computed(() => [
+  { value: '', label: 'همه تخصص‌ها' },
+  ...categoryOptions.value,
+])
+const cityDropdownOptions = [
+  { value: '', label: 'همه شهرها' },
+  ...site.cities.map((c) => ({ value: c, label: c })),
+]
 </script>
 
 <template>
@@ -117,17 +119,25 @@ function onCityChange(e: Event) {
         <div class="flex flex-wrap items-center gap-2">
           <div>
             <label for="specialist-category" class="sr-only">دسته تخصص</label>
-            <select id="specialist-category" class="input h-11 w-44 text-sm" :value="flatQuery.category ?? ''" @change="onCategoryChange">
-              <option value="">همه تخصص‌ها</option>
-              <option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
-            </select>
+            <AnimatedDropdown
+              id="specialist-category"
+              :model-value="flatQuery.category ?? ''"
+              :options="categoryDropdownOptions"
+              label="دسته تخصص"
+              class="w-44"
+              @update:model-value="updateQuery({ category: ($event as string) || undefined })"
+            />
           </div>
           <div>
             <label for="specialist-city" class="sr-only">شهر فعالیت</label>
-            <select id="specialist-city" class="input h-11 w-32 text-sm" :value="flatQuery.city ?? ''" @change="onCityChange">
-              <option value="">همه شهرها</option>
-              <option v-for="c in site.cities" :key="c" :value="c">{{ c }}</option>
-            </select>
+            <AnimatedDropdown
+              id="specialist-city"
+              :model-value="flatQuery.city ?? ''"
+              :options="cityDropdownOptions"
+              label="شهر فعالیت"
+              class="w-32"
+              @update:model-value="updateQuery({ city: ($event as string) || undefined })"
+            />
           </div>
           <div class="inline-flex rounded-[10px] border border-line-strong bg-surface p-1" role="group" aria-label="نوع متخصص">
             <button

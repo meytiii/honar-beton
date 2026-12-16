@@ -26,14 +26,14 @@ const hasPriceRange = computed(() => {
       class="relative block aspect-[4/3] overflow-hidden border-b border-line bg-canvas"
       :aria-label="product.name"
     >
-      <img
+      <SmartImage
         :src="image"
         :alt="product.name"
-        width="900"
-        height="1200"
+        :width="900"
+        :height="1200"
         loading="lazy"
-        decoding="async"
-        class="h-full w-full object-cover transition-transform duration-300 ease-brand hover:scale-[1.02]"
+        fallback-src="/images/product_placeholder.webp"
+        img-class="h-full w-full object-cover transition-transform duration-300 ease-brand hover:scale-[1.02]"
       />
       <span v-if="isQuoteOnly" class="badge absolute start-3 top-3 border border-warning-line bg-warning-bg text-warning">استعلام قیمت</span>
       <span v-else-if="!inStock" class="badge absolute start-3 top-3 border border-danger-line bg-danger-bg text-danger">ناموجود</span>

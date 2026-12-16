@@ -78,14 +78,16 @@ const requestLink = computed(() => ({
 
     <div class="mt-5 grid gap-6 lg:grid-cols-12">
       <div class="lg:col-span-8">
-        <div class="card overflow-hidden bg-canvas">
-          <img
+        <div class="card aspect-[16/10] overflow-hidden bg-canvas">
+          <SmartImage
             :src="portfolioImage(project.media_keys[0])"
             :alt="project.title"
-            width="900"
-            height="1200"
-            class="aspect-[16/10] w-full object-cover"
+            :width="900"
+            :height="1200"
+            loading="eager"
             fetchpriority="high"
+            fallback-src="/images/project_placeholder.webp"
+            img-class="h-full w-full object-cover"
           />
         </div>
         <p class="mt-2.5 text-xs leading-5 text-ink-3">تصویر نمایشی؛ تصاویر واقعی پروژه پس از تأمین محتوا جایگزین می‌شود.</p>

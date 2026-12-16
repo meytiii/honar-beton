@@ -80,7 +80,18 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
             class="relative z-10 px-5 pb-6 pt-7 sm:px-8 lg:absolute lg:inset-y-0 lg:start-0 lg:flex lg:w-[47%] lg:flex-col lg:justify-center lg:px-0 lg:py-8 lg:pe-[4%] lg:ps-6"
           >
             <div class="flex items-center gap-2.5">
-              <img src="/images/logo.png" alt="" width="34" height="34" class="h-[34px] w-[34px] rounded-full ring-1 ring-line" />
+              <div class="h-[34px] w-[34px] shrink-0 rounded-full ring-1 ring-line">
+                <SmartImage
+                  src="/images/logo.png"
+                  alt=""
+                  :width="34"
+                  :height="34"
+                  loading="eager"
+                  rounded="full"
+                  fallback-src="/images/logo.png"
+                  img-class="h-full w-full object-cover"
+                />
+              </div>
               <span class="text-lg font-extrabold leading-none text-ink">هنربتن</span>
               <span class="h-4 w-px bg-line-strong" aria-hidden="true" />
               <span class="text-[13px] text-ink-2">همراه پروژه‌های ساختمانی</span>
@@ -116,15 +127,18 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
             </ul>
           </div>
 
-          <img
-            src="/images/header.webp"
-            width="1920"
-            height="1080"
-            alt="طرح خطی یک ساختمان بتنی با خطوط نقشه‌کشی و اندازه‌گذاری"
-            class="block h-auto w-full lg:aspect-[16/9] lg:object-cover lg:object-left"
-            fetchpriority="high"
-            decoding="async"
-          />
+          <div class="aspect-[16/9] w-full">
+            <SmartImage
+              src="/images/header.webp"
+              :width="1920"
+              :height="1080"
+              alt="طرح خطی یک ساختمان بتنی با خطوط نقشه‌کشی و اندازه‌گذاری"
+              loading="eager"
+              fetchpriority="high"
+              fallback-src="/images/header.webp"
+              img-class="block h-full w-full object-cover object-left"
+            />
+          </div>
 
           <div class="absolute bottom-5 end-6 z-10 hidden max-w-[230px] lg:block">
             <p class="text-base font-bold leading-7 text-white">ساخت بهتر، آینده روشن‌تر</p>
@@ -215,15 +229,17 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
               :to="`/portfolio/${project.slug}`"
               class="group relative block overflow-hidden rounded-xl border border-line bg-canvas"
             >
-              <img
-                :src="portfolioImage(project.media_keys[0])"
-                :alt="project.title"
-                width="900"
-                height="1200"
-                loading="lazy"
-                decoding="async"
-                class="aspect-[3/4] w-full object-cover transition-transform duration-300 ease-brand group-hover:scale-[1.02]"
-              />
+              <div class="aspect-[3/4] w-full">
+                <SmartImage
+                  :src="portfolioImage(project.media_keys[0])"
+                  :alt="project.title"
+                  :width="900"
+                  :height="1200"
+                  loading="lazy"
+                  fallback-src="/images/project_placeholder.webp"
+                  img-class="h-full w-full object-cover transition-transform duration-300 ease-brand group-hover:scale-[1.02]"
+                />
+              </div>
               <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-dark/90 via-brand-dark/55 to-transparent p-3 pt-10 text-white sm:p-4 sm:pt-12">
                 <p class="text-[13px] font-bold leading-5 sm:text-sm">{{ project.title }}</p>
                 <p class="mt-1 flex items-center gap-1 text-[11px] text-white/80 sm:text-xs">

@@ -44,6 +44,9 @@ const serviceOptions = computed(() => {
   return list
 })
 
+const serviceDropdownOptions = computed(() => serviceOptions.value.map((s) => ({ value: s, label: s })))
+const cityDropdownOptions = site.cities.map((c) => ({ value: c, label: c }))
+
 const nextSteps = [
   { icon: ClipboardList, title: 'ثبت درخواست', description: 'مشخصات پروژه را ثبت می‌کنید.' },
   { icon: SearchCheck, title: 'بررسی کارشناس', description: 'تیم هنربتن نیاز پروژه را بررسی می‌کند.' },
@@ -159,18 +162,30 @@ function resetForm() {
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label for="pr-service" class="label">نوع خدمت</label>
-              <select id="pr-service" v-model="form.service_type" class="input" :aria-invalid="errors.service_type ? 'true' : undefined" aria-describedby="pr-service-error">
-                <option value="" disabled>انتخاب کنید</option>
-                <option v-for="s in serviceOptions" :key="s" :value="s">{{ s }}</option>
-              </select>
+              <AnimatedDropdown
+                id="pr-service"
+                v-model="form.service_type"
+                :options="serviceDropdownOptions"
+                label="نوع خدمت"
+                placeholder="انتخاب کنید"
+                block
+                :aria-invalid="errors.service_type ? 'true' : undefined"
+                aria-describedby="pr-service-error"
+              />
               <p v-if="errors.service_type" id="pr-service-error" class="field-error" role="alert">{{ errors.service_type }}</p>
             </div>
             <div>
               <label for="pr-city" class="label">شهر پروژه</label>
-              <select id="pr-city" v-model="form.project_city" class="input" :aria-invalid="errors.project_city ? 'true' : undefined" aria-describedby="pr-city-error">
-                <option value="" disabled>انتخاب کنید</option>
-                <option v-for="c in site.cities" :key="c" :value="c">{{ c }}</option>
-              </select>
+              <AnimatedDropdown
+                id="pr-city"
+                v-model="form.project_city"
+                :options="cityDropdownOptions"
+                label="شهر پروژه"
+                placeholder="انتخاب کنید"
+                block
+                :aria-invalid="errors.project_city ? 'true' : undefined"
+                aria-describedby="pr-city-error"
+              />
               <p v-if="errors.project_city" id="pr-city-error" class="field-error" role="alert">{{ errors.project_city }}</p>
             </div>
             <div>

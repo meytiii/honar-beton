@@ -12,7 +12,7 @@ const isMock = computed(() => isMockMode())
     <div class="container-page py-12">
       <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-12">
         <div class="lg:col-span-4">
-          <AppLogo variant="light" />
+          <AppLogo variant="light" loading="lazy" />
           <p class="mt-4 max-w-sm text-[15px] leading-7 text-white/70">
             تأمین مصالح ساختمانی، معرفی مهندسان و پیمانکاران، و اجرای تخصصی نمای بتنی — همراه پروژه‌های ساختمانی از ثبت نیاز تا تحویل.
           </p>

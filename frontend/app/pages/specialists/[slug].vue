@@ -173,6 +173,10 @@ function followUp() {
     })
 }
 
+const cityDropdownOptions = site.cities.map((c) => ({ value: c, label: c }))
+const propertyDropdownOptions = site.propertyTypes.map((t) => ({ value: t, label: t }))
+const operationDropdownOptions = site.operationTypes.map((t) => ({ value: t, label: t }))
+
 const breadcrumbItems = computed(() => [
   { label: 'خانه', to: '/' },
   { label: 'پیمانکاران و مهندسان', to: '/specialists' },
@@ -241,14 +245,17 @@ const breadcrumbItems = computed(() => [
           <h2 id="sp-portfolio-title" class="text-xl font-bold text-ink">نمونه‌کارهای متخصص</h2>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <article v-for="item in specialist.portfolio_items" :key="item.id" class="card overflow-hidden">
-              <img
-                :src="portfolioImage(item.media_keys[0])"
-                :alt="item.title"
-                width="900"
-                height="1200"
-                loading="lazy"
-                class="aspect-[16/10] w-full border-b border-line object-cover"
-              />
+              <div class="aspect-[16/10] w-full border-b border-line bg-canvas">
+                <SmartImage
+                  :src="portfolioImage(item.media_keys[0])"
+                  :alt="item.title"
+                  :width="900"
+                  :height="1200"
+                  loading="lazy"
+                  fallback-src="/images/project_placeholder.webp"
+                  img-class="h-full w-full object-cover"
+                />
+              </div>
               <div class="p-4">
                 <h3 class="text-sm font-bold leading-6 text-ink">{{ item.title }}</h3>
                 <p v-if="item.city" class="mt-0.5 text-xs text-ink-3">{{ item.city }}</p>
@@ -330,26 +337,44 @@ const breadcrumbItems = computed(() => [
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label for="req-city" class="label">شهر پروژه</label>
-                  <select id="req-city" v-model="form.project_city" class="input" :aria-invalid="errors.project_city ? 'true' : undefined" aria-describedby="req-city-error">
-                    <option value="" disabled>انتخاب کنید</option>
-                    <option v-for="c in site.cities" :key="c" :value="c">{{ c }}</option>
-                  </select>
+                  <AnimatedDropdown
+                    id="req-city"
+                    v-model="form.project_city"
+                    :options="cityDropdownOptions"
+                    label="شهر پروژه"
+                    placeholder="انتخاب کنید"
+                    block
+                    :aria-invalid="errors.project_city ? 'true' : undefined"
+                    aria-describedby="req-city-error"
+                  />
                   <p v-if="errors.project_city" id="req-city-error" class="field-error" role="alert">{{ errors.project_city }}</p>
                 </div>
                 <div>
                   <label for="req-property" class="label">نوع ملک</label>
-                  <select id="req-property" v-model="form.property_type" class="input" :aria-invalid="errors.property_type ? 'true' : undefined" aria-describedby="req-property-error">
-                    <option value="" disabled>انتخاب کنید</option>
-                    <option v-for="t in site.propertyTypes" :key="t" :value="t">{{ t }}</option>
-                  </select>
+                  <AnimatedDropdown
+                    id="req-property"
+                    v-model="form.property_type"
+                    :options="propertyDropdownOptions"
+                    label="نوع ملک"
+                    placeholder="انتخاب کنید"
+                    block
+                    :aria-invalid="errors.property_type ? 'true' : undefined"
+                    aria-describedby="req-property-error"
+                  />
                   <p v-if="errors.property_type" id="req-property-error" class="field-error" role="alert">{{ errors.property_type }}</p>
                 </div>
                 <div>
                   <label for="req-operation" class="label">نوع عملیات</label>
-                  <select id="req-operation" v-model="form.operation_type" class="input" :aria-invalid="errors.operation_type ? 'true' : undefined" aria-describedby="req-operation-error">
-                    <option value="" disabled>انتخاب کنید</option>
-                    <option v-for="t in site.operationTypes" :key="t" :value="t">{{ t }}</option>
-                  </select>
+                  <AnimatedDropdown
+                    id="req-operation"
+                    v-model="form.operation_type"
+                    :options="operationDropdownOptions"
+                    label="نوع عملیات"
+                    placeholder="انتخاب کنید"
+                    block
+                    :aria-invalid="errors.operation_type ? 'true' : undefined"
+                    aria-describedby="req-operation-error"
+                  />
                   <p v-if="errors.operation_type" id="req-operation-error" class="field-error" role="alert">{{ errors.operation_type }}</p>
                 </div>
                 <div>

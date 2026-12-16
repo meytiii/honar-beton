@@ -248,13 +248,15 @@ const breadcrumbItems = computed(() => [
       <div class="lg:col-span-5">
         <div class="card overflow-hidden">
           <div class="relative aspect-[4/3] bg-canvas">
-            <img
+            <SmartImage
               :src="mediaUrl(product.media.find((m) => m.is_primary)?.file_key ?? product.media[0]?.file_key, '/images/product_placeholder.webp')"
               :alt="product.name"
-              width="900"
-              height="1200"
-              class="h-full w-full object-cover"
+              :width="900"
+              :height="1200"
+              loading="eager"
               fetchpriority="high"
+              fallback-src="/images/product_placeholder.webp"
+              img-class="h-full w-full object-cover"
             />
           </div>
         </div>

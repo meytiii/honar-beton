@@ -8,6 +8,7 @@ export default defineNuxtConfig({
   ssr: !useMock,
   devtools: { enabled: false },
   modules: ['@pinia/nuxt'],
+  components: [{ path: '~/components', pathPrefix: false }],
   css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
