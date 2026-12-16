@@ -118,3 +118,20 @@ a guest submission from a phone number that matches an existing user should auto
 - Stage only `frontend/` files (plus the intentional move of `DESIGN_SYSTEM.md`). Never commit `.env`, secrets, `node_modules/`, `.nuxt/`, `.output/`, `dist/`.
 - Run `npm run typecheck` before committing; for larger changes also `npm run build`.
 - If push is rejected, rebase on `origin/main`, resolve, re-check, and push; never force-push or rewrite history.
+
+## 9. Codebase Graph (graphify) — mandatory first reference
+
+The whole repo (frontend + backend + docs) is indexed as a knowledge graph at the **repo root**: `graphify-out/graph.json` (report: `graphify-out/GRAPH_REPORT.md`, interactive: `graphify-out/graph.html`). Use it as the primary reference to save tokens: **query the graph before reading files or running broad text searches**, and open a source file only when the graph is not enough (to edit or verify exact lines).
+
+Run from the repo root:
+
+- `graphify query "how cart checkout blockers work" --budget 1500` — broad context (BFS)
+- `graphify explain "apiRequest"` — one node + its neighbors
+- `graphify path "ProductCard" "addItem"` — shortest path between two symbols
+- `graphify affected "estimateConstruction"` — what a change impacts
+- `graphify god-nodes --top 15` — most-connected hubs (good reading order)
+
+Maintenance:
+
+- After structural changes (new/moved/renamed files, changed exports/imports), run `graphify update .` from the repo root (AST-only, no API cost) and include the refreshed `graphify-out/` with the commit. For doc/content changes run `/graphify --update` in Claude.
+- Never hand-edit `graphify-out/` files. Use the root graph as the source of truth; `backend/graphify-out/` is a legacy backend-only snapshot.
