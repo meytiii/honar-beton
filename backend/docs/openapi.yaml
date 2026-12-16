@@ -1,0 +1,6950 @@
+openapi: 3.1.0
+info:
+  title: Honar-e-Beton API
+  version: 1.0.0
+  description: API for the Honar-e-Beton construction materials and services platform.
+paths:
+  /api/v1/admin/audit-logs/:
+    get:
+      operationId: v1_admin_audit_logs_list
+      tags:
+      - Admin - Audit Logs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /api/v1/admin/audit-logs/{id}/:
+    get:
+      operationId: v1_admin_audit_logs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این audit log را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Audit Logs
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditLog'
+          description: ''
+  /api/v1/admin/billing/overview/:
+    get:
+      operationId: v1_admin_billing_overview_retrieve
+      tags:
+      - Admin - Payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FinancialOverview'
+          description: ''
+  /api/v1/admin/catalog/categories/:
+    get:
+      operationId: v1_admin_catalog_categories_list
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminCategory'
+          description: ''
+    post:
+      operationId: v1_admin_catalog_categories_create
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategory'
+          description: ''
+  /api/v1/admin/catalog/categories/{category_id}/attributes/:
+    get:
+      operationId: v1_admin_catalog_categories_attributes_list
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminCategoryAttribute'
+          description: ''
+    post:
+      operationId: v1_admin_catalog_categories_attributes_create
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryAttributeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategoryAttribute'
+          description: ''
+  /api/v1/admin/catalog/categories/{category_id}/attributes/{id}/:
+    get:
+      operationId: v1_admin_catalog_categories_attributes_retrieve
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategoryAttribute'
+          description: ''
+    put:
+      operationId: v1_admin_catalog_categories_attributes_update
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryAttributeRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategoryAttribute'
+          description: ''
+    patch:
+      operationId: v1_admin_catalog_categories_attributes_partial_update
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCategoryAttributeRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategoryAttribute'
+          description: ''
+    delete:
+      operationId: v1_admin_catalog_categories_attributes_destroy
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/catalog/categories/{category_id}/export/:
+    get:
+      operationId: v1_admin_catalog_categories_export_retrieve
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: query
+        name: is_active
+        schema:
+          type: boolean
+      - in: query
+        name: pricing_type
+        schema:
+          type: string
+          enum:
+          - FIXED
+          - QUOTE
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/admin/catalog/categories/{category_id}/import-preview/:
+    post:
+      operationId: v1_admin_catalog_categories_import_preview_create
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ImportUploadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ImportUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/admin/catalog/categories/{category_id}/import-template/:
+    get:
+      operationId: v1_admin_catalog_categories_import_template_retrieve
+      parameters:
+      - in: path
+        name: category_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+          description: ''
+  /api/v1/admin/catalog/categories/{id}/:
+    get:
+      operationId: v1_admin_catalog_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این category را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategory'
+          description: ''
+    put:
+      operationId: v1_admin_catalog_categories_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این category را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminCategoryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategory'
+          description: ''
+    patch:
+      operationId: v1_admin_catalog_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این category را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminCategoryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminCategory'
+          description: ''
+    delete:
+      operationId: v1_admin_catalog_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این category را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/catalog/import-jobs/:
+    get:
+      operationId: v1_admin_catalog_import_jobs_list
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/admin/catalog/import-jobs/{job_id}/commit/:
+    post:
+      operationId: v1_admin_catalog_import_jobs_commit_create
+      parameters:
+      - in: path
+        name: job_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+        '202':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/admin/catalog/import-jobs/{id}/:
+    get:
+      operationId: v1_admin_catalog_import_jobs_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این import job را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportJob'
+          description: ''
+  /api/v1/admin/catalog/products/:
+    get:
+      operationId: v1_admin_catalog_products_list
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminProduct'
+          description: ''
+    post:
+      operationId: v1_admin_catalog_products_create
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminProductCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProduct'
+          description: ''
+  /api/v1/admin/catalog/products/{id}/:
+    get:
+      operationId: v1_admin_catalog_products_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این product را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProduct'
+          description: ''
+    put:
+      operationId: v1_admin_catalog_products_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این product را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminProductWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProduct'
+          description: ''
+    patch:
+      operationId: v1_admin_catalog_products_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این product را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminProductWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProduct'
+          description: ''
+    delete:
+      operationId: v1_admin_catalog_products_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این product را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/catalog/products/{product_id}/variants/:
+    get:
+      operationId: v1_admin_catalog_products_variants_list
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminProductVariant'
+          description: ''
+    post:
+      operationId: v1_admin_catalog_products_variants_create
+      parameters:
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminVariantWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProductVariant'
+          description: ''
+  /api/v1/admin/catalog/products/{product_id}/variants/{id}/:
+    get:
+      operationId: v1_admin_catalog_products_variants_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProductVariant'
+          description: ''
+    put:
+      operationId: v1_admin_catalog_products_variants_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminVariantWriteRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProductVariant'
+          description: ''
+    patch:
+      operationId: v1_admin_catalog_products_variants_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminVariantWriteRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProductVariant'
+          description: ''
+    delete:
+      operationId: v1_admin_catalog_products_variants_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: product_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Catalog
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/cms/leads/:
+    get:
+      operationId: v1_admin_cms_leads_list
+      parameters:
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminTeamServiceLead'
+          description: ''
+  /api/v1/admin/cms/leads/{id}/:
+    get:
+      operationId: v1_admin_cms_leads_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team service lead را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamServiceLead'
+          description: ''
+    patch:
+      operationId: v1_admin_cms_leads_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team service lead را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTeamLeadStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamServiceLead'
+          description: ''
+  /api/v1/admin/cms/portfolio/:
+    get:
+      operationId: v1_admin_cms_portfolio_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminTeamPortfolio'
+          description: ''
+    post:
+      operationId: v1_admin_cms_portfolio_create
+      tags:
+      - Admin - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTeamPortfolioRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamPortfolio'
+          description: ''
+  /api/v1/admin/cms/portfolio/{id}/:
+    get:
+      operationId: v1_admin_cms_portfolio_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team portfolio را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamPortfolio'
+          description: ''
+    put:
+      operationId: v1_admin_cms_portfolio_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team portfolio را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTeamPortfolioRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamPortfolio'
+          description: ''
+    patch:
+      operationId: v1_admin_cms_portfolio_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team portfolio را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTeamPortfolioRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamPortfolio'
+          description: ''
+    delete:
+      operationId: v1_admin_cms_portfolio_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team portfolio را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/cms/services/:
+    get:
+      operationId: v1_admin_cms_services_list
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminTeamService'
+          description: ''
+    post:
+      operationId: v1_admin_cms_services_create
+      tags:
+      - Admin - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTeamServiceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamService'
+          description: ''
+  /api/v1/admin/cms/services/{id}/:
+    get:
+      operationId: v1_admin_cms_services_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team service را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamService'
+          description: ''
+    put:
+      operationId: v1_admin_cms_services_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team service را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminTeamServiceRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamService'
+          description: ''
+    patch:
+      operationId: v1_admin_cms_services_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team service را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminTeamServiceRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminTeamService'
+          description: ''
+    delete:
+      operationId: v1_admin_cms_services_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این team service را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - CMS
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/orders/:
+    get:
+      operationId: v1_admin_orders_list
+      parameters:
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Admin - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderList'
+          description: ''
+  /api/v1/admin/orders/{order_number}/:
+    get:
+      operationId: v1_admin_orders_retrieve
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Admin - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/admin/orders/{order_number}/payments/manual/:
+    post:
+      operationId: v1_admin_orders_payments_manual_create
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Admin - Payments
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AdminManualPaymentCreateRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AdminManualPaymentCreateRequest'
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminManualPaymentCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentRecord'
+          description: ''
+  /api/v1/admin/orders/{order_number}/revise-items/:
+    post:
+      operationId: v1_admin_orders_revise_items_create
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Admin - Orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderRevisionRequestRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/admin/orders/{order_number}/set-shipping/:
+    post:
+      operationId: v1_admin_orders_set_shipping_create
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Admin - Orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminOrderSetShippingRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/admin/orders/{order_number}/status/:
+    patch:
+      operationId: v1_admin_orders_status_partial_update
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Admin - Orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminOrderStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/admin/payments/{payment_id}/status/:
+    patch:
+      operationId: v1_admin_payments_status_partial_update
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Payments
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminPaymentStatusUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentRecord'
+          description: ''
+  /api/v1/admin/quotes/:
+    get:
+      operationId: v1_admin_quotes_list
+      tags:
+      - Admin - Quotes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminQuoteRequest'
+          description: ''
+  /api/v1/admin/quotes/{id}/:
+    get:
+      operationId: v1_admin_quotes_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این quote request را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Quotes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminQuoteRequest'
+          description: ''
+  /api/v1/admin/quotes/{quote_id}/items/{item_id}/:
+    patch:
+      operationId: v1_admin_quotes_items_partial_update
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: quote_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Quotes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedQuoteItemRespondRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteItemRead'
+          description: ''
+  /api/v1/admin/roles/:
+    get:
+      operationId: v1_admin_roles_list
+      tags:
+      - Admin - RBAC
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminRole'
+          description: ''
+    post:
+      operationId: v1_admin_roles_create
+      tags:
+      - Admin - RBAC
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRoleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRole'
+          description: ''
+  /api/v1/admin/roles/{id}/:
+    get:
+      operationId: v1_admin_roles_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این admin role را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - RBAC
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRole'
+          description: ''
+    put:
+      operationId: v1_admin_roles_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این admin role را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - RBAC
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminRoleRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRole'
+          description: ''
+    patch:
+      operationId: v1_admin_roles_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این admin role را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - RBAC
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminRoleRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminRole'
+          description: ''
+    delete:
+      operationId: v1_admin_roles_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این admin role را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - RBAC
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/specialists/:
+    get:
+      operationId: v1_admin_specialists_list
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminSpecialist'
+          description: ''
+    post:
+      operationId: v1_admin_specialists_create
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSpecialistRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialist'
+          description: ''
+  /api/v1/admin/specialists/{id}/:
+    get:
+      operationId: v1_admin_specialists_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این specialist را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialist'
+          description: ''
+    put:
+      operationId: v1_admin_specialists_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این specialist را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSpecialistRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialist'
+          description: ''
+    patch:
+      operationId: v1_admin_specialists_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این specialist را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSpecialistRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialist'
+          description: ''
+    delete:
+      operationId: v1_admin_specialists_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این specialist را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/specialists/{specialist_id}/portfolio/:
+    get:
+      operationId: v1_admin_specialists_portfolio_list
+      parameters:
+      - in: path
+        name: specialist_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpecialistPortfolioItem'
+          description: ''
+    post:
+      operationId: v1_admin_specialists_portfolio_create
+      parameters:
+      - in: path
+        name: specialist_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpecialistPortfolioItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistPortfolioItem'
+          description: ''
+  /api/v1/admin/specialists/{specialist_id}/portfolio/{id}/:
+    get:
+      operationId: v1_admin_specialists_portfolio_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: specialist_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistPortfolioItem'
+          description: ''
+    put:
+      operationId: v1_admin_specialists_portfolio_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: specialist_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SpecialistPortfolioItemRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistPortfolioItem'
+          description: ''
+    patch:
+      operationId: v1_admin_specialists_portfolio_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: specialist_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSpecialistPortfolioItemRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SpecialistPortfolioItem'
+          description: ''
+    delete:
+      operationId: v1_admin_specialists_portfolio_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: specialist_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/specialists/categories/:
+    get:
+      operationId: v1_admin_specialists_categories_list
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminSpecialistCategory'
+          description: ''
+    post:
+      operationId: v1_admin_specialists_categories_create
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSpecialistCategoryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialistCategory'
+          description: ''
+  /api/v1/admin/specialists/categories/{id}/:
+    get:
+      operationId: v1_admin_specialists_categories_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialistCategory'
+          description: ''
+    put:
+      operationId: v1_admin_specialists_categories_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminSpecialistCategoryRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialistCategory'
+          description: ''
+    patch:
+      operationId: v1_admin_specialists_categories_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminSpecialistCategoryRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialistCategory'
+          description: ''
+    delete:
+      operationId: v1_admin_specialists_categories_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/specialists/requests/:
+    get:
+      operationId: v1_admin_specialists_requests_list
+      parameters:
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/AdminProjectRequest'
+          description: ''
+  /api/v1/admin/specialists/requests/{id}/:
+    get:
+      operationId: v1_admin_specialists_requests_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProjectRequest'
+          description: ''
+  /api/v1/admin/specialists/requests/{request_id}/proposal/:
+    post:
+      operationId: v1_admin_specialists_requests_proposal_create
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposalSubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialistProposal'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSpecialistProposal'
+          description: ''
+  /api/v1/admin/specialists/requests/{request_id}/status/:
+    patch:
+      operationId: v1_admin_specialists_requests_status_partial_update
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Admin - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedAdminProjectRequestStatusRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminProjectRequest'
+          description: ''
+  /api/v1/admin/staff/:
+    get:
+      operationId: v1_admin_staff_list
+      tags:
+      - Admin - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/StaffRead'
+          description: ''
+    post:
+      operationId: v1_admin_staff_create
+      tags:
+      - Admin - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffRead'
+          description: ''
+  /api/v1/admin/staff/{id}/:
+    get:
+      operationId: v1_admin_staff_retrieve
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این user را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffRead'
+          description: ''
+    put:
+      operationId: v1_admin_staff_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این user را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/StaffUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffRead'
+          description: ''
+    patch:
+      operationId: v1_admin_staff_partial_update
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این user را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Staff
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedStaffUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/StaffRead'
+          description: ''
+    delete:
+      operationId: v1_admin_staff_destroy
+      parameters:
+      - in: path
+        name: id
+        schema:
+          type: string
+          format: uuid
+        description: یک رشته UUID که این user را شناسایی میکند.
+        required: true
+      tags:
+      - Admin - Staff
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/admin/system-settings/:
+    get:
+      operationId: v1_admin_system_settings_retrieve
+      tags:
+      - Admin - Settings
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSetting'
+          description: ''
+    patch:
+      operationId: v1_admin_system_settings_partial_update
+      tags:
+      - Admin - Settings
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedSystemSettingRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SystemSetting'
+          description: ''
+  /api/v1/auth/otp/request/:
+    post:
+      operationId: v1_auth_otp_request_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPRequestRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OTPRequestResponse'
+          description: ''
+  /api/v1/auth/otp/verify/:
+    post:
+      operationId: v1_auth_otp_verify_create
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OTPVerifyRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OTPVerifyResponse'
+          description: ''
+  /api/v1/auth/token/refresh/:
+    post:
+      operationId: v1_auth_token_refresh_create
+      description: |-
+        Takes a refresh type JSON web token and returns an access type JSON web
+        token if the refresh token is valid.
+      tags:
+      - Auth
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TokenRefreshRequest'
+        required: true
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenRefresh'
+          description: ''
+  /api/v1/cart/:
+    get:
+      operationId: v1_cart_retrieve
+      tags:
+      - Cart
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartResponse'
+          description: ''
+  /api/v1/cart/items/:
+    post:
+      operationId: v1_cart_items_create
+      tags:
+      - Cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CartItemAddRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItemMutationResponse'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItemMutationResponse'
+          description: ''
+  /api/v1/cart/items/{item_id}/:
+    patch:
+      operationId: v1_cart_items_partial_update
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Cart
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedCartItemQuantityUpdateRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CartItemMutationResponse'
+          description: ''
+    delete:
+      operationId: v1_cart_items_destroy
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Cart
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
+  /api/v1/catalog/categories/:
+    get:
+      operationId: v1_catalog_categories_list
+      tags:
+      - Catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryTree'
+          description: ''
+  /api/v1/catalog/categories/{slug}/filters/:
+    get:
+      operationId: v1_catalog_categories_filters_list
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CategoryFilter'
+          description: ''
+  /api/v1/catalog/products/:
+    get:
+      operationId: v1_catalog_products_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: pricing_type
+        schema:
+          type: string
+          enum:
+          - FIXED
+          - QUOTE
+      - in: query
+        name: search
+        schema:
+          type: string
+      tags:
+      - Catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicProduct'
+          description: ''
+  /api/v1/catalog/products/{slug}/:
+    get:
+      operationId: v1_catalog_products_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Catalog
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicProduct'
+          description: ''
+  /api/v1/me/:
+    get:
+      operationId: v1_me_retrieve
+      tags:
+      - Profile
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+    patch:
+      operationId: v1_me_partial_update
+      tags:
+      - Profile
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedUserProfileRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserProfile'
+          description: ''
+  /api/v1/me/notifications/:
+    get:
+      operationId: v1_me_notifications_retrieve
+      tags:
+      - Notifications
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationList'
+          description: ''
+  /api/v1/me/notifications/mark-read/:
+    post:
+      operationId: v1_me_notifications_mark_read_create
+      tags:
+      - Notifications
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MarkReadRequest'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MarkReadResponse'
+          description: ''
+  /api/v1/orders/:
+    get:
+      operationId: v1_orders_list
+      tags:
+      - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/OrderList'
+          description: ''
+    post:
+      operationId: v1_orders_create
+      tags:
+      - Orders
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/OrderCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/{order_number}/:
+    get:
+      operationId: v1_orders_retrieve
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/{order_number}/accept-contract/:
+    post:
+      operationId: v1_orders_accept_contract_create
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Contracts
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractSnapshot'
+          description: ''
+  /api/v1/orders/{order_number}/contract/:
+    get:
+      operationId: v1_orders_contract_retrieve
+      parameters:
+      - in: query
+        name: export
+        schema:
+          type: boolean
+        description: If true, stores the accepted contract in private storage and
+          returns a signed URL.
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Contracts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractResponse'
+          description: ''
+  /api/v1/orders/{order_number}/contract-preview/:
+    get:
+      operationId: v1_orders_contract_preview_retrieve
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Contracts
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContractPreview'
+          description: ''
+  /api/v1/orders/{order_number}/items/{item_id}/remove-expired/:
+    post:
+      operationId: v1_orders_items_remove_expired_create
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Orders
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/OrderDetail'
+          description: ''
+  /api/v1/orders/{order_number}/pay-deposit/:
+    post:
+      operationId: v1_orders_pay_deposit_create
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositInitiationResponse'
+          description: ''
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DepositInitiationResponse'
+          description: ''
+  /api/v1/orders/{order_number}/payments/:
+    get:
+      operationId: v1_orders_payments_retrieve
+      parameters:
+      - in: path
+        name: order_number
+        schema:
+          type: string
+        required: true
+      tags:
+      - Payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentHistory'
+          description: ''
+  /api/v1/payments/{payment_id}/receipt-url/:
+    get:
+      operationId: v1_payments_receipt_url_retrieve
+      parameters:
+      - in: path
+        name: payment_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Payments
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PaymentReceiptUrl'
+          description: ''
+  /api/v1/payments/gateway/callback/:
+    get:
+      operationId: v1_payments_gateway_callback_retrieve
+      parameters:
+      - in: query
+        name: Authority
+        schema:
+          type: string
+      - in: query
+        name: Status
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Payments
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayCallbackResponse'
+          description: ''
+    post:
+      operationId: v1_payments_gateway_callback_create
+      parameters:
+      - in: query
+        name: Authority
+        schema:
+          type: string
+      - in: query
+        name: Status
+        schema:
+          type: string
+      - in: query
+        name: status
+        schema:
+          type: string
+      tags:
+      - Payments
+      security:
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GatewayCallbackResponse'
+          description: ''
+  /api/v1/quotes/:
+    get:
+      operationId: v1_quotes_list
+      tags:
+      - Quotes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/QuoteRequest'
+          description: ''
+    post:
+      operationId: v1_quotes_create
+      tags:
+      - Quotes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteSubmitRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteRequest'
+          description: ''
+  /api/v1/quotes/{quote_id}/:
+    get:
+      operationId: v1_quotes_retrieve
+      parameters:
+      - in: path
+        name: quote_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Quotes
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteRequest'
+          description: ''
+  /api/v1/quotes/{quote_id}/items/{item_id}/decide/:
+    post:
+      operationId: v1_quotes_items_decide_create
+      parameters:
+      - in: path
+        name: item_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      - in: path
+        name: quote_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Quotes
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/QuoteDecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/QuoteItemRead'
+          description: ''
+  /api/v1/specialists/:
+    get:
+      operationId: v1_specialists_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: city
+        schema:
+          type: string
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: type
+        schema:
+          type: string
+          enum:
+          - CONTRACTOR
+          - ENGINEER
+      tags:
+      - Specialists
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicSpecialistList'
+          description: ''
+  /api/v1/specialists/{slug}/:
+    get:
+      operationId: v1_specialists_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Specialists
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicSpecialistDetail'
+          description: ''
+  /api/v1/specialists/categories/:
+    get:
+      operationId: v1_specialists_categories_list
+      tags:
+      - Specialists
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/SpecialistCategoryTree'
+          description: ''
+  /api/v1/specialists/requests/:
+    get:
+      operationId: v1_specialists_requests_list
+      tags:
+      - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjectRequest'
+          description: ''
+    post:
+      operationId: v1_specialists_requests_create
+      description: Submit a project request to one specialist (specialist_id) or several
+        specialists (specialist_ids). When multiple specialists are selected, one
+        request per specialist is created and an array is returned.
+      tags:
+      - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectRequestCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectRequest'
+          description: ''
+  /api/v1/specialists/requests/{request_id}/:
+    get:
+      operationId: v1_specialists_requests_retrieve
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Specialists
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectRequest'
+          description: ''
+  /api/v1/specialists/requests/{request_id}/decide/:
+    post:
+      operationId: v1_specialists_requests_decide_create
+      parameters:
+      - in: path
+        name: request_id
+        schema:
+          type: string
+          format: uuid
+        required: true
+      tags:
+      - Specialists
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjectDecisionRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjectRequest'
+          description: ''
+  /api/v1/specialists/requests/upload-attachment/:
+    post:
+      operationId: v1_specialists_requests_upload_attachment_create
+      tags:
+      - Specialists
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/AttachmentUploadRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/AttachmentUploadRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentUploadResponse'
+          description: ''
+  /api/v1/team/leads/:
+    post:
+      operationId: v1_team_leads_create
+      tags:
+      - Team
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TeamServiceLeadCreateRequest'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '201':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TeamServiceLead'
+          description: ''
+  /api/v1/team/portfolio/:
+    get:
+      operationId: v1_team_portfolio_list
+      parameters:
+      - in: query
+        name: category
+        schema:
+          type: string
+      - in: query
+        name: location
+        schema:
+          type: string
+      - in: query
+        name: search
+        schema:
+          type: string
+      - in: query
+        name: year
+        schema:
+          type: integer
+      tags:
+      - Team
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicTeamPortfolio'
+          description: ''
+  /api/v1/team/portfolio/{slug}/:
+    get:
+      operationId: v1_team_portfolio_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Team
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicTeamPortfolio'
+          description: ''
+  /api/v1/team/services/:
+    get:
+      operationId: v1_team_services_list
+      tags:
+      - Team
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/PublicTeamService'
+          description: ''
+  /api/v1/team/services/{slug}/:
+    get:
+      operationId: v1_team_services_retrieve
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - Team
+      security:
+      - jwtAuth: []
+      - {}
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicTeamService'
+          description: ''
+components:
+  schemas:
+    AdminCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          pattern: ^[-\w]+$
+          maxLength: 180
+        path:
+          type: string
+          readOnly: true
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        is_active:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - path
+      - updated_at
+    AdminCategoryAttribute:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        code:
+          type: string
+          maxLength: 100
+        data_type:
+          $ref: '#/components/schemas/DataTypeEnum'
+        options:
+          oneOf:
+          - {}
+          - type: 'null'
+        unit_label:
+          type:
+          - string
+          - 'null'
+          maxLength: 30
+        is_required:
+          type: boolean
+        is_filterable:
+          type: boolean
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - code
+      - created_at
+      - data_type
+      - id
+      - name
+      - updated_at
+    AdminCategoryAttributeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        code:
+          type: string
+          minLength: 1
+          maxLength: 100
+        data_type:
+          $ref: '#/components/schemas/DataTypeEnum'
+        options:
+          oneOf:
+          - {}
+          - type: 'null'
+        unit_label:
+          type:
+          - string
+          - 'null'
+          maxLength: 30
+        is_required:
+          type: boolean
+        is_filterable:
+          type: boolean
+      required:
+      - code
+      - data_type
+      - name
+    AdminCategoryRequest:
+      type: object
+      properties:
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 180
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        is_active:
+          type: boolean
+      required:
+      - name
+    AdminManualPaymentCreatePaymentTypeEnum:
+      enum:
+      - MANUAL_CASH
+      - MANUAL_BANK_TRANSFER
+      - MANUAL_CHECK
+      - MANUAL_INSTALLMENT
+      type: string
+      description: |-
+        * `MANUAL_CASH` - MANUAL_CASH
+        * `MANUAL_BANK_TRANSFER` - MANUAL_BANK_TRANSFER
+        * `MANUAL_CHECK` - MANUAL_CHECK
+        * `MANUAL_INSTALLMENT` - MANUAL_INSTALLMENT
+    AdminManualPaymentCreateRequest:
+      type: object
+      properties:
+        payment_type:
+          $ref: '#/components/schemas/AdminManualPaymentCreatePaymentTypeEnum'
+        amount:
+          type: integer
+          minimum: 1
+        paid_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        reference_number:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        check_due_date:
+          type:
+          - string
+          - 'null'
+          format: date
+        status:
+          oneOf:
+          - $ref: '#/components/schemas/AdminManualPaymentCreateStatusEnum'
+          - $ref: '#/components/schemas/NullEnum'
+        notes:
+          type:
+          - string
+          - 'null'
+        attachment:
+          type:
+          - string
+          - 'null'
+          format: binary
+      required:
+      - amount
+      - payment_type
+    AdminManualPaymentCreateStatusEnum:
+      enum:
+      - PENDING
+      - VERIFIED
+      type: string
+      description: |-
+        * `PENDING` - PENDING
+        * `VERIFIED` - VERIFIED
+    AdminOrderSetShippingRequest:
+      type: object
+      properties:
+        shipping_cost:
+          type: integer
+          minimum: 0
+        shipping_note:
+          type:
+          - string
+          - 'null'
+      required:
+      - shipping_cost
+    AdminOrderStatusStatusEnum:
+      enum:
+      - COMPLETED
+      - CANCELLED
+      type: string
+      description: |-
+        * `COMPLETED` - تکمیل‌شده
+        * `CANCELLED` - لغوشده
+    AdminPaymentStatusUpdateStatusEnum:
+      enum:
+      - PENDING
+      - VERIFIED
+      - BOUNCED
+      - CLEARED
+      type: string
+      description: |-
+        * `PENDING` - در انتظار
+        * `VERIFIED` - تأییدشده
+        * `BOUNCED` - برگشتی
+        * `CLEARED` - تسویه‌شده (معادل VERIFIED)
+    AdminProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryBrief'
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        description:
+          type: string
+          readOnly: true
+        specifications:
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMedia'
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminProductVariant'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - created_at
+      - description
+      - id
+      - is_active
+      - media
+      - name
+      - slug
+      - specifications
+      - updated_at
+      - variants
+    AdminProductCreateRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 280
+          pattern: ^[-\w]+$
+        description:
+          type: string
+          default: ''
+        specifications: {}
+        is_active:
+          type: boolean
+          default: true
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMediaWriteRequest'
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminVariantWriteRequest'
+      required:
+      - category
+      - name
+    AdminProductVariant:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        product:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        variant_name:
+          type: string
+          readOnly: true
+        pricing_type:
+          allOf:
+          - $ref: '#/components/schemas/PricingTypeEnum'
+          readOnly: true
+        fixed_price:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        sales_unit:
+          type: string
+          readOnly: true
+        allow_decimal_quantity:
+          type: boolean
+          readOnly: true
+        package_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        min_order_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        stock_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+        is_default:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - allow_decimal_quantity
+      - created_at
+      - fixed_price
+      - id
+      - is_active
+      - is_default
+      - min_order_quantity
+      - package_step
+      - pricing_type
+      - product
+      - sales_unit
+      - sku
+      - stock_quantity
+      - updated_at
+      - variant_name
+    AdminProductWriteRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 280
+          pattern: ^[-\w]+$
+        description:
+          type: string
+          default: ''
+        specifications: {}
+        is_active:
+          type: boolean
+          default: true
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMediaWriteRequest'
+      required:
+      - category
+      - name
+    AdminProjectRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tracking_code:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProjectRequestStatusEnum'
+          readOnly: true
+        employer:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        specialist:
+          allOf:
+          - $ref: '#/components/schemas/AdminSpecialistBrief'
+          readOnly: true
+        project_city:
+          type: string
+          readOnly: true
+        property_type:
+          type: string
+          readOnly: true
+        area_sqm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        operation_type:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        attachments:
+          readOnly: true
+        attachment_urls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectAttachmentUrl'
+          readOnly: true
+        proposal:
+          oneOf:
+          - $ref: '#/components/schemas/AdminSpecialistProposal'
+          - type: 'null'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area_sqm
+      - attachment_urls
+      - attachments
+      - created_at
+      - description
+      - employer
+      - id
+      - operation_type
+      - project_city
+      - property_type
+      - proposal
+      - specialist
+      - status
+      - tracking_code
+      - updated_at
+    AdminProjectRequestStatusStatusEnum:
+      enum:
+      - UNDER_REVIEW
+      - CANCELLED
+      type: string
+      description: |-
+        * `UNDER_REVIEW` - در حال بررسی
+        * `CANCELLED` - لغوشده
+    AdminQuoteRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tracking_code:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/QuoteRequestStatusEnum'
+          readOnly: true
+        customer_note:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteItemRead'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        user:
+          allOf:
+          - $ref: '#/components/schemas/AdminQuoteUser'
+          readOnly: true
+      required:
+      - created_at
+      - customer_note
+      - id
+      - items
+      - status
+      - tracking_code
+      - updated_at
+      - user
+    AdminQuoteUser:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        phone_number:
+          type: string
+          readOnly: true
+        full_name:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+      required:
+      - full_name
+      - id
+      - phone_number
+    AdminRole:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+        permissions:
+          type: array
+          items:
+            type: string
+            maxLength: 100
+      required:
+      - id
+      - name
+    AdminRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+      required:
+      - name
+    AdminSpecialist:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          pattern: ^[-\w]+$
+          maxLength: 180
+        specialist_type:
+          $ref: '#/components/schemas/SpecialistTypeEnum'
+        categories:
+          type: array
+          items:
+            type: string
+            format: uuid
+        category_details:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialistCategoryBrief'
+          readOnly: true
+        operating_cities: {}
+        bio:
+          type: string
+        specialty_tags: {}
+        experience_years:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        resume_summary:
+          type: string
+        avatar_key:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        internal_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 15
+        is_active:
+          type: boolean
+        portfolio_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialistPortfolioItem'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category_details
+      - created_at
+      - full_name
+      - id
+      - portfolio_items
+      - slug
+      - specialist_type
+      - updated_at
+    AdminSpecialistBrief:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        specialist_type:
+          allOf:
+          - $ref: '#/components/schemas/SpecialistTypeEnum'
+          readOnly: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialistCategoryBrief'
+          readOnly: true
+        operating_cities:
+          readOnly: true
+        internal_phone:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        is_active:
+          type: boolean
+          readOnly: true
+      required:
+      - categories
+      - full_name
+      - id
+      - internal_phone
+      - is_active
+      - operating_cities
+      - slug
+      - specialist_type
+    AdminSpecialistCategory:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+          maxLength: 150
+        slug:
+          type: string
+          pattern: ^[-\w]+$
+          maxLength: 180
+        path:
+          type: string
+          readOnly: true
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - name
+      - path
+      - updated_at
+    AdminSpecialistCategoryRequest:
+      type: object
+      properties:
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 180
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+      required:
+      - name
+    AdminSpecialistProposal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        project_request:
+          type: string
+          format: uuid
+          readOnly: true
+        proposed_price:
+          type: integer
+          readOnly: true
+        estimated_duration:
+          type: string
+          readOnly: true
+        execution_terms:
+          type: string
+          readOnly: true
+        admin_notes:
+          type: string
+          readOnly: true
+        submitted_by:
+          type: string
+          format: uuid
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - admin_notes
+      - created_at
+      - estimated_duration
+      - execution_terms
+      - id
+      - project_request
+      - proposed_price
+      - submitted_by
+      - updated_at
+    AdminSpecialistRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 180
+        specialist_type:
+          $ref: '#/components/schemas/SpecialistTypeEnum'
+        categories:
+          type: array
+          items:
+            type: string
+            format: uuid
+        operating_cities: {}
+        bio:
+          type: string
+        specialty_tags: {}
+        experience_years:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        resume_summary:
+          type: string
+        avatar_key:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        internal_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 15
+        is_active:
+          type: boolean
+      required:
+      - full_name
+      - slug
+      - specialist_type
+    AdminTeamPortfolio:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        slug:
+          type: string
+          pattern: ^[-\w]+$
+          maxLength: 220
+        category_label:
+          type: string
+          maxLength: 150
+        description:
+          type: string
+        location:
+          type: string
+          maxLength: 150
+        completion_year:
+          type:
+          - integer
+          - 'null'
+          maximum: 2147483647
+          minimum: 0
+        media_keys: {}
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category_label
+      - created_at
+      - id
+      - slug
+      - title
+      - updated_at
+    AdminTeamPortfolioRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 220
+        category_label:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+        location:
+          type: string
+          maxLength: 150
+        completion_year:
+          type:
+          - integer
+          - 'null'
+          maximum: 2147483647
+          minimum: 0
+        media_keys: {}
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+      required:
+      - category_label
+      - slug
+      - title
+    AdminTeamService:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        slug:
+          type: string
+          pattern: ^[-\w]+$
+          maxLength: 220
+        summary:
+          type: string
+          maxLength: 500
+        description:
+          type: string
+        features: {}
+        media_keys: {}
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - slug
+      - title
+      - updated_at
+    AdminTeamServiceLead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        user:
+          type: object
+          additionalProperties: {}
+          readOnly: true
+        service_type:
+          type: string
+          readOnly: true
+        project_city:
+          type: string
+          readOnly: true
+        area_sqm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TeamLeadStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area_sqm
+      - created_at
+      - description
+      - id
+      - project_city
+      - service_type
+      - status
+      - updated_at
+      - user
+    AdminTeamServiceRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 220
+        summary:
+          type: string
+          maxLength: 500
+        description:
+          type: string
+        features: {}
+        media_keys: {}
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+      required:
+      - slug
+      - title
+    AdminVariantWriteRequest:
+      type: object
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+        variant_name:
+          type: string
+          maxLength: 150
+        pricing_type:
+          $ref: '#/components/schemas/PricingTypeEnum'
+        fixed_price:
+          type:
+          - integer
+          - 'null'
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        sales_unit:
+          type: string
+          minLength: 1
+          maxLength: 50
+        allow_decimal_quantity:
+          type: boolean
+        package_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        min_order_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        stock_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        is_active:
+          type: boolean
+        is_default:
+          type: boolean
+      required:
+      - pricing_type
+      - sales_unit
+      - sku
+    AttachmentUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+    AttachmentUploadResponse:
+      type: object
+      properties:
+        file_key:
+          type: string
+      required:
+      - file_key
+    AuditLog:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor_id:
+          type: string
+          format: uuid
+          readOnly: true
+        actor_phone:
+          type: string
+          readOnly: true
+        action:
+          type: string
+          maxLength: 100
+        entity_type:
+          type: string
+          maxLength: 100
+        entity_id:
+          type: string
+          format: uuid
+        changes: {}
+        ip_address:
+          type:
+          - string
+          - 'null'
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - action
+      - actor_id
+      - actor_phone
+      - created_at
+      - entity_id
+      - entity_type
+      - id
+    CartItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant_id:
+          type: string
+          format: uuid
+          readOnly: true
+        product_name:
+          type: string
+          readOnly: true
+        variant_name:
+          type: string
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        sales_unit:
+          type: string
+          readOnly: true
+        pricing_type:
+          type: string
+          readOnly: true
+        requested_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        effective_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        unit_price_snapshot:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        quote_item_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        quote_status:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        quote_expires_at:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        is_quote:
+          type: boolean
+          readOnly: true
+        line_total:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+      required:
+      - effective_quantity
+      - id
+      - is_quote
+      - line_total
+      - pricing_type
+      - product_name
+      - quote_expires_at
+      - quote_item_id
+      - quote_status
+      - requested_quantity
+      - sales_unit
+      - sku
+      - unit_price_snapshot
+      - variant_id
+      - variant_name
+    CartItemAddRequest:
+      type: object
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+      required:
+      - quantity
+      - variant_id
+    CartItemMutationResponse:
+      type: object
+      properties:
+        item:
+          $ref: '#/components/schemas/CartItem'
+        was_rounded:
+          type: boolean
+        effective_quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+      required:
+      - effective_quantity
+      - item
+      - was_rounded
+    CartResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/CartItem'
+        price_updated:
+          type: boolean
+        updated_items:
+          type: array
+          items: {}
+        can_checkout:
+          type: boolean
+        checkout_blockers:
+          type: array
+          items:
+            type: string
+        items_subtotal:
+          type: integer
+      required:
+      - can_checkout
+      - checkout_blockers
+      - items
+      - items_subtotal
+      - price_updated
+      - updated_items
+    CategoryBrief:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+      required:
+      - id
+      - name
+      - slug
+    CategoryFilter:
+      type: object
+      properties:
+        code:
+          type: string
+        name:
+          type: string
+        data_type:
+          $ref: '#/components/schemas/DataTypeEnum'
+        unit_label:
+          type:
+          - string
+          - 'null'
+        options:
+          oneOf:
+          - {}
+          - type: 'null'
+        values:
+          type: array
+          items: {}
+      required:
+      - code
+      - data_type
+      - name
+      - options
+      - unit_label
+      - values
+    CategoryTree:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        sort_order:
+          type: integer
+          readOnly: true
+        children:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - children
+      - id
+      - name
+      - slug
+      - sort_order
+    ContractBrief:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        contract_total_snapshot:
+          type: integer
+          readOnly: true
+        deposit_amount_snapshot:
+          type: integer
+          readOnly: true
+        accepted_by:
+          type: string
+          format: uuid
+          readOnly: true
+        accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - accepted_at
+      - accepted_by
+      - contract_total_snapshot
+      - deposit_amount_snapshot
+      - id
+      - order_number
+    ContractPreview:
+      type: object
+      properties:
+        order_number:
+          type: string
+        html:
+          type: string
+        contract_data: {}
+      required:
+      - contract_data
+      - html
+      - order_number
+    ContractResponse:
+      type: object
+      properties:
+        contract:
+          $ref: '#/components/schemas/ContractSnapshot'
+        export_url:
+          type:
+          - string
+          - 'null'
+        export_expires_in:
+          type:
+          - integer
+          - 'null'
+      required:
+      - contract
+      - export_expires_in
+      - export_url
+    ContractSnapshot:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        rendered_content_html:
+          type: string
+          readOnly: true
+        contract_data:
+          readOnly: true
+        contract_total_snapshot:
+          type: integer
+          readOnly: true
+        deposit_amount_snapshot:
+          type: integer
+          readOnly: true
+        accepted_by:
+          type: string
+          format: uuid
+          readOnly: true
+        accepted_at:
+          type: string
+          format: date-time
+          readOnly: true
+        acceptor_ip:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        acceptor_user_agent:
+          type: string
+          readOnly: true
+      required:
+      - accepted_at
+      - accepted_by
+      - acceptor_ip
+      - acceptor_user_agent
+      - contract_data
+      - contract_total_snapshot
+      - deposit_amount_snapshot
+      - id
+      - order_number
+      - rendered_content_html
+    DataTypeEnum:
+      enum:
+      - TEXT
+      - INTEGER
+      - DECIMAL
+      - SELECT
+      - BOOLEAN
+      type: string
+      description: |-
+        * `TEXT` - متن
+        * `INTEGER` - عدد صحیح
+        * `DECIMAL` - عدد اعشاری
+        * `SELECT` - انتخابی
+        * `BOOLEAN` - بولی
+    DepositInitiationResponse:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        order_number:
+          type: string
+        amount:
+          type: integer
+        status:
+          type: string
+        gateway_name:
+          type: string
+        authority:
+          type: string
+        redirect_url:
+          type: string
+        created:
+          type: boolean
+      required:
+      - amount
+      - authority
+      - created
+      - gateway_name
+      - order_number
+      - payment_id
+      - redirect_url
+      - status
+    FinancialOrderSummary:
+      type: object
+      properties:
+        count:
+          type: integer
+        cancelled_count:
+          type: integer
+        total_contract_amount:
+          type: integer
+        total_paid_amount:
+          type: integer
+        total_remaining_balance:
+          type: integer
+      required:
+      - cancelled_count
+      - count
+      - total_contract_amount
+      - total_paid_amount
+      - total_remaining_balance
+    FinancialOverview:
+      type: object
+      properties:
+        orders:
+          $ref: '#/components/schemas/FinancialOrderSummary'
+        payments:
+          $ref: '#/components/schemas/FinancialPaymentSummary'
+      required:
+      - orders
+      - payments
+    FinancialPaymentSummary:
+      type: object
+      properties:
+        verified_total:
+          type: integer
+        pending_total:
+          type: integer
+        bounced_total:
+          type: integer
+        failed_total:
+          type: integer
+        by_type:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentTypeSummary'
+        by_status:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentStatusSummary'
+      required:
+      - bounced_total
+      - by_status
+      - by_type
+      - failed_total
+      - pending_total
+      - verified_total
+    GatewayCallbackResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        already_processed:
+          type: boolean
+        already_verified:
+          type: boolean
+        payment_id:
+          type: string
+          format: uuid
+        payment_status:
+          type: string
+        authority:
+          type: string
+        reference_number:
+          type:
+          - string
+          - 'null'
+        amount:
+          type: integer
+        order_number:
+          type: string
+        order_status:
+          type: string
+        paid_amount:
+          type: integer
+        remaining_balance:
+          type: integer
+      required:
+      - already_processed
+      - already_verified
+      - amount
+      - authority
+      - order_number
+      - order_status
+      - paid_amount
+      - payment_id
+      - payment_status
+      - reference_number
+      - remaining_balance
+      - success
+    ImportJob:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryBrief'
+          readOnly: true
+        uploaded_by:
+          type: string
+          format: uuid
+          readOnly: true
+        file_key:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ImportJobStatusEnum'
+          readOnly: true
+        summary:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - created_at
+      - file_key
+      - id
+      - status
+      - summary
+      - updated_at
+      - uploaded_by
+    ImportJobStatusEnum:
+      enum:
+      - PENDING
+      - VALIDATING
+      - PREVIEW_READY
+      - PROCESSING
+      - COMPLETED
+      - FAILED
+      type: string
+      description: |-
+        * `PENDING` - در انتظار
+        * `VALIDATING` - در حال اعتبارسنجی
+        * `PREVIEW_READY` - آماده پیش‌نمایش
+        * `PROCESSING` - در حال پردازش
+        * `COMPLETED` - تکمیل‌شده
+        * `FAILED` - ناموفق
+    ImportUploadRequest:
+      type: object
+      properties:
+        file:
+          type: string
+          format: binary
+      required:
+      - file
+    MarkReadRequest:
+      type: object
+      properties:
+        notification_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+        mark_all:
+          type: boolean
+          default: false
+    MarkReadResponse:
+      type: object
+      properties:
+        updated:
+          type: integer
+        unread_count:
+          type: integer
+      required:
+      - unread_count
+      - updated
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        message:
+          type: string
+          readOnly: true
+        payload:
+          readOnly: true
+        is_read:
+          type: boolean
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - is_read
+      - message
+      - payload
+      - title
+    NotificationList:
+      type: object
+      properties:
+        unread_count:
+          type: integer
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+      required:
+      - results
+      - unread_count
+    NullEnum:
+      type: 'null'
+    OTPRequestRequest:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          minLength: 1
+      required:
+      - phone_number
+    OTPRequestResponse:
+      type: object
+      properties:
+        message:
+          type: string
+        expires_in:
+          type: integer
+        resend_after:
+          type: integer
+      required:
+      - expires_in
+      - message
+      - resend_after
+    OTPVerifyRequest:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          minLength: 1
+        code:
+          type: string
+          minLength: 1
+          pattern: ^\d{5}$
+      required:
+      - code
+      - phone_number
+    OTPVerifyResponse:
+      type: object
+      properties:
+        access:
+          type: string
+        refresh:
+          type: string
+        user:
+          $ref: '#/components/schemas/UserProfile'
+      required:
+      - access
+      - refresh
+      - user
+    OrderCreateRequest:
+      type: object
+      properties:
+        shipping_method:
+          $ref: '#/components/schemas/OrderShippingMethodEnum'
+        shipping_address:
+          oneOf:
+          - {}
+          - type: 'null'
+      required:
+      - shipping_method
+    OrderDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        shipping_method:
+          allOf:
+          - $ref: '#/components/schemas/OrderShippingMethodEnum'
+          readOnly: true
+        shipping_cost:
+          type: integer
+          readOnly: true
+        items_subtotal:
+          type: integer
+          readOnly: true
+        total_amount:
+          type: integer
+          readOnly: true
+        deposit_amount:
+          type: integer
+          readOnly: true
+        paid_amount:
+          type: integer
+          readOnly: true
+        remaining_balance:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+        shipping_address:
+          readOnly: true
+        shipping_note:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderItem'
+          readOnly: true
+        revisions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OrderRevision'
+          readOnly: true
+        contract:
+          oneOf:
+          - $ref: '#/components/schemas/ContractBrief'
+          - type: 'null'
+          readOnly: true
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentRecord'
+          readOnly: true
+        quote_expiration_warnings:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        quote_locked_for_deposit:
+          type: boolean
+          readOnly: true
+      required:
+      - contract
+      - created_at
+      - deposit_amount
+      - id
+      - items
+      - items_subtotal
+      - order_number
+      - paid_amount
+      - payments
+      - quote_expiration_warnings
+      - quote_locked_for_deposit
+      - remaining_balance
+      - revisions
+      - shipping_address
+      - shipping_cost
+      - shipping_method
+      - shipping_note
+      - status
+      - total_amount
+      - updated_at
+    OrderItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant_id:
+          type: string
+          format: uuid
+          readOnly: true
+        product_name_snapshot:
+          type: string
+          readOnly: true
+        variant_name_snapshot:
+          type: string
+          readOnly: true
+        sku_snapshot:
+          type: string
+          readOnly: true
+        sales_unit_snapshot:
+          type: string
+          readOnly: true
+        pricing_source:
+          allOf:
+          - $ref: '#/components/schemas/PricingTypeEnum'
+          readOnly: true
+        source_quote_item_id:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        quote_expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        unit_price:
+          type: integer
+          readOnly: true
+        line_total:
+          type: integer
+          readOnly: true
+      required:
+      - id
+      - line_total
+      - pricing_source
+      - product_name_snapshot
+      - quantity
+      - quote_expires_at
+      - sales_unit_snapshot
+      - sku_snapshot
+      - source_quote_item_id
+      - unit_price
+      - variant_id
+      - variant_name_snapshot
+    OrderList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/OrderStatusEnum'
+          readOnly: true
+        shipping_method:
+          allOf:
+          - $ref: '#/components/schemas/OrderShippingMethodEnum'
+          readOnly: true
+        shipping_cost:
+          type: integer
+          readOnly: true
+        items_subtotal:
+          type: integer
+          readOnly: true
+        total_amount:
+          type: integer
+          readOnly: true
+        deposit_amount:
+          type: integer
+          readOnly: true
+        paid_amount:
+          type: integer
+          readOnly: true
+        remaining_balance:
+          type: integer
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - deposit_amount
+      - id
+      - items_subtotal
+      - order_number
+      - paid_amount
+      - remaining_balance
+      - shipping_cost
+      - shipping_method
+      - status
+      - total_amount
+      - updated_at
+    OrderRevision:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        edited_by:
+          type: string
+          format: uuid
+          readOnly: true
+        reason:
+          type: string
+          readOnly: true
+        previous_snapshot:
+          readOnly: true
+        new_snapshot:
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - edited_by
+      - id
+      - new_snapshot
+      - previous_snapshot
+      - reason
+    OrderRevisionRequestRequest:
+      type: object
+      properties:
+        reason:
+          type: string
+          minLength: 1
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevisionItemUpdateRequest'
+        add_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/RevisionAddItemRequest'
+        remove_item_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+      required:
+      - reason
+    OrderShippingMethodEnum:
+      enum:
+      - CUSTOMER_PICKUP
+      - COMPANY_DELIVERY
+      type: string
+      description: |-
+        * `CUSTOMER_PICKUP` - تحویل حضوری
+        * `COMPANY_DELIVERY` - ارسال با شرکت
+    OrderStatusEnum:
+      enum:
+      - AWAITING_SHIPPING_QUOTE
+      - AWAITING_CONTRACT_ACCEPTANCE
+      - AWAITING_DEPOSIT_PAYMENT
+      - DEPOSIT_PAID_IN_PROGRESS
+      - COMPLETED
+      - CANCELLED
+      type: string
+      description: |-
+        * `AWAITING_SHIPPING_QUOTE` - در انتظار اعلام کرایه ارسال
+        * `AWAITING_CONTRACT_ACCEPTANCE` - در انتظار پذیرش قرارداد
+        * `AWAITING_DEPOSIT_PAYMENT` - در انتظار پرداخت بیعانه
+        * `DEPOSIT_PAID_IN_PROGRESS` - بیعانه پرداخت‌شده و در حال انجام
+        * `COMPLETED` - تکمیل‌شده
+        * `CANCELLED` - لغوشده
+    PatchedAdminCategoryAttributeRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        code:
+          type: string
+          minLength: 1
+          maxLength: 100
+        data_type:
+          $ref: '#/components/schemas/DataTypeEnum'
+        options:
+          oneOf:
+          - {}
+          - type: 'null'
+        unit_label:
+          type:
+          - string
+          - 'null'
+          maxLength: 30
+        is_required:
+          type: boolean
+        is_filterable:
+          type: boolean
+    PatchedAdminCategoryRequest:
+      type: object
+      properties:
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 180
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+        is_active:
+          type: boolean
+    PatchedAdminOrderStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/AdminOrderStatusStatusEnum'
+    PatchedAdminPaymentStatusUpdateRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/AdminPaymentStatusUpdateStatusEnum'
+    PatchedAdminProductWriteRequest:
+      type: object
+      properties:
+        category:
+          type: string
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 255
+        slug:
+          type: string
+          minLength: 1
+          maxLength: 280
+          pattern: ^[-\w]+$
+        description:
+          type: string
+          default: ''
+        specifications: {}
+        is_active:
+          type: boolean
+          default: true
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMediaWriteRequest'
+    PatchedAdminProjectRequestStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/AdminProjectRequestStatusStatusEnum'
+    PatchedAdminRoleRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+        permissions:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 100
+    PatchedAdminSpecialistCategoryRequest:
+      type: object
+      properties:
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 180
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+    PatchedAdminSpecialistRequest:
+      type: object
+      properties:
+        full_name:
+          type: string
+          minLength: 1
+          maxLength: 150
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 180
+        specialist_type:
+          $ref: '#/components/schemas/SpecialistTypeEnum'
+        categories:
+          type: array
+          items:
+            type: string
+            format: uuid
+        operating_cities: {}
+        bio:
+          type: string
+        specialty_tags: {}
+        experience_years:
+          type: integer
+          maximum: 2147483647
+          minimum: 0
+        resume_summary:
+          type: string
+        avatar_key:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+        internal_phone:
+          type:
+          - string
+          - 'null'
+          maxLength: 15
+        is_active:
+          type: boolean
+    PatchedAdminTeamLeadStatusRequest:
+      type: object
+      properties:
+        status:
+          $ref: '#/components/schemas/TeamLeadStatusEnum'
+    PatchedAdminTeamPortfolioRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 220
+        category_label:
+          type: string
+          minLength: 1
+          maxLength: 150
+        description:
+          type: string
+        location:
+          type: string
+          maxLength: 150
+        completion_year:
+          type:
+          - integer
+          - 'null'
+          maximum: 2147483647
+          minimum: 0
+        media_keys: {}
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+    PatchedAdminTeamServiceRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        slug:
+          type: string
+          minLength: 1
+          pattern: ^[-\w]+$
+          maxLength: 220
+        summary:
+          type: string
+          maxLength: 500
+        description:
+          type: string
+        features: {}
+        media_keys: {}
+        is_active:
+          type: boolean
+        sort_order:
+          type: integer
+          maximum: 2147483647
+          minimum: -2147483648
+    PatchedAdminVariantWriteRequest:
+      type: object
+      properties:
+        sku:
+          type: string
+          minLength: 1
+          maxLength: 100
+        variant_name:
+          type: string
+          maxLength: 150
+        pricing_type:
+          $ref: '#/components/schemas/PricingTypeEnum'
+        fixed_price:
+          type:
+          - integer
+          - 'null'
+          maximum: 9223372036854775807
+          minimum: -9223372036854775808
+          format: int64
+        sales_unit:
+          type: string
+          minLength: 1
+          maxLength: 50
+        allow_decimal_quantity:
+          type: boolean
+        package_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        min_order_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+        stock_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+        is_active:
+          type: boolean
+        is_default:
+          type: boolean
+    PatchedCartItemQuantityUpdateRequest:
+      type: object
+      properties:
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+    PatchedQuoteItemRespondRequest:
+      type: object
+      properties:
+        quoted_unit_price:
+          type: integer
+          minimum: 1
+        validity_hours:
+          type: integer
+          maximum: 8760
+          minimum: 1
+        admin_note:
+          type:
+          - string
+          - 'null'
+    PatchedSpecialistPortfolioItemRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+        city:
+          type: string
+          maxLength: 100
+        media_keys: {}
+    PatchedStaffUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        role:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        is_active:
+          type: boolean
+    PatchedSystemSettingRequest:
+      type: object
+      properties:
+        default_quote_validity_hours:
+          type: integer
+          minimum: 1
+        deposit_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        max_active_specialist_requests_per_user:
+          type: integer
+          minimum: 1
+        contract_template_html:
+          type: string
+    PatchedUserProfileRequest:
+      type: object
+      properties:
+        full_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        national_id:
+          type:
+          - string
+          - 'null'
+          maxLength: 10
+        company_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+    PaymentHistory:
+      type: object
+      properties:
+        order_number:
+          type: string
+        status:
+          type: string
+        items_subtotal:
+          type: integer
+        shipping_cost:
+          type: integer
+        total_amount:
+          type: integer
+        deposit_amount:
+          type: integer
+        paid_amount:
+          type: integer
+        remaining_balance:
+          type: integer
+        payments:
+          type: array
+          items:
+            $ref: '#/components/schemas/PaymentRecord'
+      required:
+      - deposit_amount
+      - items_subtotal
+      - order_number
+      - paid_amount
+      - payments
+      - remaining_balance
+      - shipping_cost
+      - status
+      - total_amount
+    PaymentReceiptUrl:
+      type: object
+      properties:
+        payment_id:
+          type: string
+          format: uuid
+        url:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - expires_in
+      - payment_id
+      - url
+    PaymentRecord:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        order_number:
+          type: string
+          readOnly: true
+        payment_type:
+          allOf:
+          - $ref: '#/components/schemas/PaymentTypeEnum'
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/PaymentStatusEnum'
+          readOnly: true
+        amount:
+          type: integer
+          readOnly: true
+        gateway_name:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        reference_number:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        check_due_date:
+          type:
+          - string
+          - 'null'
+          format: date
+          readOnly: true
+        notes:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        paid_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        has_attachment:
+          type: boolean
+          readOnly: true
+      required:
+      - amount
+      - check_due_date
+      - created_at
+      - gateway_name
+      - has_attachment
+      - id
+      - notes
+      - order_number
+      - paid_at
+      - payment_type
+      - reference_number
+      - status
+    PaymentStatusEnum:
+      enum:
+      - PENDING
+      - VERIFIED
+      - FAILED
+      - BOUNCED
+      type: string
+      description: |-
+        * `PENDING` - در انتظار
+        * `VERIFIED` - تأییدشده
+        * `FAILED` - ناموفق
+        * `BOUNCED` - برگشتی
+    PaymentStatusSummary:
+      type: object
+      properties:
+        status:
+          type: string
+        count:
+          type: integer
+        total_amount:
+          type: integer
+      required:
+      - count
+      - status
+      - total_amount
+    PaymentTypeEnum:
+      enum:
+      - ONLINE_DEPOSIT
+      - MANUAL_CASH
+      - MANUAL_BANK_TRANSFER
+      - MANUAL_CHECK
+      - MANUAL_INSTALLMENT
+      type: string
+      description: |-
+        * `ONLINE_DEPOSIT` - بیعانه آنلاین
+        * `MANUAL_CASH` - نقدی
+        * `MANUAL_BANK_TRANSFER` - کارت به کارت / انتقال بانکی
+        * `MANUAL_CHECK` - چک
+        * `MANUAL_INSTALLMENT` - اقساط
+    PaymentTypeSummary:
+      type: object
+      properties:
+        payment_type:
+          type: string
+        count:
+          type: integer
+        total_amount:
+          type: integer
+        verified_amount:
+          type: integer
+      required:
+      - count
+      - payment_type
+      - total_amount
+      - verified_amount
+    PricingTypeEnum:
+      enum:
+      - FIXED
+      - QUOTE
+      type: string
+      description: |-
+        * `FIXED` - قیمت ثابت
+        * `QUOTE` - استعلامی
+    ProductMedia:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        file_key:
+          type: string
+          readOnly: true
+        is_primary:
+          type: boolean
+          readOnly: true
+        sort_order:
+          type: integer
+          readOnly: true
+      required:
+      - file_key
+      - id
+      - is_primary
+      - sort_order
+    ProductMediaWriteRequest:
+      type: object
+      properties:
+        file_key:
+          type: string
+          minLength: 1
+          maxLength: 500
+        is_primary:
+          type: boolean
+          default: false
+        sort_order:
+          type: integer
+          default: 0
+      required:
+      - file_key
+    ProductVariantPublic:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        variant_name:
+          type: string
+          readOnly: true
+        pricing_type:
+          allOf:
+          - $ref: '#/components/schemas/PricingTypeEnum'
+          readOnly: true
+        fixed_price:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        sales_unit:
+          type: string
+          readOnly: true
+        allow_decimal_quantity:
+          type: boolean
+          readOnly: true
+        package_step:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        min_order_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        stock_quantity:
+          type:
+          - string
+          - 'null'
+          format: decimal
+          pattern: ^-?\d{0,9}(?:\.\d{0,3})?$
+          readOnly: true
+        is_default:
+          type: boolean
+          readOnly: true
+      required:
+      - allow_decimal_quantity
+      - fixed_price
+      - id
+      - is_default
+      - min_order_quantity
+      - package_step
+      - pricing_type
+      - sales_unit
+      - sku
+      - stock_quantity
+      - variant_name
+    ProjectAttachmentUrl:
+      type: object
+      properties:
+        file_key:
+          type: string
+        url:
+          type: string
+        expires_in:
+          type: integer
+      required:
+      - expires_in
+      - file_key
+      - url
+    ProjectDecisionDecisionEnum:
+      enum:
+      - SELECT
+      - REJECT
+      type: string
+      description: |-
+        * `SELECT` - انتخاب پیشنهاد
+        * `REJECT` - رد پیشنهاد
+    ProjectDecisionRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/ProjectDecisionDecisionEnum'
+      required:
+      - decision
+    ProjectRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tracking_code:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/ProjectRequestStatusEnum'
+          readOnly: true
+        specialist:
+          allOf:
+          - $ref: '#/components/schemas/PublicSpecialistDetail'
+          readOnly: true
+        project_city:
+          type: string
+          readOnly: true
+        property_type:
+          type: string
+          readOnly: true
+        area_sqm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        operation_type:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        attachments:
+          readOnly: true
+        attachment_urls:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProjectAttachmentUrl'
+          readOnly: true
+        proposal:
+          oneOf:
+          - $ref: '#/components/schemas/SpecialistProposal'
+          - type: 'null'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area_sqm
+      - attachment_urls
+      - attachments
+      - created_at
+      - description
+      - id
+      - operation_type
+      - project_city
+      - property_type
+      - proposal
+      - specialist
+      - status
+      - tracking_code
+      - updated_at
+    ProjectRequestCreateRequest:
+      type: object
+      properties:
+        specialist_id:
+          type: string
+          format: uuid
+          writeOnly: true
+        specialist_ids:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        specialists:
+          type: array
+          items:
+            type: string
+            format: uuid
+            writeOnly: true
+          writeOnly: true
+        project_city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        property_type:
+          type: string
+          minLength: 1
+          maxLength: 100
+        area_sqm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        operation_type:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+          default: ''
+        attachments:
+          type: array
+          items:
+            type: string
+            minLength: 1
+            maxLength: 500
+      required:
+      - area_sqm
+      - operation_type
+      - project_city
+      - property_type
+    ProjectRequestStatusEnum:
+      enum:
+      - SUBMITTED
+      - UNDER_REVIEW
+      - PROPOSAL_RECEIVED
+      - SELECTED
+      - REJECTED_BY_EMPLOYER
+      - CANCELLED
+      type: string
+      description: |-
+        * `SUBMITTED` - ثبت‌شده
+        * `UNDER_REVIEW` - در حال بررسی
+        * `PROPOSAL_RECEIVED` - پیشنهاد دریافت‌شده
+        * `SELECTED` - انتخاب‌شده
+        * `REJECTED_BY_EMPLOYER` - ردشده توسط کارفرما
+        * `CANCELLED` - لغوشده
+    ProposalSubmitRequest:
+      type: object
+      properties:
+        proposed_price:
+          type: integer
+          minimum: 1
+        estimated_duration:
+          type: string
+          minLength: 1
+          maxLength: 100
+        execution_terms:
+          type: string
+          default: ''
+        admin_notes:
+          type: string
+          default: ''
+      required:
+      - estimated_duration
+      - proposed_price
+    PublicProduct:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        category:
+          allOf:
+          - $ref: '#/components/schemas/CategoryBrief'
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        description:
+          type: string
+          readOnly: true
+        specifications:
+          readOnly: true
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductMedia'
+          readOnly: true
+        variants:
+          type: array
+          items:
+            $ref: '#/components/schemas/ProductVariantPublic'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - category
+      - created_at
+      - description
+      - id
+      - media
+      - name
+      - slug
+      - specifications
+      - updated_at
+      - variants
+    PublicSpecialistDetail:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        specialist_type:
+          allOf:
+          - $ref: '#/components/schemas/SpecialistTypeEnum'
+          readOnly: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialistCategoryBrief'
+          readOnly: true
+        operating_cities:
+          readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        specialty_tags:
+          readOnly: true
+        experience_years:
+          type: integer
+          readOnly: true
+        avatar_key:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        resume_summary:
+          type: string
+          readOnly: true
+        portfolio_items:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialistPortfolioItem'
+          readOnly: true
+      required:
+      - avatar_key
+      - bio
+      - categories
+      - experience_years
+      - full_name
+      - id
+      - operating_cities
+      - portfolio_items
+      - resume_summary
+      - slug
+      - specialist_type
+      - specialty_tags
+    PublicSpecialistList:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        full_name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        specialist_type:
+          allOf:
+          - $ref: '#/components/schemas/SpecialistTypeEnum'
+          readOnly: true
+        categories:
+          type: array
+          items:
+            $ref: '#/components/schemas/SpecialistCategoryBrief'
+          readOnly: true
+        operating_cities:
+          readOnly: true
+        bio:
+          type: string
+          readOnly: true
+        specialty_tags:
+          readOnly: true
+        experience_years:
+          type: integer
+          readOnly: true
+        avatar_key:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+      required:
+      - avatar_key
+      - bio
+      - categories
+      - experience_years
+      - full_name
+      - id
+      - operating_cities
+      - slug
+      - specialist_type
+      - specialty_tags
+    PublicTeamPortfolio:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        category_label:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        location:
+          type: string
+          readOnly: true
+        completion_year:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        media_keys:
+          readOnly: true
+      required:
+      - category_label
+      - completion_year
+      - description
+      - id
+      - location
+      - media_keys
+      - slug
+      - title
+    PublicTeamService:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        summary:
+          type: string
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        features:
+          readOnly: true
+        media_keys:
+          readOnly: true
+      required:
+      - description
+      - features
+      - id
+      - media_keys
+      - slug
+      - summary
+      - title
+    QuoteDecisionDecisionEnum:
+      enum:
+      - ACCEPT
+      - REJECT
+      type: string
+      description: |-
+        * `ACCEPT` - ACCEPT
+        * `REJECT` - REJECT
+    QuoteDecisionRequest:
+      type: object
+      properties:
+        decision:
+          $ref: '#/components/schemas/QuoteDecisionDecisionEnum'
+      required:
+      - decision
+    QuoteItemRead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        quote_request_id:
+          type: string
+          format: uuid
+          readOnly: true
+        variant_id:
+          type: string
+          format: uuid
+          readOnly: true
+        product_name:
+          type: string
+          readOnly: true
+        variant_name:
+          type: string
+          readOnly: true
+        sku:
+          type: string
+          readOnly: true
+        sales_unit:
+          type: string
+          readOnly: true
+        pricing_type:
+          type: string
+          readOnly: true
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/QuoteRequestItemStatusEnum'
+          readOnly: true
+        quoted_unit_price:
+          type:
+          - integer
+          - 'null'
+          readOnly: true
+        admin_note:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        quoted_by:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        quoted_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        expires_at:
+          type:
+          - string
+          - 'null'
+          format: date-time
+          readOnly: true
+        quote_request_status:
+          type: string
+          readOnly: true
+      required:
+      - admin_note
+      - expires_at
+      - id
+      - pricing_type
+      - product_name
+      - quantity
+      - quote_request_id
+      - quote_request_status
+      - quoted_at
+      - quoted_by
+      - quoted_unit_price
+      - sales_unit
+      - sku
+      - status
+      - variant_id
+      - variant_name
+    QuoteRequest:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        tracking_code:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/QuoteRequestStatusEnum'
+          readOnly: true
+        customer_note:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteItemRead'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - customer_note
+      - id
+      - items
+      - status
+      - tracking_code
+      - updated_at
+    QuoteRequestItemStatusEnum:
+      enum:
+      - PENDING
+      - QUOTED
+      - ACCEPTED
+      - REJECTED
+      - EXPIRED
+      type: string
+      description: |-
+        * `PENDING` - در انتظار قیمت
+        * `QUOTED` - قیمت‌گذاری‌شده
+        * `ACCEPTED` - پذیرفته‌شده
+        * `REJECTED` - ردشده
+        * `EXPIRED` - منقضی‌شده
+    QuoteRequestStatusEnum:
+      enum:
+      - PENDING
+      - PARTIALLY_ANSWERED
+      - ANSWERED
+      - CLOSED
+      - EXPIRED
+      type: string
+      description: |-
+        * `PENDING` - در انتظار
+        * `PARTIALLY_ANSWERED` - پاسخ جزئی
+        * `ANSWERED` - پاسخ داده‌شده
+        * `CLOSED` - بسته‌شده
+        * `EXPIRED` - منقضی‌شده
+    QuoteSubmitItemRequest:
+      type: object
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+      required:
+      - quantity
+      - variant_id
+    QuoteSubmitRequest:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/QuoteSubmitItemRequest'
+        customer_note:
+          type:
+          - string
+          - 'null'
+      required:
+      - items
+    RevisionAddItemRequest:
+      type: object
+      properties:
+        variant_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+      required:
+      - quantity
+      - variant_id
+    RevisionItemUpdateRequest:
+      type: object
+      properties:
+        item_id:
+          type: string
+          format: uuid
+        quantity:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,7}(?:\.\d{0,3})?$
+      required:
+      - item_id
+      - quantity
+    RoleBrief:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          maxLength: 100
+      required:
+      - id
+      - name
+    RoleBriefRequest:
+      type: object
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 100
+      required:
+      - name
+    SpecialistCategoryBrief:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+      required:
+      - id
+      - name
+      - slug
+    SpecialistCategoryTree:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        parent:
+          type:
+          - string
+          - 'null'
+          format: uuid
+          readOnly: true
+        name:
+          type: string
+          readOnly: true
+        slug:
+          type: string
+          readOnly: true
+          pattern: ^[-\w]+$
+        path:
+          type: string
+          readOnly: true
+        sort_order:
+          type: integer
+          readOnly: true
+        children:
+          type: array
+          items:
+            type: object
+            additionalProperties: {}
+          readOnly: true
+      required:
+      - children
+      - id
+      - name
+      - parent
+      - path
+      - slug
+      - sort_order
+    SpecialistPortfolioItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        title:
+          type: string
+          maxLength: 200
+        description:
+          type: string
+        city:
+          type: string
+          maxLength: 100
+        media_keys: {}
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - created_at
+      - id
+      - title
+      - updated_at
+    SpecialistPortfolioItemRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          minLength: 1
+          maxLength: 200
+        description:
+          type: string
+        city:
+          type: string
+          maxLength: 100
+        media_keys: {}
+      required:
+      - title
+    SpecialistProposal:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        proposed_price:
+          type: integer
+          readOnly: true
+        estimated_duration:
+          type: string
+          readOnly: true
+        execution_terms:
+          type: string
+          readOnly: true
+        admin_notes:
+          type: string
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - admin_notes
+      - created_at
+      - estimated_duration
+      - execution_terms
+      - id
+      - proposed_price
+      - updated_at
+    SpecialistTypeEnum:
+      enum:
+      - ENGINEER
+      - CONTRACTOR
+      type: string
+      description: |-
+        * `ENGINEER` - مهندس
+        * `CONTRACTOR` - پیمانکار
+    StaffCreateRequest:
+      type: object
+      properties:
+        phone_number:
+          type: string
+          minLength: 1
+        full_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        role:
+          type:
+          - string
+          - 'null'
+          format: uuid
+      required:
+      - phone_number
+    StaffRead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        phone_number:
+          type: string
+          maxLength: 15
+        full_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleBrief'
+          readOnly: true
+        role_name:
+          type:
+          - string
+          - 'null'
+          readOnly: true
+        is_active:
+          type: boolean
+        is_staff:
+          type: boolean
+        date_joined:
+          type: string
+          format: date-time
+      required:
+      - id
+      - phone_number
+      - role
+      - role_name
+    StaffUpdateRequest:
+      type: object
+      properties:
+        full_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        role:
+          type:
+          - string
+          - 'null'
+          format: uuid
+        is_active:
+          type: boolean
+    SystemSetting:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        default_quote_validity_hours:
+          type: integer
+          minimum: 1
+        deposit_percentage:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,3}(?:\.\d{0,2})?$
+        max_active_specialist_requests_per_user:
+          type: integer
+          minimum: 1
+        contract_template_html:
+          type: string
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - default_quote_validity_hours
+      - deposit_percentage
+      - id
+      - max_active_specialist_requests_per_user
+      - updated_at
+    TeamLeadStatusEnum:
+      enum:
+      - NEW
+      - CONTACTED
+      - ARCHIVED
+      type: string
+      description: |-
+        * `NEW` - جدید
+        * `CONTACTED` - تماس گرفته‌شده
+        * `ARCHIVED` - بایگانی‌شده
+    TeamServiceLead:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        service_type:
+          type: string
+          readOnly: true
+        project_city:
+          type: string
+          readOnly: true
+        area_sqm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+          readOnly: true
+        description:
+          type: string
+          readOnly: true
+        status:
+          allOf:
+          - $ref: '#/components/schemas/TeamLeadStatusEnum'
+          readOnly: true
+        created_at:
+          type: string
+          format: date-time
+          readOnly: true
+        updated_at:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - area_sqm
+      - created_at
+      - description
+      - id
+      - project_city
+      - service_type
+      - status
+      - updated_at
+    TeamServiceLeadCreateRequest:
+      type: object
+      properties:
+        service_type:
+          type: string
+          minLength: 1
+          maxLength: 200
+        project_city:
+          type: string
+          minLength: 1
+          maxLength: 100
+        area_sqm:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,8}(?:\.\d{0,2})?$
+        description:
+          type: string
+          default: ''
+      required:
+      - area_sqm
+      - project_city
+      - service_type
+    TokenRefresh:
+      type: object
+      properties:
+        access:
+          type: string
+          readOnly: true
+      required:
+      - access
+    TokenRefreshRequest:
+      type: object
+      properties:
+        refresh:
+          type: string
+          writeOnly: true
+          minLength: 1
+      required:
+      - refresh
+    UserProfile:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+          readOnly: true
+        phone_number:
+          type: string
+          readOnly: true
+        full_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        national_id:
+          type:
+          - string
+          - 'null'
+          maxLength: 10
+        company_name:
+          type:
+          - string
+          - 'null'
+          maxLength: 150
+        is_active:
+          type: boolean
+          readOnly: true
+        is_staff:
+          type: boolean
+          readOnly: true
+        role:
+          allOf:
+          - $ref: '#/components/schemas/RoleBrief'
+          readOnly: true
+        permissions:
+          type: array
+          items:
+            type: string
+          readOnly: true
+        date_joined:
+          type: string
+          format: date-time
+          readOnly: true
+      required:
+      - date_joined
+      - id
+      - is_active
+      - is_staff
+      - permissions
+      - phone_number
+      - role
+  securitySchemes:
+    jwtAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

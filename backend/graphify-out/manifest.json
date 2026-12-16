@@ -1006,5 +1006,41 @@
     "seen": 1797383635.6335444,
     "ast_hash": "bde90beb53fb1777b2ce418f3c624820",
     "semantic_hash": ""
+  },
+  "apps/core/management/__init__.py": {
+    "mtime": 1797384330.3808072,
+    "seen": 1797384691.4258115,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "apps/core/management/commands/__init__.py": {
+    "mtime": 1797384330.4431872,
+    "seen": 1797384691.425814,
+    "ast_hash": "d41d8cd98f00b204e9800998ecf8427e",
+    "semantic_hash": ""
+  },
+  "apps/core/management/commands/seed_demo_data.py": {
+    "mtime": 1797384339.5276065,
+    "seen": 1797384691.4258153,
+    "ast_hash": "07e0160db95e6361b94b5cd8fae62a30",
+    "semantic_hash": ""
+  },
+  "apps/core/tests/test_seed_demo_data.py": {
+    "mtime": 1797384463.3439178,
+    "seen": 1797384691.425836,
+    "ast_hash": "2db49ecedaf361dd2bfdbc20012062f4",
+    "semantic_hash": ""
+  },
+  "docs/openapi.yaml": {
+    "mtime": 1797384636.2813494,
+    "seen": 1797384691.4259586,
+    "ast_hash": "0b6c7cba578eb212315a5e001defca34",
+    "semantic_hash": ""
+  },
+  "docs/FRONTEND_HANDOFF.md": {
+    "mtime": 1797384558.3162303,
+    "seen": 1797384691.4259634,
+    "ast_hash": "53c2e861b452b912969fdd80651ccdf9",
+    "semantic_hash": ""
   }
 }
