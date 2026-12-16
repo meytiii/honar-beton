@@ -6,7 +6,8 @@ from .models import Order, OrderItem, OrderRevisionLog
 
 
 def _order_detail_queryset():
-    return Order.objects.select_related("user").prefetch_related(
+    return Order.objects.select_related("user", "contract").prefetch_related(
+        "payments",
         Prefetch(
             "items",
             queryset=OrderItem.objects.select_related("variant__product").order_by(

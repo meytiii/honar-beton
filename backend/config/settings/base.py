@@ -134,6 +134,8 @@ SPECTACULAR_SETTINGS = {
         "OrderStatusEnum": "apps.orders.models.ORDER_STATUS_CHOICES",
         "OrderShippingMethodEnum": "apps.orders.models.ORDER_SHIPPING_METHOD_CHOICES",
         "PricingTypeEnum": "apps.catalog.models.PRODUCT_VARIANT_PRICING_TYPE_CHOICES",
+        "PaymentTypeEnum": "apps.billing.models.PAYMENT_TYPE_CHOICES",
+        "PaymentStatusEnum": "apps.billing.models.PAYMENT_STATUS_CHOICES",
     },
 }
 
@@ -180,3 +182,11 @@ CELERY_BEAT_SCHEDULE = {
         "schedule": 300.0,
     },
 }
+
+# Billing & payment gateway
+PAYMENT_GATEWAY = env("PAYMENT_GATEWAY", default="zarinpal")
+ZARINPAL_MERCHANT_ID = env("ZARINPAL_MERCHANT_ID", default="")
+ZARINPAL_BASE_URL = env("ZARINPAL_BASE_URL", default="https://payment.zarinpal.com")
+ZARINPAL_CALLBACK_URL = env("ZARINPAL_CALLBACK_URL", default="")
+ZARINPAL_REQUEST_TIMEOUT_SECONDS = env.int("ZARINPAL_REQUEST_TIMEOUT_SECONDS", default=15)
+PAYMENT_ATTACHMENT_MAX_SIZE = env.int("PAYMENT_ATTACHMENT_MAX_SIZE", default=5 * 1024 * 1024)

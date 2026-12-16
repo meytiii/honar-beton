@@ -48,3 +48,20 @@ def generate_private_url(file_key, expires_in=None):
         ExpiresIn=expiry,
         HttpMethod="GET",
     )
+
+
+def upload_private_file(file_key, content, content_type="application/octet-stream"):
+    if not file_key or not str(file_key).strip():
+        raise ValueError("file_key is required")
+    key = str(file_key).strip().lstrip("/")
+    if not key:
+        raise ValueError("file_key is required")
+    if isinstance(content, str):
+        content = content.encode("utf-8")
+    _client().put_object(
+        Bucket=settings.S3_PRIVATE_BUCKET,
+        Key=key,
+        Body=content,
+        ContentType=content_type,
+    )
+    return key

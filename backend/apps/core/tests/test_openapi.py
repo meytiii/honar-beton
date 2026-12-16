@@ -59,3 +59,25 @@ def test_openapi_schema_documents_phase_three_endpoints():
         "/api/v1/me/notifications/mark-read/",
     ]:
         assert path in paths, path
+
+
+def test_openapi_schema_documents_phase_four_billing_endpoints():
+    response = APIClient().get(
+        "/api/schema/",
+        HTTP_ACCEPT="application/vnd.oai.openapi+json",
+    )
+    assert response.status_code == 200
+    paths = response.json()["paths"]
+    for path in [
+        "/api/v1/orders/{order_number}/contract-preview/",
+        "/api/v1/orders/{order_number}/accept-contract/",
+        "/api/v1/orders/{order_number}/contract/",
+        "/api/v1/orders/{order_number}/pay-deposit/",
+        "/api/v1/orders/{order_number}/payments/",
+        "/api/v1/payments/gateway/callback/",
+        "/api/v1/payments/{payment_id}/receipt-url/",
+        "/api/v1/admin/orders/{order_number}/payments/manual/",
+        "/api/v1/admin/payments/{payment_id}/status/",
+        "/api/v1/admin/billing/overview/",
+    ]:
+        assert path in paths, path

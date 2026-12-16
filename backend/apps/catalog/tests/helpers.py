@@ -4,6 +4,7 @@ from rest_framework.test import APIClient
 from rest_framework_simplejwt.tokens import AccessToken
 
 from apps.accounts.models import AdminRole, User
+from apps.accounts.permissions import BUILTIN_ROLE_PERMISSIONS
 from apps.catalog.models import Category, Product, ProductVariant
 
 
@@ -14,7 +15,10 @@ def client_for(user):
 
 
 def make_staff(role_name, phone):
-    role = AdminRole.objects.get(name=role_name)
+    role, _ = AdminRole.objects.get_or_create(
+        name=role_name,
+        defaults={"permissions": BUILTIN_ROLE_PERMISSIONS.get(role_name, [])},
+    )
     return User.objects.create_user(phone_number=phone, role=role, is_staff=True)
 
 

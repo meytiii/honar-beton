@@ -2,6 +2,7 @@ from decimal import Decimal, ROUND_HALF_UP
 
 from rest_framework import serializers
 
+from apps.billing.serializers import ContractBriefSerializer, PaymentRecordSerializer
 from apps.catalog.models import ProductVariant
 
 from . import services
@@ -203,6 +204,8 @@ class OrderDetailSerializer(OrderListSerializer):
     revisions = OrderRevisionSerializer(
         source="revision_logs", many=True, read_only=True
     )
+    contract = ContractBriefSerializer(read_only=True, allow_null=True)
+    payments = PaymentRecordSerializer(many=True, read_only=True)
     quote_expiration_warnings = serializers.SerializerMethodField()
     quote_locked_for_deposit = serializers.SerializerMethodField()
 
@@ -213,6 +216,8 @@ class OrderDetailSerializer(OrderListSerializer):
             "shipping_note",
             "items",
             "revisions",
+            "contract",
+            "payments",
             "quote_expiration_warnings",
             "quote_locked_for_deposit",
         ]

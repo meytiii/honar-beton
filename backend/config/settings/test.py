@@ -91,3 +91,7 @@ S3_SECRET_ACCESS_KEY = "test-secret-key"
 S3_PRIVATE_BUCKET = "honar-beton-private-test"
 S3_ADDRESSING_STYLE = "path"
 S3_USE_SSL = True
+
+PAYMENT_GATEWAY = "mock"
+ZARINPAL_MERCHANT_ID = "test-merchant-id"
+ZARINPAL_BASE_URL = "https://payment.zarinpal.test"

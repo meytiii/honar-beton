@@ -98,3 +98,15 @@ class CheckoutLocked(ConflictError):
 class InvalidStateTransition(ConflictError):
     default_code = "INVALID_STATE_TRANSITION"
     default_detail = "تغییر وضعیت درخواستی در وضعیت فعلی مجاز نیست."
+
+
+class PaymentGatewayError(APIError):
+    status_code = status.HTTP_502_BAD_GATEWAY
+    default_code = "PAYMENT_GATEWAY_ERROR"
+    default_detail = "ارتباط با درگاه پرداخت با خطا مواجه شد. لطفاً دوباره تلاش کنید."
+
+
+class StorageServiceUnavailable(APIError):
+    status_code = status.HTTP_502_BAD_GATEWAY
+    default_code = "STORAGE_UNAVAILABLE"
+    default_detail = "ذخیره‌سازی فایل با خطا مواجه شد. لطفاً دوباره تلاش کنید."

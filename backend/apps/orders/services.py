@@ -675,6 +675,11 @@ def order_quote_blockers(order, now=None):
 
 def ensure_order_ready_for_deposit(order):
     blockers = order_quote_blockers(order)
+    if (
+        order.shipping_method == Order.ShippingMethod.COMPANY_DELIVERY
+        and order.status == Order.Status.AWAITING_SHIPPING_QUOTE
+    ):
+        blockers.append("هزینه ارسال هنوز توسط مدیر اعلام نشده است.")
     if blockers:
         message = (
             "سفارش دارای آیتم استعلامی منقضی‌شده است؛ ابتدا آن را حذف کنید یا "
@@ -788,6 +793,15 @@ def remove_expired_order_item(*, user, order_number, item_id):
             Order.Status.CANCELLED,
         ):
             message = "حذف آیتم پس از پرداخت بیعانه مجاز نیست."
+            raise InvalidStateTransition(
+                detail=message, details={"status": [message]}
+            )
+        from apps.billing.models import ContractSnapshot
+
+        if ContractSnapshot.objects.filter(order_id=order.id).exists():
+            message = (
+                "پس از پذیرش قرارداد امکان حذف آیتم وجود ندارد؛ لطفاً سفارش را لغو کنید."
+            )
             raise InvalidStateTransition(
                 detail=message, details={"status": [message]}
             )
