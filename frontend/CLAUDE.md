@@ -1,0 +1,112 @@
+# CLAUDE.md — هنربتن Frontend Engineering Guide
+
+> Scope: everything inside `frontend/` only. Do not edit the backend or repository root files from here.
+> Design source of truth: [`DESIGN_SYSTEM.md`](./DESIGN_SYSTEM.md) (kept in this folder). Read it before touching UI.
+
+## 1. Stack & Commands
+
+- **Nuxt 4** (`app/` directory) + **Vue 3** + **TypeScript**, **Tailwind CSS 4** (`@tailwindcss/vite`, tokens in `app/assets/css/main.css`), **Pinia**, **lucide-vue-next** (the only icon set — never emoji).
+- **Mock-first development:** `npm run dev:mock` (loads `.env.mock`, sets `NUXT_PUBLIC_USE_MOCK=true`, runs SPA so the localStorage mock API never hits SSR). Use this until the backend is complete.
+- `npm run dev` → real API mode (SSR) using `.env` (`NUXT_PUBLIC_USE_MOCK=false`, `NUXT_PUBLIC_API_BASE`, `NUXT_PUBLIC_MEDIA_BASE`).
+- `npm run build`, `npm run preview`, `npm run typecheck`.
+
+## 2. Folder Map
+
+```
+frontend/
+  app/
+    app.vue                 # NuxtLayout + ToastHost + AuthOtpModal + CartDrawer; fetches /me + cart on mount
+    error.vue               # custom 404 / error page
+    assets/css/main.css     # Tailwind 4 @theme tokens, fonts, base + component classes (.btn, .input, .card, .badge…)
+    components/             # auto-imported: AppHeader, AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
+                            # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
+                            # ProcessSteps, Breadcrumbs, CountdownTimer
+    composables/useSeo.ts   # usePageSeo({ title, description, path?, image?, type?, noindex? })
+    config/site.ts          # brand, nav, pathways, process, contact placeholders, cities, form option lists
+    config/estimator.ts     # 1405 construction rates, factors, phases, material brackets, sources
+    layouts/default.vue     # Header + main#main + Footer
+    layouts/account.vue     # account shell with sidebar / login gate
+    mocks/data.ts           # mock catalog, category attributes, specialists, portfolio, services
+    mocks/handlers.ts       # mock API router + state machine (localStorage key: hb.mock.db.v1)
+    pages/                  # file-based routes (see below)
+    services/api.ts         # typed API functions (catalog, cart, quotes, orders, specialists, team, auth)
+    services/http.ts        # apiRequest(): mock vs real switch, bearer token, refresh, Idempotency-Key, error envelope
+    services/errors.ts      # ApiError, isApiError, errorMessage
+    stores/auth.ts|cart.ts|ui.ts
+    types/api.ts            # API interfaces mirroring backend/docs/openapi.yaml
+    utils/                  # format.ts (Persian digits, Toman, dates, phone), quantity.ts, estimator.ts, media.ts, status.ts
+  public/                   # fonts, favicons, images (header/placeholders/logo/og), robots.txt, llms.txt, site.webmanifest
+  server/routes/sitemap.xml.ts
+  DESIGN_SYSTEM.md          # canonical design & product decisions
+  .env.example / .env.mock
+```
+
+Nuxt auto-imports `components/`, `composables/`, `utils/`, `stores/`. **Not auto-imported:** `config/*` and `services/*` — import them explicitly (`import { site } from '~/config/site'`, `import * as api from '~/services/api'`).
+
+## 3. Routes
+
+| Route | Purpose |
+| :--- | :--- |
+| `/` | Home: hero (`header.webp`), pathways + KTM nano, execution showcase, category strip, process, founder |
+| `/products`, `/products/{slug}` | Catalog with URL-synced filters; product detail (FIXED add-to-cart or QUOTE request form) |
+| `/checkout` | Shipping method/address, order creation, PRICE_CHANGED confirmation |
+| `/estimator` | Frontend construction cost estimator (1405 rates) |
+| `/specialists`, `/specialists/{slug}` | Directory + profile + guest-friendly project request form |
+| `/portfolio`, `/portfolio/{slug}` | Team portfolio + detail |
+| `/project-request` | Lead form for execution/facade/consulting (`POST /team/leads/`, guest allowed) |
+| `/about`, `/contact`, `/terms`, `/privacy` | Static pages (legal texts are marked drafts) |
+| `/account` and children: `orders`, `orders/{orderNumber}`, `quotes`, `quotes/{id}`, `requests`, `requests/{id}`, `notifications` | Account area (layout: `account`, nested under `pages/account.vue`); OTP gate |
+| `/mock-gateway` | Mock-only payment simulator (redirects home in real mode) |
+
+**Out of scope for V1:** `/nano`, `/articles`, and the `/admin` panel (admin is phase 2, same app).
+
+## 4. API & Data Conventions
+
+- All requests go through `apiRequest()` in `app/services/http.ts`, exposed as typed functions in `app/services/api.ts`. Never call `$fetch` directly from components.
+- **Mock mode:** `mockHandle()` in `app/mocks/handlers.ts` matches backend routes (with trailing slashes) and mirrors `backend/docs/openapi.yaml` shapes and rules: MOQ + `package_step` ceiling rounding, hybrid cart checkout blockers, FIXED price drift (`PRICE_CHANGED`), quote expiry (`EXPIRED` lazily on read), order state machine, contract snapshot HTML, 5% deposit, payments, specialist duplicate guard (409) + global active cap (10 → 429), guest fields.
+- Mock-only admin-simulation routes (prefixed `/mock/…`) exist so the full flow is testable without an admin panel: quote pricing response, order freight (`set-shipping`), payment callback, project-request proposal. They are rendered in the UI only when `isMockMode()` is true (inside `<details>` or dashed panels marked «فقط حالت نمایشی»). Do not remove them until the admin panel exists.
+- **Reset mock data:** clear localStorage key `hb.mock.db.v1` (or call `resetMockDb()` from `app/mocks/handlers.ts`). Mock OTP code is always `12345`; any valid Iranian mobile works.
+- **Real API:** error envelope `{ error: { code, message, details } }` → `ApiError`. Branch on `code` (`CHECKOUT_LOCKED`, `PRICE_CHANGED`, `CONFLICT`, `RATE_LIMITED`, `INVALID_STATE_TRANSITION`, `VALIDATION_ERROR`, `INVALID_OTP`). `POST /orders/`, `POST /quotes/`, `POST /orders/{n}/pay-deposit/`, `POST /orders/{n}/accept-contract/` are sent with a fresh `Idempotency-Key` (handled in `apiRequest` via `idempotency: true`).
+- Money is **Toman integers** (never divide by 10). Decimals (quantities, areas) are strings in API payloads. Display digits are always Persian via `app/utils/format.ts`; inputs stay `dir="ltr"`.
+- Auth tokens live in localStorage (`hb.access`, `hb.refresh`); `realRequest()` refreshes once on 401. Account pages load client-side after `auth.fetchMe()`.
+- Public media keys resolve through `mediaUrl(fileKey, fallback)` (`NUXT_PUBLIC_MEDIA_BASE` + key). Empty media keys fall back to `product_placeholder.webp` / `project_placeholder.webp`. Never hotlink remote images.
+
+### Backend change request (guest submissions)
+The frontend treats quotes, specialist project requests and team leads as guest-allowed. The backend must accept `full_name` and `phone_number` in the payload for unauthenticated callers (or expose equivalent public endpoints). Send this note to the backend engineer:
+
+```text
+Frontend requirement: allow guest (unauthenticated) submissions for:
+- quote requests (POST /api/v1/quotes/)
+- specialist project requests (POST /api/v1/specialists/requests/ and upload-attachment/)
+- team service leads (POST /api/v1/team/leads/)
+
+Guest payload should include full_name and phone_number. OTP/JWT remains required only for
+cart, orders, payments and notifications. Please confirm the final payload fields and whether
+a guest submission from a phone number that matches an existing user should auto-link to that user.
+```
+
+## 5. UI Rules (short version — full detail in DESIGN_SYSTEM.md)
+
+- **Anti-slop first.** No arrows on every button, no mid-dots, no eyebrows/pills above headlines, no three icon cards in a row, no colored left borders, no glows/gradient text, no sparkles, no pulsing dots, no fake stats, no discount numbers invented by us, no emoji. Use lucide icons at one size/stroke.
+- **RTL logical utilities only** (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`). In RTL `start` = right, `end` = left.
+- **Tokens only:** use theme classes (`bg-brand-dark`, `text-ink`, `text-ink-2`, `border-line`, `bg-mint`, `bg-brand-tint`, tone classes from `app/utils/status.ts`). Don't introduce new hex colors outside `main.css`.
+- **Persian UI:** digits ۰–۹ everywhere via utils, Persian punctuation `، ؛ ؟ «»`, no exclamation marks, no trailing periods on short labels/buttons. Buttons are `white-space: nowrap` (`.btn`).
+- **Typography:** IRANYekan weights 400/500/700/800 only; body line-height 1.75+; minimum text 13px; no letter-spacing on Persian.
+- **Accessibility:** visible `:focus-visible` outline, labels + `aria-invalid` + `.field-error` for every field, `aria-label` on icon-only buttons, `alt` on images, `Escape` closes modals/drawers, skip link in header.
+- **Motion:** one curve `--ease-brand`; transitions on colors/opacity/transform only; no looping/shimmer animations; respect `prefers-reduced-motion`.
+- **SEO:** every page calls `usePageSeo` with a unique title + description + canonical. Keep JSON-LD on product/portfolio pages. Update `server/routes/sitemap.xml.ts` if routes change.
+
+## 6. Assets & Placeholders
+
+- Fonts: `public/fonts/IRANYekan-{Regular,Medium,Bold,ExtraBold}.woff2`.
+- Images: `public/images/{logo,header,product_placeholder,project_placeholder,og-cover}` — the provided assets were moved here and optimized; never reference the old `frontend/` root paths.
+- Favicons generated from `logo.png`: `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest`.
+- Contact details in `app/config/site.ts` and `nuxt.config.ts` (LocalBusiness JSON-LD) are placeholders (phones, email, Instagram `#`, address «زنجان، قیدار»). Replace them when the client provides real data; also update the phones/links in `AppFooter.vue` / `contact.vue` if they stop being static.
+
+## 7. Current Known Gaps / Next Steps
+
+- **No admin panel yet** (`/admin`, phase 2) — the mock-only `/mock/*` panels simulate admin actions in the meantime.
+- **Legal pages** are drafts with placeholder Persian text; **real product/project images** and **real contact details** are pending from the client.
+- **Estimator:** base rates/factors/sources are 1405 approximations in `app/config/estimator.ts`. Missing business inputs: cement/stone-powder/nano coefficients, a possible facade rate table, and whether the Eng. Sabouri package shows a price/discount (currently it intentionally shows none). If rates become admin-editable, move the config behind a backend endpoint.
+- **Real API mode** has not been exercised against a running backend yet; verify auth refresh, multipart upload (`upload-attachment`) and `quote_expiration_warnings` string handling when connecting.
+- Keep `DESIGN_SYSTEM.md` and this file in sync whenever decisions change.

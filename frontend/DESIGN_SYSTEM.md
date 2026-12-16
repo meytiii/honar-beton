@@ -1,0 +1,230 @@
+# هنربتن (Honar Beton) — UI/UX Design System & Frontend Decisions
+
+> **Version 2.0** — Updated after the kickoff interview (2026-12). This file lives in `frontend/DESIGN_SYSTEM.md` and is the design reference for the frontend team. It supersedes the v1 Next.js draft.
+>
+> **Source priority when documents conflict:** Anti-slop rules + the skills referenced at kickoff (unslop, emilkowalski/skills, anti-slop) → this design system → the client's visual reference (the «ساختیار» mockup) → backend handoff.
+
+---
+
+## 1. Visual Philosophy & RTL Architecture
+
+* **Aesthetic Direction:** **Industrial Minimalism meets B2B Construction Trust.** Structural grids, high-contrast petrol-slate typography and blueprint/concrete motifs convey engineering authority without clutter. The provided art assets (header illustration, product and project placeholder illustrations) are line-art blueprints in petrol-teal; every visual in the product must live in that same world.
+* **Directional Layout (`RTL` First):** Every layout container, flex row, grid flow, icon mirror (arrows/chevrons), drawer and breadcrumb operates natively in `dir="rtl"` (`lang="fa"`).
+* **Logical CSS Properties:** Use Tailwind logical utilities (`ms-*`, `me-*`, `ps-*`, `pe-*`, `start-*`, `end-*`, `text-start`, `border-s`) rather than physical `left`/`right`. Note: in RTL `start` = right and `end` = left. The cart drawer opens from the **left** (`end-0`), the mobile navigation drawer from the **right** (`start-0`).
+* **Anti-slop is the first priority.** From the kickoff brief, these are forbidden: arrows on every button, little dots between words, overused eyebrows, cream backgrounds, one italic word in the headline, sparkle icons, everything in a card, the word "quiet", numbered sections, pulsing green dots, blurry glows behind the hero, Instrument Serif, colored left borders, three icon cards in a row, pills above the headline, the word "real", made-up stats, two-word sentences, scroll-fade sections, dithering.
+* **Polish checklist:** fewer alignment lines, complete meta tags + preview image, smooth motion (≤ 200–260ms, one easing curve), one hue family for every shade, buttons on one line (`whitespace-nowrap`), no thin/small text (min 13px), visible focus ring, nothing scrolls sideways, full-height screens use `svh`, tinted cool shadows, proper Persian «» quotes.
+* **Design direction (five lines):**
+  * **Product:** A construction materials, contractor-brokerage and facade-execution platform for project owners and builders in Zanjan/Qeydar and nearby provinces.
+  * **Character:** structural, exact, calm, dependable.
+  * **World:** architectural concrete, petrol-navy ink, blueprint grids, dimension lines.
+  * **Moments:** the light hero scene with the blueprint building illustration (`header.webp`) and the dark petrol banner panels with blueprint grid.
+  * **Signature:** hairline blueprint grid on dark petrol panels + technical illustration assets; one accent (mint) reserved for highlights and verified/success moments.
+
+---
+
+## 2. Brand & Content Decisions (from interview)
+
+| Item | Decision |
+| :--- | :--- |
+| Brand name | **هنربتن** (written without a space in Persian UI). Latin: Honar Beton |
+| Founder | **مهندس مهدی صبوری** — بنیان‌گذار هنربتن |
+| Location | زنجان، قیدار |
+| Tagline | از مصالح تا اجرا، همراه پروژه‌های ساختمانی |
+| Logo | `/images/logo.png` (HB circular mark) + text wordmark «هنربتن» in header and footer; favicons generated from the same logo |
+| Contact details | Placeholders until the client provides real data: phones `۰۲۱-۱۲۳۴۵۶۷۸` / `۰۹۱۲-۱۲۳۴۵۶۷`, email `info@honarbeton.ir`, Instagram link `#` |
+| Hero copy | Headline: «نیاز پروژه‌ات را ثبت کن؛ تأمین و اجرا را پیگیری کن» — Sub: «مسیر روشن از ثبت نیاز تا پیشنهاد و همکاری» (taken from the reference, kept because it is clear and not corny) |
+| Visual assets | Only the provided files: `public/images/header.webp`, `product_placeholder.webp`, `project_placeholder.webp`. Do not hotlink remote images. Real photos replace placeholders later |
+| WhatsApp | **Removed from the flow.** Draft-only. All quotes, orders, contracts and payments go through the in-site flows (backend-defined). No WhatsApp buttons |
+| Nano & Articles | No `/nano` or `/articles` pages in V1 (no backend endpoints). The KTM Nano spotlight exists only as a static homepage section linking to the nano category in the catalog |
+| Static pages | `/about`, `/contact`, `/terms`, `/privacy` are static frontend pages. Legal texts are clearly marked Persian drafts (`پیش‌نویس`) until the client supplies final text |
+| Admin panel | Same app under `/admin`, **phase 2** (not in V1 public build) |
+
+---
+
+## 3. Tech Stack & Project Setup (contract-mandated)
+
+* **Framework:** Nuxt 4 + Vue 3 + TypeScript (SSR in production for SEO)
+* **Styling:** Tailwind CSS 4 via `@tailwindcss/vite`, tokens live in `app/assets/css/main.css` (`@theme`)
+* **State:** Pinia (`@pinia/nuxt`) — `auth`, `cart`, `ui`
+* **Icons:** `lucide-vue-next` only (no emoji), stroke 1.5–1.75, sizes 16–20; directional icons (`ArrowLeft`, `ChevronLeft` in "back/next" contexts) are mirrored via `.icon-directional` where needed
+* **Fonts:** locally hosted IRANYekan in `public/fonts/*.woff2` (400, 500, 700, 800). Only these four weights are loaded
+* **Commands:** `npm run dev` (real API mode), **`npm run dev:mock`** (SPA + localStorage mock API — the current development mode), `npm run build`, `npm run preview`, `npm run typecheck`
+* **Mock → real switch:** `NUXT_PUBLIC_USE_MOCK=false` + `NUXT_PUBLIC_API_BASE` + `NUXT_PUBLIC_MEDIA_BASE` in `.env` (see `.env.example`). All API access goes through `app/services/http.ts` + `app/services/api.ts`; mock shapes mirror `backend/docs/openapi.yaml`
+* **Paths:** Nuxt 4 `app/` directory: `app/pages`, `app/layouts`, `app/components`, `app/composables`, `app/stores`, `app/services`, `app/mocks`, `app/config`, `app/utils`, `app/types`; static files in `public/`; `server/routes/sitemap.xml.ts`
+
+---
+
+## 4. Color System & Design Tokens
+
+### Core tokens (`app/assets/css/main.css` → `@theme`)
+
+| Token | CSS Variable | Hex | Usage |
+| :--- | :--- | :--- | :--- |
+| Primary Dark (Petrol) | `--color-brand-dark` | `#0F293A` | Header, footer, KTM/showcase dark banners, footer backgrounds |
+| Primary Dark Hover | `--color-brand-dark-2` | `#163A52` | Dark button hover |
+| Primary Brand (Teal) | `--color-brand` | `#1B4965` | Primary buttons, links, active states, price highlights |
+| Primary Hover | `--color-brand-hover` | `#266185` | Hover for primary buttons/links |
+| Primary Tint | `--color-brand-tint` | `#E8F1F5` | Icon boxes, selected pills/rows, estimator highlight |
+| Accent Mint | `--color-mint` | `#38B2AC` | Active nav underline, small checks, badges, highlights on dark |
+| Mint Ink | `--color-mint-ink` | `#0E6F6A` | Mint-family text on light surfaces (contrast-safe) |
+| Accent Amber | `--color-amber` / warning | `#D97706` | Quote-required badges, MOQ/expiry notices |
+| Canvas | `--color-canvas` | `#F3F6F8` | Page background |
+| Surface | `--color-surface` | `#FFFFFF` | Cards, modals, inputs background |
+| Muted | `--color-muted` | `#E9EEF2` | Inactive pills, subtle fills, skeletons |
+| Line | `--color-line` | `#DCE3E8` | Hairlines and card borders |
+| Line Strong | `--color-line-strong` | `#C5D1DA` | Input borders, segmented controls |
+| Text Primary | `--color-ink` | `#102A43` | Headings, titles, numbers |
+| Text Secondary | `--color-ink-2` | `#486581` | Body copy, descriptions |
+| Text Muted | `--color-ink-3` | `#627D98` | Meta, captions, labels (accessible on white) |
+| Text Faint | `--color-ink-faint` | `#829AB1` | Placeholders and decorative only |
+
+### Semantic status colors
+
+* **Success:** text `#15803D`, bg `#DCFCE7`, line `#86EFAC` — in stock, verified, accepted
+* **Warning:** text `#B45309`, bg `#FEF3C7`, line `#FCD34D` — quote required, awaiting action, expiry
+* **Danger:** text `#B91C1C`, bg `#FEE2E2`, line `#FCA5A5` — out of stock, errors, expired/rejected
+* **Info:** text `#1D4ED8`, bg `#DBEAFE`, line `#93C5FD` — freight notice, informational callouts
+* Tone classes are centralized in `app/utils/status.ts` (`TONE_CLASS`, `ORDER_STATUS`, `QUOTE_STATUS`, `PROJECT_STATUS`, `PAYMENT_STATUS`, …).
+
+### Color rules
+
+* One hue family (petrol/ink) for every neutral; no hue gradients, no gradient text, no glows, no blobs, no colored shadows. Dark panels may use the blueprint grid pattern at 5–6% white.
+* Mint is an accent (few percent of the screen). Mint button text is dark `#052E2B` for contrast; mint icons on dark panels are fine.
+* No colored left borders on cards/alerts. Use full borders and tinted backgrounds.
+
+---
+
+## 5. Typography & Persian Localization
+
+* **Family:** IRANYekan (`400`, `500`, `700`, `800`) — the brand font provided by the client. Letter spacing is always 0 for Persian text.
+* **Line-height:** body copy `1.75`–`1.8`, headings `1.4`–`1.5`. Minimum UI text size **13px** (no thin small text); body 15–16px.
+* **Digits:** **Persian digits (۰–۹) everywhere in the UI** via `formatNumber`, `formatTooman`, `formatQty`, `formatDate` (`Intl.NumberFormat('fa-IR')`). Inputs accept both Persian and Latin digits (`toEnDigits` / `parseNumberInput` normalize them). Phone/code/url inputs stay `dir="ltr"` with `text-align: right` (`.input-ltr`).
+* **Punctuation:** Persian comma `،`, semicolon `؛`, question mark `؟`, quotes `«»`. No exclamation marks in interface copy. No trailing periods on buttons/labels/titles; paragraphs keep periods.
+* **Copy tone:** plain, specific, no hype words, no unverifiable claims, no invented statistics or discounts. Buttons are short and on one line. Copy is written in Persian (fa-IR).
+
+### Type scale (Tailwind classes used in the app)
+
+| Role | Classes | Notes |
+| :--- | :--- | :--- |
+| Hero headline (H1) | `text-[28px] sm:text-[34px] lg:text-[36px] xl:text-[40px] font-extrabold leading-[1.5]` | Two-line headline, balanced with `<br>` |
+| Page title (H1) | `text-2xl sm:text-3xl font-bold` | One per page |
+| Section title (H2) | `text-xl sm:text-2xl font-bold` | |
+| Card / sub-heading (H3) | `text-[15px]–text-base font-bold leading-6/7` | |
+| Body | `text-sm md:text-[15px] leading-7/8` | |
+| UI label / nav | `text-sm font-medium` | |
+| Price / metric figure | `text-lg–text-3xl font-extrabold tabular-nums` (`.tabular`) | |
+| Micro / badge | `text-xs font-medium` (12px, line 1.5) | |
+
+---
+
+## 6. Layout, Spacing, Radius & Elevation
+
+* **Container:** `.container-page` → `max-w-[1320px] mx-auto`, padding `16px / 24px / 32px`.
+* **Spacing:** 4px grid; sections `mt-8`–`mt-16`; card padding 20–24px; between groups 12–24px.
+* **Radius:** controls/inputs/buttons `10px` (`.btn`, `.input`, `rounded-lg`), small buttons 8px (`.btn-sm`), cards `14px` (`.card` / `rounded-xl`), hero panels and banners `rounded-2xl` (16px), category pills `rounded-full`, badges `6px`.
+* **Shadows (cool petrol tint):**
+  * Card rest: `0 2px 10px -2px rgba(15,41,58,.06)` (`--shadow-card`)
+  * Card hover: `0 12px 24px -6px rgba(15,41,58,.12)` (`--shadow-card-hover`)
+  * Drawer: `-12px 0 40px rgba(15,41,58,.18)` (`--shadow-sheet`)
+* **Motion:** one easing `cubic-bezier(0.22, 1, 0.36, 1)`; hover/press 150ms; menus/sheets 160–260ms; no looping animations, no hover scale on cards bigger than ~2%, respect `prefers-reduced-motion`. Transitions target colors/opacity/transform only (never `transition-all`).
+
+---
+
+## 7. Pages & Component Specifications (implemented)
+
+### Global shell
+* **Header (`AppHeader.vue`):** sticky `h-[72px]`, `bg-brand-dark`. Start: `AppLogo` (logo + «هنربتن»). Center: nav links `خانه، محصولات، متره و برآورد، پیمانکاران، نمونه‌کارها، درباره ما، تماس` with a `2px` mint underline on the active route. End: compact search (xl+; below xl a search icon links to `/products`), cart button with mint count badge (opens cart drawer, or the OTP modal if guest), account button (`ورود / حساب کاربری` or user name → `/account`), mobile menu button (< lg). Mobile menu: right-side (`start-0`) slide-over with search, nav and login/logout. A skip link jumps to `#main`.
+* **Footer (`AppFooter.vue`):** dark petrol; brand + description + Instagram icon (placeholder link), quick links, contact details (placeholders), main pathways, bottom bar with copyright (Persian year), legal links and a subtle «حالت نمایشی با داده آزمایشی» note only in mock mode.
+* **Toasts (`ToastHost.vue`):** bottom-center stack, auto-dismiss 5s, success/error/info tones, `aria-live="polite"`.
+* **Modals (`BaseModal.vue`):** centered on desktop, bottom sheet on mobile, Escape/backdrop close, body scroll lock, focus first control, visible focus rings.
+
+### Home (`/`)
+1. **Hero (light, reference layout):** rounded panel with `header.webp`; on `lg+` the illustration fills the panel and the text block overlays the empty right area (width ~47%); on mobile text comes first, image below. Contains: logo mark + wordmark + tagline, reference headline and subheadline, primary CTA «ثبت درخواست پروژه» (`/project-request`) and secondary «استعلام محصول» (`/products`), and three inline feature items with lucide icons (no cards). Over the dark lower-left of the image: «ساخت بهتر، آینده روشن‌تر» / «از مصالح نوآورانه تا اجرای حرفه‌ای».
+2. **مسیرهای اصلی + KTM Nano (50/50 grid):** Pathways are a **vertical list of three rows inside one surface** (not three icon cards): کارفرما: ثبت پروژه → `/project-request` / مجری و استادکار: شبکه پیمانکاران → `/specialists` / خریدار مصالح: استعلام قیمت → `/products`. KTM spotlight is a dark petrol card with blueprint grid, «نانو KTM», «مشخصات، کاربرد و استعلام», three mint-check bullets (`مقاومت بیشتر`, `دوام بالاتر`, `راهکارهای نوین برای سازه‌های ماندگار`), CTA «استعلام نانو» → `/products?category=nano-coatings`, secondary link «مشاوره انتخاب پوشش» → `/contact`.
+3. **اجرای نما با هنربتن:** text column (title, lead «ترکیب خلاقیت و دوام در معماری», copy, buttons «مشاهده نمونه‌کارها» → `/portfolio` and «درخواست اجرای نما» → `/project-request?service_type=اجرای نما`) + three featured portfolio images with bottom gradient captions + link «مشاهده همه نمونه‌کارها».
+4. **کاتالوگ محصولات:** six category tiles (`grid-cols-2 sm:grid-cols-3 lg:grid-cols-6`), each a card with a 56px lucide icon box, real product count from data, and a pill «مشاهده محصولات» → `/products?category=…`. Categories: نانو و پوشش‌ها، افزودنی‌های بتن، پودر سنگ، سنگ‌های رنگی، مصالح پایه، سایر محصولات.
+5. **فرآیند همکاری در هنربتن:** 5 steps (ثبت نیاز، بررسی، پیشنهاد، توافق، وصول و پیگیری) with icons and dashed connectors/chevrons pointing RTL; vertical list on mobile.
+6. **Founder banner:** dark petrol with blueprint grid: «درباره مهندس مهدی صبوری», bio paragraph, CTA «آشنایی بیشتر با هنربتن» → `/about`, three value rows (not cards), bottom strip: «با ما، ساختن ساده‌تر است» + CTA «ثبت درخواست پروژه».
+
+### Catalog & Product
+* **`/products`:** breadcrumbs, title «محصولات و مصالح ساختمانی», sidebar filters (desktop sticky) / `<details>` (mobile): category tree, pricing type (همه / قیمت ثابت / استعلام قیمت), dynamic attributes from `GET /catalog/categories/{slug}/filters/`. URL query is the single source of truth (`category`, `pricing_type`, `search`, `attr_{code}`); active filter chips; search; client-side sort (جدیدترین/ارزان‌ترین/گران‌ترین/نام). Cards: 4:3 image (placeholder when no media), quote/in-stock badge, category, title, MOQ/unit, price or «قیمت پس از استعلام», CTA «مشاهده و خرید» / «استعلام قیمت» to detail. Loading skeletons are static (no shimmer loop). Empty state with clear filters.
+* **`/products/{slug}`:** breadcrumbs, gallery (placeholder with note), category link, title, description, price card (fixed: price per unit; quote: amber «قیمت این محصول نیازمند استعلام است»), variant selector when >1 variant, quantity stepper (step = `package_step`, initialized to MOQ or step) with live rounding notice («مقدار شما بر اساس حداقل سفارش و ضریب بسته‌بندی به X گرد می‌شود»), fixed: stock status, estimated total, «افزودن به سبد خرید» (guests → OTP modal then action continues); quote: inline guest-friendly quote form (qty is the stepper value, optional note, guest name + mobile when not logged in) → success panel with tracking code and «مشاهده استعلام» / «ورود و پیگیری استعلام». Specs table (labels from category filter definitions), related products (3). Product JSON-LD.
+
+### Cart & Checkout
+* **Cart drawer (`CartDrawer.vue`, from the left):** items with inline quantity stepper (fixed items; the API/ mock rounds and returns `was_rounded`, shown as a toast notice), quote items are quantity-locked and show quote status badge + countdown + link «پیگیری استعلام»; price-update notice (old → new); blockers panel listing every `checkout_blockers` string; blue info callout about پس‌کرایه freight; subtotal; CTA «ادامه و ثبت سفارش» (disabled while `can_checkout` is false) → `/checkout`.
+* **`/checkout`:** requires auth (inline OTP prompt). Blockers → panel with links back to cart/quotes. Shipping method cards: «تحویل حضوری» (`CUSTOMER_PICKUP`, free, pickup at زنجان، قیدار) vs «ارسال با باربری» (`COMPANY_DELIVERY`, freight announced later, address form with province/city/street/postal code/receiver name/mobile validation). Customer info card; amber notice + link to `/account` when name or national ID is incomplete (required for contract). Summary sidebar with items, subtotal, shipping («پس از اعلام هنربتن»), 5% deposit note. `PRICE_CHANGED` → modal listing old → new prices; confirming refetches cart and resubmits with a fresh idempotency key.
+
+### Account (`/account/*`, `layouts/account.vue`)
+* Sidebar card: initial avatar, name, phone (Persian digits), nav (پروفایل، سفارش‌ها، استعلام‌ها، درخواست‌های پروژه، اعلان‌ها), logout. Unauthenticated users see a login gate with the OTP modal button.
+* **`/account`:** edit full name, national ID (10 digits), company name; phone read-only.
+* **`/account/orders` & `/account/orders/{order_number}`:** status badge, progress steps (ثبت سفارش → [اعلام هزینه حمل] → تأیید قرارداد → پرداخت بیعانه → در حال انجام → تکمیل), status-specific action panels:
+  * `AWAITING_SHIPPING_QUOTE`: explanatory panel (+ mock-only simulation form to set freight).
+  * `AWAITING_CONTRACT_ACCEPTANCE`: «مشاهده و تأیید قرارداد» opens contract preview modal rendered from `contract-preview` HTML (`.contract-content`), checkbox «متن قرارداد را مطالعه کردم…», «تأیید قرارداد». Disabled/blocked if expired quote items exist or profile is incomplete.
+  * `AWAITING_DEPOSIT_PAYMENT`: deposit amount + «پرداخت آنلاین بیعانه» → `POST pay-deposit` → redirect to `redirect_url` (mock gateway page in mock mode; Zarinpal URL in production).
+  * `DEPOSIT_PAID_IN_PROGRESS`: offline balance note + payments ledger; `COMPLETED`/`CANCELLED` banners.
+  * Items list with expired quote badge + «حذف قلم منقضی‌شده» (allowed before contract acceptance), quote countdowns, payments ledger, immutable contract summary («مشاهده متن قرارداد»، «دریافت نسخه قرارداد»), revisions list when present, totals sidebar, delivery card.
+  * `/mock-gateway`: mock-only payment page with «پرداخت موفق» / «انصراف از پرداخت» that call the mock callback and return to the order with `?payment=success|failed`. Hidden/redirects in real mode.
+* **`/account/quotes` & `/account/quotes/{id}`:** list with status badges; detail with per-item status, quoted unit price, line total, admin note, countdown (`CountdownTimer`, refreshes on expiry), «پذیرش قیمت و افزودن به سبد» → `decide ACCEPT` (adds to cart, refreshes cart) or «رد کردن»; accepted → link to cart; expired/rejected → «ثبت استعلام جدید». Mock-only `<details>` panel «شبیه‌سازی پاسخ کارشناس» (price + validity hours per pending item).
+* **`/account/requests` & `/account/requests/{id}`:** request info, specialist card (verified badge, tags, cities, profile link, privacy note), proposal card (price, duration, terms, admin notes) with explicit final decision confirmation (انتخاب/رد) when `PROPOSAL_RECEIVED`; selected/rejected states; mock-only panel to simulate an admin proposal.
+* **`/account/notifications`:** unread list, mark one/all read.
+
+### Specialists (`/specialists`, `/specialists/{slug}`)
+* Directory: filters (search, category tree select, city, type segmented: همه/مهندس/پیمانکار) synced to URL; cards with initials avatar, name, type, years of experience, verified badge, bio excerpt, specialty tags, operating cities, CTA «درخواست همکاری» → detail with `?request=1`.
+* Detail: profile card (avatar initials, verified, categories, tags, bio, cities, resume summary, privacy note that phone is never shown), specialist portfolio grid (placeholder images), sticky request form: guest contact block (name + mobile when not logged in), project city, property type, operation type, area (sqm), description, attachments (up to 10 files, max 5MB each, uploaded via `upload-attachment`), validation, 409 duplicate / 429 cap messages shown from API, success card with tracking code, «پیگیری درخواست» (guests → OTP then navigate), «ثبت درخواست جدید». If the logged-in user already has an active request for this specialist, the form is replaced by a notice + link to the request.
+
+### Portfolio (`/portfolio`, `/portfolio/{slug}`)
+* Index: filters (search, category, location, year) synced to URL via API query; cards with `project_placeholder.webp` (16:10), category badge, title, location, year (Persian digits), excerpt; empty state; bottom CTA band «پروژه مشابهی در پیش دارید؟».
+* Detail: breadcrumbs, title, meta (location, year, category), large image + placeholder note, description, sticky spec card + «درخواست اجرای مشابه» (prefills `/project-request` service + description), related projects (3), CreativeWork JSON-LD.
+
+### Estimator (`/estimator`) — frontend-side, rates 1405
+* Inputs: زیربنا area (numeric input + slider), floors (1–16+), structure segmented (بتنی 1.00 / فلزی 1.10 / ترکیبی-سبک 0.95), quality segmented (اقتصادی 1.00 / متوسط 1.15 / لوکس 1.35).
+* Results (live): **Card 1 «برآورد بازار آزاد»** — range (±10%) and midpoint in Toman, per-m², phase split bars (سفت‌کاری 55٪، نازک‌کاری 30٪، تأسیسات 10٪، نما و محوطه 5٪). **Card 2 «اجرای پروژه با تیم هنربتن»** — highlighted brand-tint card; **no invented discount/price**: states that the final package price is announced after site visit by Eng. Sabouri; CTAs «درخواست اجرا با مهندس صبوری» (prefills `/project-request`) and «استعلام مصالح برآوردی» → `/products`.
+* Materials (تقریبی): only sourced brackets for a concrete frame — بتن آماده ۰٫۳ تا ۰٫۵ مترمکعب/مترمربع and میلگرد آجدار ۴۰ تا ۵۵ کیلوگرم/مترمربع. For steel/mixed frames a text note explains that material brackets depend on the roof/connections and are not estimated. Cement/powder-stone brackets are intentionally omitted until business coefficients are provided (add them in `app/config/estimator.ts`).
+* Base rates (1405, million Toman per m²): 1–2 floors 13.4 / 3–5 16.6 / 6–7 17.8 / 8–10 19.5 / 11–12 21.3 / 13–15 25.8 / 16+ 26.4. Disclaimer + `updatedLabel: ۱۴۰۵` + source links (پیمانو، صدرا، آکادمی عمران). All numbers/config in `app/config/estimator.ts`, formula in `app/utils/estimator.ts`. If rates later need admin editing, move the config behind a backend endpoint.
+
+### Forms & Guest Rules
+* **Guest allowed (no account required):** quote requests (`POST /quotes/`), specialist project requests (`POST /specialists/requests/` + `upload-attachment`), team leads (`POST /team/leads/`). Forms collect `full_name` + `phone_number` for guests and show a note «نیازی به ساخت حساب کاربری نیست». Logged-in users submit without those fields (identity comes from the JWT).
+* **OTP required:** cart mutations, checkout/orders, payments, account pages, notifications. `AuthOtpModal` handles request → 5-digit code → verify (auto-submits at 5 digits), resend timer, mock hint code `۱۲۳۴۵`, and runs the pending action after login.
+* The backend currently requires auth for quote/request/lead endpoints; the documented change request is in `frontend/CLAUDE.md` (guest payload fields `full_name`, `phone_number`).
+
+### Static & Error pages
+* `/project-request`: lead form (service from `GET /team/services/`, city, area, description; guest name/mobile), success card with tracking code; sidebar «بعد از ثبت درخواست چه می‌شود؟», specialists link, contact card.
+* `/about`: intro, founder banner, services from API with features, process steps, CTA band.
+* `/contact`: contact cards (address, phones, email, hours, Instagram placeholder), quick-action cards linking to the three pathways, location block.
+* `/terms`, `/privacy`: breadcrumbs, title, amber draft notice, card with numbered placeholder sections clearly marked «متن نمونه».
+* `error.vue`: custom 404 / error page with logo, code in Persian digits, «بازگشت به صفحه اصلی» and products link; `noindex` meta.
+
+---
+
+## 8. SEO & Metadata (implemented)
+
+* `usePageSeo()` sets unique title, description, canonical, Open Graph and Twitter tags per page; default OG image `/images/og-cover.jpg`; `titleTemplate` appends «| هنربتن».
+* Global `LocalBusiness` JSON-LD in `nuxt.config.ts`; `Product` JSON-LD on product pages; `CreativeWork` on portfolio detail.
+* `robots.txt` (disallows `/account`, `/checkout`, `/mock-gateway`; sitemap URL), `llms.txt`, dynamic `server/routes/sitemap.xml.ts` (static routes + real API slugs when backend is connected), `site.webmanifest`, favicon set generated from the logo, apple-touch icon, 16/32 PNG favicons.
+* Alt text on all images: informational illustrations get descriptive Persian alt; decorative/duplicated ones `alt=""`; product/project images use the item title.
+
+---
+
+## 9. Asset Map
+
+| Asset | Location | Notes |
+| :--- | :--- | :--- |
+| Fonts | `public/fonts/IRANYekan-{Regular,Medium,Bold,ExtraBold}.woff2` | Converted from the provided TTFs; Regular + Bold preloaded |
+| Logo & favicons | `public/images/logo.png`, `public/favicon.ico`, `public/favicon-16x16.png`, `public/favicon-32x32.png`, `public/apple-touch-icon.png`, `public/icon-192.png`, `public/icon-512.png` | Generated from the provided `logo.png` |
+| Header illustration | `public/images/header.webp` (1920×1080) | Used in the hero; right side has empty space for the overlay text |
+| Placeholders | `public/images/product_placeholder.webp`, `public/images/project_placeholder.webp` (900×1200) | Used everywhere real media is missing (products, categories-free areas, portfolio, specialist portfolio, project requests) |
+| OG image | `public/images/og-cover.jpg` (1200×630) | Generated from the header illustration |
+
+Rules: never reference `frontend/` root assets directly; never add remote stock images; replace placeholders through the backend media keys (`NUXT_PUBLIC_MEDIA_BASE`) when real photos are available.
+
+---
+
+## 10. Open Items for the Client / Next Phases
+
+1. Real contact details (phones, email, Instagram URL, exact address/map link) — replace placeholders in `app/config/site.ts` and the `LocalBusiness` JSON-LD in `nuxt.config.ts`.
+2. Final legal texts for `/terms` and `/privacy`.
+3. Real product/project photos via the backend media bucket (S3/MinIO) and `NUXT_PUBLIC_MEDIA_BASE`.
+4. Estimator coefficients for cement/stone powder/nano (and a facade-execution rate table, if facade estimation is wanted) + whether the «اجرا با مهندس صبوری» package should show a discount/price (waiting for business input).
+5. Backend guest-submission support for quotes, specialist requests and team leads.
+6. Admin panel (`/admin`) — phase 2, same app, RBAC-driven navigation.
+7. Real API integration switch (`npm run dev` with `.env`).

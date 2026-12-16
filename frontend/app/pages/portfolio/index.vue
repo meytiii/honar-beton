@@ -1,0 +1,167 @@
+<script setup lang="ts">
+import { Search, Loader2, X, Images } from 'lucide-vue-next'
+import * as api from '~/services/api'
+
+usePageSeo({
+  title: 'نمونه‌کارهای اجرای نما و پروژه‌ها',
+  description: 'نمونه‌کارهای اجراشده هنربتن در زمینه نمای بتنی، نماهای ترکیبی، بازسازی نما و اجرای صفر تا صد پروژه‌های ساختمانی.',
+  path: '/portfolio',
+})
+
+const route = useRoute()
+const router = useRouter()
+
+function str(v: unknown): string | undefined {
+  if (Array.isArray(v)) return str(v[0])
+  return typeof v === 'string' && v !== '' ? v : undefined
+}
+
+const flatQuery = computed<Record<string, string>>(() => {
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(route.query)) {
+    const s = str(v)
+    if (s !== undefined) out[k] = s
+  }
+  return out
+})
+
+const query = computed<api.PortfolioQuery>(() => ({
+  category: flatQuery.value.category,
+  location: flatQuery.value.location,
+  year: flatQuery.value.year,
+  search: flatQuery.value.search,
+}))
+
+const { data: all } = await useAsyncData('portfolio-all', () => api.getPortfolio(), { default: () => [] })
+const { data: projects, pending } = await useAsyncData('portfolio-list', () => api.getPortfolio(query.value), {
+  watch: [query],
+  default: () => [],
+})
+
+const searchInput = ref(flatQuery.value.search ?? '')
+watch(
+  () => flatQuery.value.search,
+  (s) => {
+    searchInput.value = s ?? ''
+  },
+)
+
+function updateQuery(patch: Record<string, string | undefined>) {
+  const next: Record<string, string> = { ...flatQuery.value }
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined || v === '') delete next[k]
+    else next[k] = v
+  }
+  void router.replace({ query: next })
+}
+
+function applySearch() {
+  updateQuery({ search: searchInput.value.trim() || undefined })
+}
+
+const categoryOptions = computed(() => Array.from(new Set((all.value ?? []).map((p) => p.category_label))))
+const locationOptions = computed(() => Array.from(new Set((all.value ?? []).map((p) => p.location))))
+const yearOptions = computed(() =>
+  Array.from(new Set((all.value ?? []).map((p) => p.completion_year).filter((y): y is number => y != null))).sort((a, b) => b - a),
+)
+
+const hasFilters = computed(() => Object.keys(flatQuery.value).length > 0)
+
+function clearFilters() {
+  searchInput.value = ''
+  void router.replace({ query: {} })
+}
+
+function onSelectChange(key: 'category' | 'location' | 'year', e: Event) {
+  updateQuery({ [key]: (e.target as HTMLSelectElement).value || undefined })
+}
+</script>
+
+<template>
+  <div class="container-page py-6 lg:py-8">
+    <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'نمونه‌کارها' }]" />
+
+    <header class="mt-4">
+      <h1 class="text-2xl font-bold text-ink sm:text-3xl">نمونه‌کارها</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-7 text-ink-2">
+        پروژه‌های اجراشده توسط تیم هنربتن؛ از نمای بتنی و ترکیبی تا بازسازی نما و اجرای صفر تا صد. برای پروژه مشابه می‌توانید درخواست اجرا ثبت کنید.
+      </p>
+    </header>
+
+    <div class="card mt-5 p-4 sm:p-5">
+      <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
+        <form role="search" class="relative min-w-0 flex-1" @submit.prevent="applySearch">
+          <label for="portfolio-search" class="sr-only">جست‌وجو در نمونه‌کارها</label>
+          <Search :size="17" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+          <input id="portfolio-search" v-model="searchInput" type="search" placeholder="جست‌وجوی عنوان یا توضیح پروژه" class="input h-11 pe-20 ps-9 text-sm" />
+          <button type="submit" class="btn btn-primary btn-sm absolute end-1.5 top-1/2 -translate-y-1/2">جست‌وجو</button>
+        </form>
+        <div class="flex flex-wrap items-center gap-2">
+          <div>
+            <label for="portfolio-category" class="sr-only">دسته‌بندی پروژه</label>
+            <select id="portfolio-category" class="input h-11 w-40 text-sm" :value="flatQuery.category ?? ''" @change="onSelectChange('category', $event)">
+              <option value="">همه دسته‌ها</option>
+              <option v-for="c in categoryOptions" :key="c" :value="c">{{ c }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="portfolio-location" class="sr-only">محل اجرا</label>
+            <select id="portfolio-location" class="input h-11 w-40 text-sm" :value="flatQuery.location ?? ''" @change="onSelectChange('location', $event)">
+              <option value="">همه مکان‌ها</option>
+              <option v-for="c in locationOptions" :key="c" :value="c">{{ c }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="portfolio-year" class="sr-only">سال اجرا</label>
+            <select id="portfolio-year" class="input h-11 w-32 text-sm" :value="flatQuery.year ?? ''" @change="onSelectChange('year', $event)">
+              <option value="">همه سال‌ها</option>
+              <option v-for="y in yearOptions" :key="y" :value="String(y)">{{ toFaDigits(y) }}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-2">
+        <p><span class="tabular font-bold text-ink">{{ toFaDigits(projects?.length ?? 0) }}</span> نمونه‌کار</p>
+        <button v-if="hasFilters" type="button" class="inline-flex items-center gap-1 font-medium text-brand transition-colors hover:text-brand-hover" @click="clearFilters">
+          <X :size="14" :stroke-width="2" aria-hidden="true" />
+          حذف فیلترها
+        </button>
+      </div>
+    </div>
+
+    <div v-if="pending && !(projects?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+      <div v-for="n in 6" :key="n" class="card overflow-hidden">
+        <div class="aspect-[16/10] bg-muted" />
+        <div class="space-y-2.5 p-4">
+          <div class="h-4 w-2/3 rounded bg-muted" />
+          <div class="h-3 w-1/3 rounded bg-muted" />
+          <div class="h-3 w-full rounded bg-muted" />
+        </div>
+      </div>
+    </div>
+
+    <div v-else-if="!(projects?.length)" class="card mt-5 flex flex-col items-center px-6 py-14 text-center">
+      <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-tint text-brand">
+        <Images :size="26" :stroke-width="1.5" aria-hidden="true" />
+      </span>
+      <h2 class="mt-4 text-base font-bold text-ink">نمونه‌کاری با این مشخصات پیدا نشد</h2>
+      <p class="mt-1.5 max-w-sm text-sm leading-7 text-ink-2">فیلترها را تغییر دهید یا پروژه خود را ثبت کنید تا کارشناسان هنربتن راهکار مناسب را پیشنهاد دهند.</p>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button v-if="hasFilters" type="button" class="btn btn-outline" @click="clearFilters">حذف فیلترها</button>
+        <NuxtLink to="/project-request" class="btn btn-primary">ثبت درخواست پروژه</NuxtLink>
+      </div>
+    </div>
+
+    <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <PortfolioCard v-for="p in projects" :key="p.id" :project="p" />
+    </div>
+
+    <section class="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl bg-brand-dark p-6 text-white sm:flex-row sm:items-center sm:p-8">
+      <div>
+        <h2 class="text-xl font-bold">پروژه مشابهی در پیش دارید؟</h2>
+        <p class="mt-1.5 text-sm leading-7 text-white/75">متراژ و نوع عملیات را ثبت کنید تا کارشناسان هنربتن پس از بررسی، پیشنهاد اجرا را اعلام کنند.</p>
+      </div>
+      <NuxtLink :to="{ path: '/project-request', query: { service_type: 'اجرای نما' } }" class="btn btn-mint shrink-0">ثبت درخواست اجرا</NuxtLink>
+    </section>
+  </div>
+</template>

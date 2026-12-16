@@ -1,0 +1,264 @@
+<script setup lang="ts">
+import { Search, X, SlidersHorizontal } from 'lucide-vue-next'
+import type { CategoryTree } from '~/types/api'
+import * as api from '~/services/api'
+
+usePageSeo({
+  title: 'کاتالوگ محصولات و مصالح ساختمانی',
+  description:
+    'خرید و استعلام قیمت مصالح ساختمانی: بتن آماده، میلگرد، سیمان، پودر سنگ، سنگ‌های رنگی، افزودنی‌های بتن و پوشش‌های نانوی نما با قیمت روز.',
+  path: '/products',
+})
+
+const route = useRoute()
+const router = useRouter()
+
+function str(v: unknown): string | undefined {
+  if (Array.isArray(v)) return str(v[0])
+  return typeof v === 'string' && v !== '' ? v : undefined
+}
+
+const flatQuery = computed<Record<string, string>>(() => {
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(route.query)) {
+    const s = str(v)
+    if (s !== undefined) out[k] = s
+  }
+  return out
+})
+
+const productQuery = computed<api.ProductQuery>(() => {
+  const out: api.ProductQuery = {}
+  for (const [k, v] of Object.entries(flatQuery.value)) {
+    if (['category', 'pricing_type', 'search'].includes(k) || k.startsWith('attr_')) out[k] = v
+  }
+  return out
+})
+
+const { data: categories } = await useAsyncData('catalog-categories', () => api.getCategories(), {
+  default: () => [] as CategoryTree[],
+})
+
+const { data: filters } = await useAsyncData(
+  'category-filters',
+  () => (flatQuery.value.category ? api.getCategoryFilters(flatQuery.value.category) : Promise.resolve([])),
+  { watch: [() => flatQuery.value.category], default: () => [] },
+)
+
+const { data: products, pending } = await useAsyncData(
+  'products-list',
+  () => api.getProducts(productQuery.value),
+  { watch: [productQuery], default: () => [] },
+)
+
+const searchInput = ref(flatQuery.value.search ?? '')
+watch(
+  () => flatQuery.value.search,
+  (s) => {
+    searchInput.value = s ?? ''
+  },
+)
+
+function updateQuery(patch: Record<string, string | undefined>) {
+  const next: Record<string, string> = { ...flatQuery.value }
+  if ('category' in patch && patch.category !== next.category) {
+    for (const key of Object.keys(next)) {
+      if (key.startsWith('attr_')) delete next[key]
+    }
+  }
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined || v === '') delete next[k]
+    else next[k] = v
+  }
+  void router.replace({ query: next })
+}
+
+function clearFilters() {
+  const search = flatQuery.value.search
+  updateQuery({ ...Object.fromEntries(Object.keys(flatQuery.value).map((k) => [k, undefined])), search })
+  // keep search if present
+  if (search) void router.replace({ query: { search } })
+}
+
+function applySearch() {
+  updateQuery({ search: searchInput.value.trim() || undefined })
+}
+
+const sort = ref('newest')
+
+function defaultVariant(p: (typeof products.value)[number]) {
+  return p.variants.find((v) => v.is_default) ?? p.variants[0]
+}
+
+function priceOf(p: (typeof products.value)[number]): number {
+  const v = defaultVariant(p)
+  return v?.pricing_type === 'FIXED' && v.fixed_price != null ? v.fixed_price : Number.POSITIVE_INFINITY
+}
+
+const sorted = computed(() => {
+  const list = [...(products.value ?? [])]
+  switch (sort.value) {
+    case 'price-asc':
+      list.sort((a, b) => priceOf(a) - priceOf(b))
+      break
+    case 'price-desc':
+      list.sort((a, b) => priceOf(b) - priceOf(a))
+      break
+    case 'name':
+      list.sort((a, b) => a.name.localeCompare(b.name, 'fa'))
+      break
+    default:
+      list.sort((a, b) => b.created_at.localeCompare(a.created_at))
+  }
+  return list
+})
+
+function categoryName(slug: string): string {
+  const all = (categories.value ?? []).flatMap((c) => [c, ...c.children])
+  return all.find((c) => c.slug === slug)?.name ?? slug
+}
+
+function attrLabel(code: string): string {
+  const f = (filters.value ?? []).find((x) => x.code === code)
+  return f ? f.name : code
+}
+
+const activeChips = computed(() => {
+  const chips: { key: string; label: string; value: string; remove: () => void }[] = []
+  const q = flatQuery.value
+  if (q.category) chips.push({ key: 'category', label: 'دسته', value: categoryName(q.category), remove: () => updateQuery({ category: undefined }) })
+  if (q.pricing_type) {
+    chips.push({
+      key: 'pricing_type',
+      label: 'نوع قیمت',
+      value: q.pricing_type === 'FIXED' ? 'قیمت ثابت' : 'استعلام قیمت',
+      remove: () => updateQuery({ pricing_type: undefined }),
+    })
+  }
+  for (const [k, v] of Object.entries(q)) {
+    if (!k.startsWith('attr_')) continue
+    const code = k.slice(5)
+    chips.push({ key: k, label: attrLabel(code), value: v === 'true' ? 'بله' : v === 'false' ? 'خیر' : toFaDigits(v), remove: () => updateQuery({ [k]: undefined }) })
+  }
+  return chips
+})
+
+const hasAnyFilter = computed(() => Boolean(flatQuery.value.category || flatQuery.value.pricing_type || Object.keys(flatQuery.value).some((k) => k.startsWith('attr_'))))
+</script>
+
+<template>
+  <div class="container-page py-6 lg:py-8">
+    <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'محصولات' }]" />
+
+    <header class="mt-4">
+      <h1 class="text-2xl font-bold text-ink sm:text-3xl">محصولات و مصالح ساختمانی</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-7 text-ink-2">
+        اقلام قیمت‌ثابت را مستقیم به سبد خرید اضافه کنید و برای اقلام استعلامی، درخواست قیمت ثبت کنید تا کارشناسان هنربتن قیمت روز را اعلام کنند.
+      </p>
+    </header>
+
+    <div class="mt-6 grid gap-6 lg:grid-cols-[260px_1fr]">
+      <aside class="hidden lg:block" aria-label="فیلتر محصولات">
+        <div class="card sticky top-24 max-h-[calc(100svh-7rem)] overflow-y-auto p-5">
+          <ProductFilters :categories="categories ?? []" :filters="filters ?? []" :query="flatQuery" @update="updateQuery" @clear="clearFilters" />
+        </div>
+      </aside>
+
+      <div class="min-w-0">
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <p class="text-sm text-ink-2">
+            <span class="tabular font-bold text-ink">{{ toFaDigits(sorted.length) }}</span> محصول
+            <template v-if="flatQuery.search"> برای «<span class="font-medium text-ink">{{ flatQuery.search }}</span>»</template>
+          </p>
+
+          <div class="flex items-center gap-2">
+            <form role="search" class="relative min-w-0 flex-1 sm:w-56" @submit.prevent="applySearch">
+              <Search :size="17" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+              <input
+                v-model="searchInput"
+                type="search"
+                placeholder="جست‌وجو در محصولات"
+                aria-label="جست‌وجو در محصولات"
+                class="input h-10 ps-9 text-sm"
+              />
+            </form>
+            <div>
+              <label for="product-sort" class="sr-only">مرتب‌سازی</label>
+              <select id="product-sort" v-model="sort" class="input h-10 w-36 text-sm sm:w-40">
+                <option value="newest">جدیدترین</option>
+                <option value="price-asc">ارزان‌ترین</option>
+                <option value="price-desc">گران‌ترین</option>
+                <option value="name">نام محصول</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mobile filters -->
+        <details class="card mt-4 p-4 lg:hidden">
+          <summary class="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-ink">
+            <SlidersHorizontal :size="18" :stroke-width="1.75" class="text-brand" aria-hidden="true" />
+            فیلترها
+            <span v-if="activeChips.length" class="tabular badge bg-brand-tint text-brand">{{ toFaDigits(activeChips.length) }}</span>
+          </summary>
+          <div class="mt-4 border-t border-line pt-4">
+            <ProductFilters :categories="categories ?? []" :filters="filters ?? []" :query="flatQuery" @update="updateQuery" @clear="clearFilters" />
+          </div>
+        </details>
+
+        <!-- Active chips -->
+        <div v-if="activeChips.length" class="mt-4 flex flex-wrap items-center gap-2">
+          <span
+            v-for="chip in activeChips"
+            :key="chip.key"
+            class="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface py-1 pe-1 ps-3 text-[13px] text-ink-2"
+          >
+            <span>{{ chip.label }}:</span>
+            <span class="font-medium text-ink">{{ chip.value }}</span>
+            <button
+              type="button"
+              class="grid h-5 w-5 place-items-center rounded-full text-ink-3 transition-colors hover:bg-muted hover:text-ink"
+              :aria-label="`حذف فیلتر ${chip.label}`"
+              @click="chip.remove()"
+            >
+              <X :size="13" :stroke-width="2" />
+            </button>
+          </span>
+          <button v-if="hasAnyFilter" type="button" class="px-2 text-[13px] font-medium text-brand hover:text-brand-hover" @click="clearFilters">
+            پاک کردن همه
+          </button>
+        </div>
+
+        <!-- Loading (static skeleton, no looping shimmer) -->
+        <div v-if="pending && !sorted.length" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+          <div v-for="n in 6" :key="n" class="card overflow-hidden">
+            <div class="aspect-[4/3] bg-muted" />
+            <div class="space-y-2.5 p-4">
+              <div class="h-3 w-20 rounded bg-muted" />
+              <div class="h-4 w-3/4 rounded bg-muted" />
+              <div class="h-4 w-1/2 rounded bg-muted" />
+              <div class="mt-4 h-9 w-full rounded-lg bg-muted" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty -->
+        <div v-else-if="!sorted.length" class="card mt-5 flex flex-col items-center px-6 py-14 text-center">
+          <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-tint text-brand">
+            <Search :size="24" :stroke-width="1.5" aria-hidden="true" />
+          </span>
+          <h2 class="mt-4 text-base font-bold text-ink">محصولی با این مشخصات پیدا نشد</h2>
+          <p class="mt-1.5 max-w-sm text-sm leading-7 text-ink-2">فیلترها یا عبارت جست‌وجو را تغییر دهید. اگر محصول مورد نیاز شما در کاتالوگ نیست، از طریق فرم استعلام با ما در میان بگذارید.</p>
+          <div class="mt-5 flex flex-wrap justify-center gap-3">
+            <button v-if="hasAnyFilter || flatQuery.search" type="button" class="btn btn-outline" @click="clearFilters">حذف فیلترها</button>
+            <NuxtLink to="/contact" class="btn btn-ghost">تماس با هنربتن</NuxtLink>
+          </div>
+        </div>
+
+        <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ProductCard v-for="product in sorted" :key="product.id" :product="product" />
+        </div>
+      </div>
+    </div>
+  </div>
+</template>

@@ -1,0 +1,190 @@
+<script setup lang="ts">
+import { Search, Loader2, Users, X } from 'lucide-vue-next'
+import type { SpecialistCategoryTree } from '~/types/api'
+import { site } from '~/config/site'
+import * as api from '~/services/api'
+
+usePageSeo({
+  title: 'پیمانکاران و مهندسان',
+  description: 'فهرست مهندسان و پیمانکاران تأییدشده هنربتن به تفکیک تخصص و شهر. متخصص مناسب پروژه خود را انتخاب کنید و درخواست همکاری بفرستید.',
+  path: '/specialists',
+})
+
+const route = useRoute()
+const router = useRouter()
+
+function str(v: unknown): string | undefined {
+  if (Array.isArray(v)) return str(v[0])
+  return typeof v === 'string' && v !== '' ? v : undefined
+}
+
+const flatQuery = computed<Record<string, string>>(() => {
+  const out: Record<string, string> = {}
+  for (const [k, v] of Object.entries(route.query)) {
+    const s = str(v)
+    if (s !== undefined) out[k] = s
+  }
+  return out
+})
+
+const specialistQuery = computed<api.SpecialistQuery>(() => ({
+  type: flatQuery.value.type === 'ENGINEER' || flatQuery.value.type === 'CONTRACTOR' ? flatQuery.value.type : undefined,
+  category: flatQuery.value.category,
+  city: flatQuery.value.city,
+  search: flatQuery.value.search,
+}))
+
+const { data: categories } = await useAsyncData('specialist-categories', () => api.getSpecialistCategories(), {
+  default: () => [] as SpecialistCategoryTree[],
+})
+
+const { data: specialists, pending } = await useAsyncData('specialists-list', () => api.getSpecialists(specialistQuery.value), {
+  watch: [specialistQuery],
+  default: () => [],
+})
+
+const searchInput = ref(flatQuery.value.search ?? '')
+watch(
+  () => flatQuery.value.search,
+  (s) => {
+    searchInput.value = s ?? ''
+  },
+)
+
+function updateQuery(patch: Record<string, string | undefined>) {
+  const next: Record<string, string> = { ...flatQuery.value }
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === undefined || v === '') delete next[k]
+    else next[k] = v
+  }
+  void router.replace({ query: next })
+}
+
+function applySearch() {
+  updateQuery({ search: searchInput.value.trim() || undefined })
+}
+
+const typeOptions = [
+  { value: undefined, label: 'همه' },
+  { value: 'ENGINEER', label: 'مهندس' },
+  { value: 'CONTRACTOR', label: 'پیمانکار' },
+]
+
+const hasFilters = computed(() => Object.keys(flatQuery.value).length > 0)
+
+function clearFilters() {
+  searchInput.value = ''
+  void router.replace({ query: {} })
+}
+
+const categoryOptions = computed(() => {
+  const out: { value: string; label: string }[] = []
+  for (const parent of categories.value ?? []) {
+    out.push({ value: parent.slug, label: parent.name })
+    for (const child of parent.children ?? []) out.push({ value: child.slug, label: `— ${child.name}` })
+  }
+  return out
+})
+
+function onCategoryChange(e: Event) {
+  updateQuery({ category: (e.target as HTMLSelectElement).value || undefined })
+}
+function onCityChange(e: Event) {
+  updateQuery({ city: (e.target as HTMLSelectElement).value || undefined })
+}
+</script>
+
+<template>
+  <div class="container-page py-6 lg:py-8">
+    <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'پیمانکاران و مهندسان' }]" />
+
+    <header class="mt-4">
+      <h1 class="text-2xl font-bold text-ink sm:text-3xl">پیمانکاران و مهندسان</h1>
+      <p class="mt-2 max-w-2xl text-sm leading-7 text-ink-2">
+        فهرست مهندسان و پیمانکاران تأییدشده هنربتن به تفکیک تخصص و شهر. متخصص مناسب پروژه‌ات را انتخاب کن و درخواست همکاری بفرست؛ کارشناسان هنربتن پیشنهاد او را برایت ثبت می‌کنند.
+      </p>
+    </header>
+
+    <div class="card mt-5 p-4 sm:p-5">
+      <div class="flex flex-col gap-3 xl:flex-row xl:items-center">
+        <form role="search" class="relative min-w-0 flex-1" @submit.prevent="applySearch">
+          <label for="specialist-search" class="sr-only">جست‌وجوی متخصص</label>
+          <Search :size="17" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
+          <input id="specialist-search" v-model="searchInput" type="search" placeholder="جست‌وجوی نام یا تخصص" class="input h-11 pe-20 ps-9 text-sm" />
+          <button type="submit" class="btn btn-primary btn-sm absolute end-1.5 top-1/2 -translate-y-1/2">جست‌وجو</button>
+        </form>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <div>
+            <label for="specialist-category" class="sr-only">دسته تخصص</label>
+            <select id="specialist-category" class="input h-11 w-44 text-sm" :value="flatQuery.category ?? ''" @change="onCategoryChange">
+              <option value="">همه تخصص‌ها</option>
+              <option v-for="c in categoryOptions" :key="c.value" :value="c.value">{{ c.label }}</option>
+            </select>
+          </div>
+          <div>
+            <label for="specialist-city" class="sr-only">شهر فعالیت</label>
+            <select id="specialist-city" class="input h-11 w-32 text-sm" :value="flatQuery.city ?? ''" @change="onCityChange">
+              <option value="">همه شهرها</option>
+              <option v-for="c in site.cities" :key="c" :value="c">{{ c }}</option>
+            </select>
+          </div>
+          <div class="inline-flex rounded-[10px] border border-line-strong bg-surface p-1" role="group" aria-label="نوع متخصص">
+            <button
+              v-for="opt in typeOptions"
+              :key="opt.label"
+              type="button"
+              class="rounded-lg px-3 py-1.5 text-sm transition-colors"
+              :class="(specialistQuery.type ?? undefined) === opt.value ? 'bg-brand font-medium text-white' : 'text-ink-2 hover:text-ink'"
+              :aria-pressed="(specialistQuery.type ?? undefined) === opt.value"
+              @click="updateQuery({ type: opt.value })"
+            >
+              {{ opt.label }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-2">
+        <p>
+          <span class="tabular font-bold text-ink">{{ toFaDigits(specialists?.length ?? 0) }}</span> متخصص
+        </p>
+        <button v-if="hasFilters" type="button" class="inline-flex items-center gap-1 font-medium text-brand transition-colors hover:text-brand-hover" @click="clearFilters">
+          <X :size="14" :stroke-width="2" aria-hidden="true" />
+          حذف فیلترها
+        </button>
+      </div>
+    </div>
+
+    <div v-if="pending && !(specialists?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+      <div v-for="n in 6" :key="n" class="card p-5">
+        <div class="flex items-center gap-3">
+          <div class="h-12 w-12 rounded-full bg-muted" />
+          <div class="flex-1 space-y-2">
+            <div class="h-4 w-2/3 rounded bg-muted" />
+            <div class="h-3 w-1/3 rounded bg-muted" />
+          </div>
+        </div>
+        <div class="mt-4 h-3 w-full rounded bg-muted" />
+        <div class="mt-2 h-3 w-4/5 rounded bg-muted" />
+        <div class="mt-5 h-9 w-full rounded-lg bg-muted" />
+      </div>
+    </div>
+
+    <div v-else-if="!(specialists?.length)" class="card mt-5 flex flex-col items-center px-6 py-14 text-center">
+      <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-tint text-brand">
+        <Users :size="26" :stroke-width="1.5" aria-hidden="true" />
+      </span>
+      <h2 class="mt-4 text-base font-bold text-ink">متخصصی با این مشخصات پیدا نشد</h2>
+      <p class="mt-1.5 max-w-sm text-sm leading-7 text-ink-2">فیلترها را تغییر دهید یا درخواست اجرای پروژه ثبت کنید تا کارشناسان هنربتن مجری مناسب را معرفی کنند.</p>
+      <div class="mt-5 flex flex-wrap justify-center gap-3">
+        <button v-if="hasFilters" type="button" class="btn btn-outline" @click="clearFilters">حذف فیلترها</button>
+        <NuxtLink to="/project-request" class="btn btn-primary">ثبت درخواست پروژه</NuxtLink>
+      </div>
+    </div>
+
+    <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+      <SpecialistCard v-for="s in specialists" :key="s.id" :specialist="s" />
+    </div>
+  </div>
+</template>

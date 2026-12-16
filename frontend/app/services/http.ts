@@ -1,0 +1,113 @@
+import { ApiError } from './errors'
+import { mockHandle } from '~/mocks/handlers'
+
+export interface RequestOptions {
+  body?: unknown
+  query?: Record<string, string | number | boolean | undefined | null>
+  /** Send a fresh Idempotency-Key header (required by backend for order/quote/deposit writes). */
+  idempotency?: boolean
+  headers?: Record<string, string>
+}
+
+const ACCESS_KEY = 'hb.access'
+const REFRESH_KEY = 'hb.refresh'
+
+export function getAccessToken(): string | null {
+  if (typeof localStorage === 'undefined') return null
+  return localStorage.getItem(ACCESS_KEY)
+}
+
+export function setTokens(access: string | null, refresh?: string | null) {
+  if (typeof localStorage === 'undefined') return
+  if (access) localStorage.setItem(ACCESS_KEY, access)
+  else localStorage.removeItem(ACCESS_KEY)
+  if (refresh !== undefined) {
+    if (refresh) localStorage.setItem(REFRESH_KEY, refresh)
+    else localStorage.removeItem(REFRESH_KEY)
+  }
+}
+
+export function clearTokens() {
+  if (typeof localStorage === 'undefined') return
+  localStorage.removeItem(ACCESS_KEY)
+  localStorage.removeItem(REFRESH_KEY)
+}
+
+export function isMockMode(): boolean {
+  return Boolean(useRuntimeConfig().public.useMock)
+}
+
+function uuid(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  return `idem-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+function cleanQuery(query: RequestOptions['query']): Record<string, string | undefined> {
+  const out: Record<string, string | undefined> = {}
+  if (!query) return out
+  for (const [k, v] of Object.entries(query)) {
+    if (v === undefined || v === null || v === '') continue
+    out[k] = String(v)
+  }
+  return out
+}
+
+function toApiError(err: any): ApiError {
+  const status: number = err?.status ?? err?.response?.status ?? err?.statusCode ?? 0
+  const data = err?.data ?? err?.response?._data
+  if (data?.error && typeof data.error === 'object') {
+    return new ApiError(status || 400, String(data.error.code ?? 'ERROR'), String(data.error.message ?? 'خطایی رخ داد.'), data.error.details ?? {})
+  }
+  if (status === 0) return new ApiError(0, 'NETWORK_ERROR', 'ارتباط با سرور برقرار نشد. اتصال اینترنت را بررسی کنید.')
+  return new ApiError(status || 500, 'SERVER_ERROR', 'خطایی در سرور رخ داد. لطفاً دوباره تلاش کنید.')
+}
+
+async function realRequest<T>(method: string, path: string, opts: RequestOptions, retried = false): Promise<T> {
+  const config = useRuntimeConfig()
+  const headers: Record<string, string> = { Accept: 'application/json', ...opts.headers }
+  const token = getAccessToken()
+  if (token) headers.Authorization = `Bearer ${token}`
+  const hasBody = opts.body !== undefined
+  const isFormData = typeof FormData !== 'undefined' && opts.body instanceof FormData
+  if (hasBody && !isFormData) headers['Content-Type'] = 'application/json'
+  if (opts.idempotency) headers['Idempotency-Key'] = uuid()
+
+  try {
+    return await $fetch<T>(path, {
+      baseURL: String(config.public.apiBase || '').replace(/\/$/, ''),
+      method: method as any,
+      body: hasBody ? (opts.body as any) : undefined,
+      query: cleanQuery(opts.query),
+      headers,
+    })
+  } catch (err: any) {
+    const status: number = err?.status ?? err?.response?.status ?? 0
+    const refresh = typeof localStorage !== 'undefined' ? localStorage.getItem(REFRESH_KEY) : null
+    if (status === 401 && refresh && !retried && !path.startsWith('/auth/')) {
+      try {
+        const config = useRuntimeConfig()
+        const res = await $fetch<{ access: string }>('/auth/token/refresh/', {
+          baseURL: String(config.public.apiBase || '').replace(/\/$/, ''),
+          method: 'POST',
+          body: { refresh },
+        })
+        setTokens(res.access)
+        return realRequest<T>(method, path, opts, true)
+      } catch {
+        clearTokens()
+      }
+    }
+    throw toApiError(err)
+  }
+}
+
+export async function apiRequest<T>(method: string, path: string, opts: RequestOptions = {}): Promise<T> {
+  if (isMockMode()) {
+    return mockHandle<T>(method, path, {
+      body: opts.body,
+      query: cleanQuery(opts.query),
+      headers: opts.headers,
+    })
+  }
+  return realRequest<T>(method, path, opts)
+}
