@@ -217,6 +217,31 @@
 
 Rules: never reference `frontend/` root assets directly; never add remote stock images; replace placeholders through the backend media keys (`NUXT_PUBLIC_MEDIA_BASE`) when real photos are available.
 
+### Image production specs (slots ready for custom artwork)
+
+| # | Where it is used | Aspect ratio | Recommended size | Notes |
+| :--- | :--- | :--- | :--- | :--- |
+| 1 | KTM Nano spotlight card (home) | 1:1 | 1200×1200 | Spot illustration placed in the empty left part of the dark card (concrete surface + water droplets); WebP/PNG, transparent or dark petrol background |
+| 2 | Founder banner (home) & `/about` | 3:4 | 1200×1600 | Portrait of Eng. Mehdi Sabouri (real photo or line-art portrait); subject centered, dark/plain background |
+| 3 | Category tiles — 6 categories (home) | 1:1 | 800×800 | Small isometric spot illustrations replacing/augmenting the lucide icons; transparent PNG/WebP |
+| 4 | Product cards & product page main image | 4:3 | 1600×1200 | Packshot per product on the light blueprint grid; subject centered with ~12% margin |
+| 5 | Product gallery extra images | 4:3 | 1600×1200 | Extra angles / usage details, same framing as the main packshot |
+| 6 | Portfolio covers (`/portfolio`, home showcase, detail) | 4:3 | 1600×1200 | Real facade photo or blueprint-style illustration; keep the subject in the central area (auto-cropped to 16:10 in cards/detail and 3:4 in the home showcase) |
+| 7 | Specialist avatars (`/specialists`, profile) | 1:1 | 800×800 | Portrait photo or specialty illustration; face centered, circle-crop safe |
+| 8 | Specialist portfolio items (profile) | 16:10 | 1600×1000 | Real project photos for that specialist |
+| 9 | Process steps — 5 items (home, `/about`) | 1:1 | 600×600 | Five small spot illustrations: request form, review, proposal, agreement, delivery; transparent |
+| 10 | Estimator — phase cutaway | 4:3 | 1200×900 | Isometric building cutaway showing structure / finishing / MEP / facade next to the phase shares |
+| 11 | Estimator — execution card spot | 1:1 | 800×800 | Hard hat + blueprint spot for the «اجرای با مهندس صبوری» card |
+| 12 | Service cards — 3 services (`/about`) | 1:1 | 800×800 | Spot illustrations: full execution, facade execution, consulting & supervision |
+| 13 | Empty states (cart, orders, quotes, requests, notifications) & 404 | 1:1 | 800×800 | Simple line-art spots; transparent background |
+| 14 | Contact page location block | 4:3 | 1600×1200 | Map/sketch of Zanjan–Qeydar or office/facade photo |
+| 15 | OTP / login modal illustration | 1:1 | 800×800 | Optional small phone + SMS blueprint spot |
+| 16 | Dark banner background texture (footer, founder, CTA bands) | 16:9 | 1920×1080 | Very low-contrast concrete/blueprint texture; must sit under white text |
+| 17 | Social share image (OG) — brand + per product/portfolio | 1.91:1 | 1200×630 | Branded cover; each product/portfolio can have its own 1200×630 crop |
+| — | Existing hero illustration (`header.webp`) | 16:9 | 1920×1080 | Reference for style; right ~45% must stay calm/empty for the hero text overlay |
+
+**General rules:** export photos/scenes as WebP (quality ~80, ideally under 250 KB) and spots as transparent PNG/WebP; use sRGB; do not bake Persian text into images (text stays in HTML for SEO, accessibility and RTL); keep the focal subject centered with a ~10% safe margin; stay in the blueprint line-art palette (petrol `#0F293A` / `#1B4965`, mint `#38B2AC`, light grid `#F5F8FA`).
+
 ---
 
 ## 10. Open Items for the Client / Next Phases
