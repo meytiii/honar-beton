@@ -100,6 +100,10 @@ a guest submission from a phone number that matches an existing user should auto
 
 - Fonts: `public/fonts/IRANYekan-{Regular,Medium,Bold,ExtraBold}.woff2`.
 - Images: `public/images/{logo,header,product_placeholder,project_placeholder,og-cover}` — the provided assets were moved here and optimized; never reference the old `frontend/` root paths.
+- Custom artwork supplied by the client (see DESIGN_SYSTEM.md §9 "Delivered local artwork"):
+  - `category_{base_materials,colored_stone,concrete_additives,nano_coatings,other,stone_powder}.webp` (800×800 transparent) — mapped by category slug in `components/CategoryTile.vue`; unknown slugs fall back to the lucide icon.
+  - `product_{ready_mix,rebar_bundle,cement_bag,additive_jerrycan,nano_bucket}.webp` (1600×1200) — mapped per product slug in `app/mocks/data.ts` (`localProductImages`, mock-only stand-ins for backend media keys); unmapped products fall back to `product_placeholder.webp`.
+  - `ktm_nano_card.webp` — KTM Nano spotlight card on the home page (desktop: left side with a `mask-image` fade toward the copy; below lg: a 16:9 band under the CTA).
 - Favicons generated from `logo.png`: `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest`.
 - Contact details in `app/config/site.ts` and `nuxt.config.ts` (LocalBusiness JSON-LD) are placeholders (phones, email, Instagram `#`, address «زنجان، قیدار»). Replace them when the client provides real data; also update the phones/links in `AppFooter.vue` / `contact.vue` if they stop being static.
 

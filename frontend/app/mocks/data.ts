@@ -457,6 +457,24 @@ export const mockProducts: PublicProduct[] = [
   ),
 ]
 
+// Local packshots standing in for the backend media bucket until real uploads exist.
+// Products without a dedicated photo keep the empty media list -> product_placeholder.webp.
+const localProductImages: Record<string, string> = {
+  'concrete-c30': '/images/product_ready_mix.webp',
+  'concrete-c35-pump': '/images/product_ready_mix.webp',
+  'rebar-a3-16': '/images/product_rebar_bundle.webp',
+  'rebar-a3-18': '/images/product_rebar_bundle.webp',
+  'cement-portland': '/images/product_cement_bag.webp',
+  'nano-facade-coating': '/images/product_nano_bucket.webp',
+  'nano-waterproof-facade': '/images/product_nano_bucket.webp',
+  'plasticizer-p100': '/images/product_additive_jerrycan.webp',
+  'superplasticizer-sp40': '/images/product_additive_jerrycan.webp',
+}
+for (const p of mockProducts) {
+  const fileKey = localProductImages[p.slug]
+  if (fileKey) p.media = [{ id: `media-${p.slug}`, file_key: fileKey, is_primary: true, sort_order: 0 }]
+}
+
 // ---------------------------------------------------------------------------
 // Specialists brokerage
 // ---------------------------------------------------------------------------

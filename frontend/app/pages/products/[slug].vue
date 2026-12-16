@@ -39,6 +39,13 @@ usePageSeo({
   path: productPath.value,
 })
 
+const heroImage = computed(() =>
+  mediaUrl(
+    product.value.media.find((m) => m.is_primary)?.file_key ?? product.value.media[0]?.file_key,
+    '/images/product_placeholder.webp',
+  ),
+)
+
 useHead({
   script: [
     {
@@ -51,7 +58,7 @@ useHead({
         sku: product.value.variants[0]?.sku,
         category: product.value.category.name,
         brand: { '@type': 'Brand', name: 'هنربتن' },
-        image: '/images/product_placeholder.webp',
+        image: heroImage.value,
       }),
     },
   ],
@@ -249,9 +256,9 @@ const breadcrumbItems = computed(() => [
         <div class="card overflow-hidden">
           <div class="relative aspect-[4/3] bg-canvas">
             <SmartImage
-              :src="mediaUrl(product.media.find((m) => m.is_primary)?.file_key ?? product.media[0]?.file_key, '/images/product_placeholder.webp')"
+              :src="heroImage"
               :alt="product.name"
-              :width="900"
+              :width="1600"
               :height="1200"
               loading="eager"
               fetchpriority="high"

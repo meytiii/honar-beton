@@ -169,8 +169,8 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
         </div>
 
         <!-- KTM Nano spotlight -->
-        <article class="blueprint-dark relative order-1 flex flex-col overflow-hidden rounded-2xl bg-brand-dark p-6 text-white shadow-card sm:p-8 lg:order-2">
-          <div class="relative z-10 flex h-full flex-col">
+        <article class="blueprint-dark relative order-1 overflow-hidden rounded-2xl bg-brand-dark text-white shadow-card lg:order-2">
+          <div class="relative z-10 flex flex-col p-6 sm:p-8 lg:h-full lg:pe-[42%]">
             <p class="flex items-center gap-2 text-sm font-medium text-mint">
               <Droplets :size="18" :stroke-width="1.75" aria-hidden="true" />
               فناوری نانو
@@ -195,6 +195,32 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
                 مشاوره انتخاب پوشش
               </NuxtLink>
             </div>
+          </div>
+
+          <!-- Below lg the illustration sits under the copy; its top edge fades into the card -->
+          <div class="relative aspect-[16/9] w-full lg:hidden" aria-hidden="true">
+            <SmartImage
+              src="/images/ktm_nano_card.webp"
+              alt=""
+              :width="700"
+              :height="700"
+              loading="lazy"
+              fallback-src="/images/ktm_nano_card.webp"
+              img-class="h-full w-full object-cover object-left [mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)]"
+            />
+          </div>
+
+          <!-- Desktop: illustration fills the empty left (end) side; its right edge blends into the copy area -->
+          <div class="pointer-events-none absolute inset-y-0 end-0 hidden w-[48%] lg:block" aria-hidden="true">
+            <SmartImage
+              src="/images/ktm_nano_card.webp"
+              alt=""
+              :width="700"
+              :height="700"
+              loading="lazy"
+              fallback-src="/images/ktm_nano_card.webp"
+              img-class="h-full w-full object-cover object-left [mask-image:linear-gradient(to_left,transparent_0%,black_40%)]"
+            />
           </div>
         </article>
       </div>
@@ -234,7 +260,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
                   :src="portfolioImage(project.media_keys[0])"
                   :alt="project.title"
                   :width="900"
-                  :height="1200"
+                  :height="700"
                   loading="lazy"
                   fallback-src="/images/project_placeholder.webp"
                   img-class="h-full w-full object-cover transition-transform duration-300 ease-brand group-hover:scale-[1.02]"

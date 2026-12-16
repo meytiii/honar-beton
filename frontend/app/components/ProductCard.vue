@@ -29,7 +29,7 @@ const hasPriceRange = computed(() => {
       <SmartImage
         :src="image"
         :alt="product.name"
-        :width="900"
+        :width="1600"
         :height="1200"
         loading="lazy"
         fallback-src="/images/product_placeholder.webp"

@@ -240,6 +240,13 @@ Rules: never reference `frontend/` root assets directly; never add remote stock 
 | 17 | Social share image (OG) — brand + per product/portfolio | 1.91:1 | 1200×630 | Branded cover; each product/portfolio can have its own 1200×630 crop |
 | — | Existing hero illustration (`header.webp`) | 16:9 | 1920×1080 | Reference for style; right ~45% must stay calm/empty for the hero text overlay |
 
+**Delivered local artwork (supplied by client, optimized in `public/images/`):**
+
+- Slot 1 → `/images/ktm_nano_card.webp` (currently 700×700, restored from a preview; re-export the original at 1200×1200 when re-supplied). Dark petrol bg; rendered with a `mask-image` fade into the card.
+- Slot 3 → `/images/category_{base_materials,colored_stone,concrete_additives,nano_coatings,other,stone_powder}.webp` (800×800 transparent WebP, content normalized to a 700px inner box). `CategoryTile.vue` maps them by category slug; unknown slugs fall back to the lucide icon.
+- Slot 4 → `/images/product_{ready_mix,rebar_bundle,cement_bag,additive_jerrycan,nano_bucket}.webp` (1600×1200). Mapped per product slug in `app/mocks/data.ts` (`localProductImages`, mock-only — the real API returns backend media keys instead). Pending 4:3 packshots for: white stone powder, colored facade stone, dry mortar adhesive (still on `product_placeholder.webp`).
+- Slots 2, 5, 6–17: still open.
+
 **General rules:** export photos/scenes as WebP (quality ~80, ideally under 250 KB) and spots as transparent PNG/WebP; use sRGB; do not bake Persian text into images (text stays in HTML for SEO, accessibility and RTL); keep the focal subject centered with a ~10% safe margin; stay in the blueprint line-art palette (petrol `#0F293A` / `#1B4965`, mint `#38B2AC`, light grid `#F5F8FA`).
 
 ---
