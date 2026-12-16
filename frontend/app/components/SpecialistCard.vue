@@ -2,13 +2,17 @@
 import { BadgeCheck, MapPin } from 'lucide-vue-next'
 import type { PublicSpecialistList } from '~/types/api'
 
-defineProps<{ specialist: PublicSpecialistList }>()
+const props = defineProps<{ specialist: PublicSpecialistList }>()
+const avatar = computed(() => (props.specialist.avatar_key ? mediaUrl(props.specialist.avatar_key, '') : ''))
 </script>
 
 <template>
   <article class="card card-link flex h-full flex-col p-5">
     <div class="flex items-start gap-3.5">
-      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-tint text-base font-bold text-brand" aria-hidden="true">
+      <span v-if="avatar" class="block h-12 w-12 shrink-0 overflow-hidden rounded-full border border-line bg-canvas" aria-hidden="true">
+        <SmartImage :src="avatar" alt="" :width="800" :height="800" loading="lazy" :fallback-src="avatar" img-class="h-full w-full object-cover" />
+      </span>
+      <span v-else class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-tint text-base font-bold text-brand" aria-hidden="true">
         {{ specialistInitials(specialist.full_name) }}
       </span>
       <div class="min-w-0 flex-1">

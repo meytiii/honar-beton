@@ -34,7 +34,7 @@ useHead({
         creator: { '@type': 'Organization', name: 'هنربتن' },
         locationCreated: { '@type': 'Place', name: project.value.location },
         dateCreated: project.value.completion_year ? String(project.value.completion_year) : undefined,
-        image: '/images/project_placeholder.webp',
+        image: portfolioImage(project.value.media_keys[0]),
       }),
     },
   ],
@@ -82,8 +82,8 @@ const requestLink = computed(() => ({
           <SmartImage
             :src="portfolioImage(project.media_keys[0])"
             :alt="project.title"
-            :width="900"
-            :height="1200"
+            :width="1152"
+            :height="864"
             loading="eager"
             fetchpriority="high"
             fallback-src="/images/project_placeholder.webp"

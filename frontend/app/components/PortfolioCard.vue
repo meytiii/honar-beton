@@ -15,8 +15,8 @@ defineProps<{ project: PublicTeamPortfolio }>()
       <SmartImage
         :src="portfolioImage(project.media_keys[0])"
         :alt="project.title"
-        :width="900"
-        :height="1200"
+        :width="1152"
+        :height="864"
         loading="lazy"
         fallback-src="/images/project_placeholder.webp"
         img-class="h-full w-full object-cover transition-transform duration-300 ease-brand hover:scale-[1.02]"

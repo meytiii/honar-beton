@@ -193,7 +193,18 @@ const breadcrumbItems = computed(() => [
       <div class="space-y-6 lg:col-span-7">
         <section class="card p-5 sm:p-6">
           <div class="flex flex-wrap items-start gap-4">
-            <span class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand-tint text-xl font-bold text-brand" aria-hidden="true">
+            <span v-if="specialist.avatar_key" class="block h-16 w-16 shrink-0 overflow-hidden rounded-full border border-line bg-canvas">
+              <SmartImage
+                :src="mediaUrl(specialist.avatar_key, '')"
+                :alt="specialist.full_name"
+                :width="800"
+                :height="800"
+                loading="eager"
+                :fallback-src="mediaUrl(specialist.avatar_key, '')"
+                img-class="h-full w-full object-cover"
+              />
+            </span>
+            <span v-else class="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-brand-tint text-xl font-bold text-brand" aria-hidden="true">
               {{ specialistInitials(specialist.full_name) }}
             </span>
             <div class="min-w-0 flex-1">

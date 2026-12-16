@@ -525,7 +525,7 @@ export const mockSpecialists: PublicSpecialistDetail[] = [
     bio: 'مهندس عمران با تمرکز بر اجرای اسکلت بتنی و نظارت کارگاهی؛ همراهی پروژه‌های مسکونی و اداری از فونداسیون تا سقف.',
     specialty_tags: ['اجرای اسکلت بتنی', 'نظارت سازه', 'مقاوم‌سازی'],
     experience_years: 14,
-    avatar_key: null,
+    avatar_key: '/images/avatar_civil_structural.webp',
     resume_summary: 'کارشناسی ارشد سازه، ۱۴ سال سابقه اجرا و نظارت در پروژه‌های مسکونی و تجاری تهران و استان‌های هم‌جوار.',
     portfolio_items: [
       { id: 'spi-1-1', title: 'اسکلت بتنی مجتمع ۶ طبقه', description: 'اجرای کامل اسکلت بتنی با نظارت کارگاهی.', city: 'تهران', media_keys: [] },
@@ -542,7 +542,7 @@ export const mockSpecialists: PublicSpecialistDetail[] = [
     bio: 'طراح و مجری نما با تمرکز بر نمای بتنی و ترکیبی؛ ارائه جزئیات اجرایی و همراهی تا تحویل نما.',
     specialty_tags: ['طراحی نما', 'نمای بتنی', 'جزئیات اجرایی'],
     experience_years: 9,
-    avatar_key: null,
+    avatar_key: '/images/avatar_facade_exposed_concrete.webp',
     resume_summary: 'کارشناسی ارشد معماری، ۹ سال سابقه طراحی و اجرای نما در پروژه‌های ویلایی و میان‌مرتبه.',
     portfolio_items: [
       { id: 'spi-2-1', title: 'نمای بتنی ویلای دوبلکس', description: 'طراحی و اجرای نمای بتنی با قالب‌بندی خاص.', city: 'زنجان', media_keys: [] },
@@ -632,7 +632,7 @@ export const mockTeamPortfolio: PublicTeamPortfolio[] = [
       'اجرای نمای بتنی اکسپوز برای یک ویلای دوبلکس با تمرکز بر خطوط ساده و بافت طبیعی بتن. قالب‌بندی اختصاصی و پرداخت سطح پس از اجرا انجام شد.',
     location: 'قیدار، زنجان',
     completion_year: 1404,
-    media_keys: [],
+    media_keys: ['/images/portfolio_exposed_concrete.webp'],
   },
   {
     id: 'tp-2',
@@ -654,7 +654,7 @@ export const mockTeamPortfolio: PublicTeamPortfolio[] = [
       'اجرای نمای شیشه‌ای و پنل‌های بتنی برای یک ساختمان اداری؛ هماهنگی کامل با تیم تأسیسات و کنترل جزئیات درزهای اجرایی.',
     location: 'تهران',
     completion_year: 1404,
-    media_keys: [],
+    media_keys: ['/images/portfolio_hybrid_modern.webp'],
   },
   {
     id: 'tp-4',
@@ -665,7 +665,7 @@ export const mockTeamPortfolio: PublicTeamPortfolio[] = [
       'بررسی آسیب‌های نما، ترمیم سطوح و اجرای پوشش نانو برای جلوگیری از نفوذ آب. بدون تغییر اسکلت و با کمترین اختلال در فعالیت ساختمان.',
     location: 'قزوین',
     completion_year: 1402,
-    media_keys: [],
+    media_keys: ['/images/portfolio_renovation_split.webp'],
   },
   {
     id: 'tp-5',
@@ -676,7 +676,7 @@ export const mockTeamPortfolio: PublicTeamPortfolio[] = [
       'اجرای صفر تا صد پنج واحد ویلایی؛ از فونداسیون و اسکلت تا نما و محوطه‌سازی با نظارت مستقیم مهندس صبوری.',
     location: 'قیدار',
     completion_year: 1403,
-    media_keys: [],
+    media_keys: ['/images/portfolio_residential_villa.webp'],
   },
   {
     id: 'tp-6',

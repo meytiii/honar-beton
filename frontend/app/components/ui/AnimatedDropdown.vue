@@ -141,13 +141,15 @@ function seedPanelStyle() {
     left: '0px',
     minWidth: `${rect.width}px`,
     maxWidth: `${window.innerWidth - 24}px`,
+    maxHeight: `${props.maxHeight}px`,
     visibility: 'hidden',
     zIndex: '70',
   }
 }
 
-function updatePosition() {
+function updatePosition(event?: Event) {
   if (!isOpen.value || typeof window === 'undefined') return
+  if (event?.type === 'scroll' && event.target === panelRef.value) return
   const trigger = triggerRef.value
   if (!trigger) return
 
@@ -192,20 +194,24 @@ function updatePosition() {
   }
   left = Math.max(margin, Math.min(left, vw - panelWidth - margin))
 
-  const spaceBelow = vh - rect.bottom - margin
-  const openAbove = panelHeight + margin > spaceBelow && rect.top > spaceBelow
-  const available = openAbove ? rect.top - margin - 8 : spaceBelow
+  const spaceBelow = vh - rect.bottom - margin - 8
+  const spaceAbove = rect.top - margin - 8
+  const cappedHeight = Math.min(panelHeight, props.maxHeight)
+  const openAbove = cappedHeight > spaceBelow && spaceAbove > spaceBelow
+  const available = openAbove ? spaceAbove : spaceBelow
+  const finalMaxHeight = Math.max(120, Math.min(props.maxHeight, available))
 
   const originX =
     props.align === 'start' ? (rtl ? 'right' : 'left') : props.align === 'end' ? (rtl ? 'left' : 'right') : 'center'
 
   panelStyle.value = {
     position: 'fixed',
-    top: openAbove ? `${Math.max(margin, rect.top - panelHeight - 8)}px` : `${rect.bottom + 8}px`,
+    top: openAbove ? 'auto' : `${rect.bottom + 8}px`,
+    bottom: openAbove ? `${vh - rect.top + 8}px` : 'auto',
     left: `${left}px`,
     minWidth: `${Math.min(rect.width, vw - margin * 2)}px`,
     maxWidth: `${vw - margin * 2}px`,
-    maxHeight: `${Math.max(120, Math.min(props.maxHeight, available))}px`,
+    maxHeight: `${finalMaxHeight}px`,
     transformOrigin: `${openAbove ? 'bottom' : 'top'} ${originX}`,
     zIndex: '70',
   }

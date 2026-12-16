@@ -202,8 +202,8 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
             <SmartImage
               src="/images/ktm_nano_card.webp"
               alt=""
-              :width="700"
-              :height="700"
+              :width="1200"
+              :height="1200"
               loading="lazy"
               fallback-src="/images/ktm_nano_card.webp"
               img-class="h-full w-full object-cover object-left [mask-image:linear-gradient(to_bottom,transparent_0%,black_30%)]"
@@ -215,8 +215,8 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
             <SmartImage
               src="/images/ktm_nano_card.webp"
               alt=""
-              :width="700"
-              :height="700"
+              :width="1200"
+              :height="1200"
               loading="lazy"
               fallback-src="/images/ktm_nano_card.webp"
               img-class="h-full w-full object-cover object-left [mask-image:linear-gradient(to_left,transparent_0%,black_40%)]"
@@ -255,12 +255,12 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
               :to="`/portfolio/${project.slug}`"
               class="group relative block overflow-hidden rounded-xl border border-line bg-canvas"
             >
-              <div class="aspect-[3/4] w-full">
+              <div class="aspect-[4/3] w-full">
                 <SmartImage
                   :src="portfolioImage(project.media_keys[0])"
                   :alt="project.title"
-                  :width="900"
-                  :height="700"
+                  :width="1152"
+                  :height="864"
                   loading="lazy"
                   fallback-src="/images/project_placeholder.webp"
                   img-class="h-full w-full object-cover transition-transform duration-300 ease-brand group-hover:scale-[1.02]"
