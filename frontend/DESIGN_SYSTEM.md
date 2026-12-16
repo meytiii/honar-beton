@@ -228,3 +228,15 @@ Rules: never reference `frontend/` root assets directly; never add remote stock 
 5. Backend guest-submission support for quotes, specialist requests and team leads.
 6. Admin panel (`/admin`) — phase 2, same app, RBAC-driven navigation.
 7. Real API integration switch (`npm run dev` with `.env`).
+
+---
+
+## 11. Git Workflow (mandatory)
+
+* **After every completed task:** stage the related changes, commit them, and **push to the project's main branch (`main`)**. A task is not considered finished until the commit is pushed.
+* **Scope:** commit only files under `frontend/` (plus the intentional move of `DESIGN_SYSTEM.md` into `frontend/`). Never stage backend files, secrets or `.env`; `.env.example` and `.env.mock` contain no secrets and are tracked on purpose.
+* **Commit message:** Conventional Commits in English with a frontend scope, e.g. `feat(frontend): …`, `fix(frontend): …`, `docs(frontend): …`, `style(frontend): …`.
+* **No co-author or tool attribution:** never add `Co-Authored-By` or any Claude/AI/assistant mention to commit messages, PR descriptions or code. The only author and committer must be the project owner (Mahdi Khoramabadi, the configured git identity).
+* **Never** rewrite history, force-push, or commit generated folders (`node_modules/`, `.nuxt/`, `.output/`, `dist/` — they are gitignored).
+* If pushing to `main` is rejected (remote moved ahead or branch protection), rebase the commit on `origin/main`, resolve, re-run `npm run typecheck`, push again, and report the result to the user; do not leave work uncommitted.
+* Before committing: `npm run typecheck` (and `npm run build` for larger changes) must pass.

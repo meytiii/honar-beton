@@ -110,3 +110,11 @@ a guest submission from a phone number that matches an existing user should auto
 - **Estimator:** base rates/factors/sources are 1405 approximations in `app/config/estimator.ts`. Missing business inputs: cement/stone-powder/nano coefficients, a possible facade rate table, and whether the Eng. Sabouri package shows a price/discount (currently it intentionally shows none). If rates become admin-editable, move the config behind a backend endpoint.
 - **Real API mode** has not been exercised against a running backend yet; verify auth refresh, multipart upload (`upload-attachment`) and `quote_expiration_warnings` string handling when connecting.
 - Keep `DESIGN_SYSTEM.md` and this file in sync whenever decisions change.
+
+## 8. Git Workflow (mandatory)
+
+- After every completed task, commit the related changes and push to `main` (see DESIGN_SYSTEM.md §11). Conventional Commit message in English with `frontend` scope.
+- Never add a `Co-Authored-By` trailer or any Claude/AI/assistant attribution to commits, PRs or code; the only author/committer must be the project owner's git identity.
+- Stage only `frontend/` files (plus the intentional move of `DESIGN_SYSTEM.md`). Never commit `.env`, secrets, `node_modules/`, `.nuxt/`, `.output/`, `dist/`.
+- Run `npm run typecheck` before committing; for larger changes also `npm run build`.
+- If push is rejected, rebase on `origin/main`, resolve, re-check, and push; never force-push or rewrite history.
