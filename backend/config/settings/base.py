@@ -136,6 +136,9 @@ SPECTACULAR_SETTINGS = {
         "PricingTypeEnum": "apps.catalog.models.PRODUCT_VARIANT_PRICING_TYPE_CHOICES",
         "PaymentTypeEnum": "apps.billing.models.PAYMENT_TYPE_CHOICES",
         "PaymentStatusEnum": "apps.billing.models.PAYMENT_STATUS_CHOICES",
+        "SpecialistTypeEnum": "apps.specialists.models.SPECIALIST_TYPE_CHOICES",
+        "ProjectRequestStatusEnum": "apps.specialists.models.PROJECT_REQUEST_STATUS_CHOICES",
+        "TeamLeadStatusEnum": "apps.cms.models.TEAM_LEAD_STATUS_CHOICES",
     },
 }
 
@@ -190,3 +193,11 @@ ZARINPAL_BASE_URL = env("ZARINPAL_BASE_URL", default="https://payment.zarinpal.c
 ZARINPAL_CALLBACK_URL = env("ZARINPAL_CALLBACK_URL", default="")
 ZARINPAL_REQUEST_TIMEOUT_SECONDS = env.int("ZARINPAL_REQUEST_TIMEOUT_SECONDS", default=15)
 PAYMENT_ATTACHMENT_MAX_SIZE = env.int("PAYMENT_ATTACHMENT_MAX_SIZE", default=5 * 1024 * 1024)
+
+# Specialists
+MAX_ACTIVE_SPECIALIST_REQUESTS_PER_USER = env.int(
+    "MAX_ACTIVE_SPECIALIST_REQUESTS_PER_USER", default=0
+)
+SPECIALIST_ATTACHMENT_MAX_SIZE = env.int(
+    "SPECIALIST_ATTACHMENT_MAX_SIZE", default=5 * 1024 * 1024
+)

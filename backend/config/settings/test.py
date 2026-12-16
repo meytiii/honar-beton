@@ -95,3 +95,5 @@ S3_USE_SSL = True
 PAYMENT_GATEWAY = "mock"
 ZARINPAL_MERCHANT_ID = "test-merchant-id"
 ZARINPAL_BASE_URL = "https://payment.zarinpal.test"
+
+MAX_ACTIVE_SPECIALIST_REQUESTS_PER_USER = 0

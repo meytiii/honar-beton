@@ -81,3 +81,44 @@ def test_openapi_schema_documents_phase_four_billing_endpoints():
         "/api/v1/admin/billing/overview/",
     ]:
         assert path in paths, path
+
+
+def test_openapi_schema_documents_phase_five_specialists_and_cms_endpoints():
+    response = APIClient().get(
+        "/api/schema/",
+        HTTP_ACCEPT="application/vnd.oai.openapi+json",
+    )
+    assert response.status_code == 200
+    paths = response.json()["paths"]
+    for path in [
+        "/api/v1/specialists/categories/",
+        "/api/v1/specialists/",
+        "/api/v1/specialists/{slug}/",
+        "/api/v1/specialists/requests/",
+        "/api/v1/specialists/requests/upload-attachment/",
+        "/api/v1/specialists/requests/{request_id}/",
+        "/api/v1/specialists/requests/{request_id}/decide/",
+        "/api/v1/admin/specialists/",
+        "/api/v1/admin/specialists/{id}/",
+        "/api/v1/admin/specialists/categories/",
+        "/api/v1/admin/specialists/categories/{id}/",
+        "/api/v1/admin/specialists/{specialist_id}/portfolio/",
+        "/api/v1/admin/specialists/{specialist_id}/portfolio/{id}/",
+        "/api/v1/admin/specialists/requests/",
+        "/api/v1/admin/specialists/requests/{id}/",
+        "/api/v1/admin/specialists/requests/{request_id}/proposal/",
+        "/api/v1/admin/specialists/requests/{request_id}/status/",
+        "/api/v1/admin/system-settings/",
+        "/api/v1/team/portfolio/",
+        "/api/v1/team/portfolio/{slug}/",
+        "/api/v1/team/services/",
+        "/api/v1/team/services/{slug}/",
+        "/api/v1/team/leads/",
+        "/api/v1/admin/cms/portfolio/",
+        "/api/v1/admin/cms/portfolio/{id}/",
+        "/api/v1/admin/cms/services/",
+        "/api/v1/admin/cms/services/{id}/",
+        "/api/v1/admin/cms/leads/",
+        "/api/v1/admin/cms/leads/{id}/",
+    ]:
+        assert path in paths, path
