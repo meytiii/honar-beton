@@ -15,7 +15,8 @@ const { data: productData, error, pending } = await useAsyncData(`product-${slug
 })
 
 const notFoundError = () => createError({ statusCode: 404, statusMessage: 'محصول مورد نظر پیدا نشد.', fatal: true })
-if (!pending.value && (error.value || !productData.value)) throw notFoundError()
+// On client lazy data settles after mount; the watcher below handles 404 there.
+if (import.meta.server && (error.value || !productData.value)) throw notFoundError()
 watch([pending, error, productData], ([p, e, d]) => {
   if (!p && (e || !d)) showError(notFoundError())
 })

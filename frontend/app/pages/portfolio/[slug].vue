@@ -10,7 +10,8 @@ const { data: projectData, error, pending } = await useAsyncData(`portfolio-${sl
 })
 
 const notFoundError = () => createError({ statusCode: 404, statusMessage: 'نمونه‌کار مورد نظر پیدا نشد.', fatal: true })
-if (!pending.value && (error.value || !projectData.value)) throw notFoundError()
+// On client lazy data settles after mount; the watcher below handles 404 there.
+if (import.meta.server && (error.value || !projectData.value)) throw notFoundError()
 watch([pending, error, projectData], ([p, e, d]) => {
   if (!p && (e || !d)) showError(notFoundError())
 })
