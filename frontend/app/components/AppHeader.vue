@@ -20,6 +20,29 @@ const catalogError = ref(false)
 const activeResult = ref(-1)
 const mobileOpen = ref(false)
 const mobileSearch = ref('')
+const navRef = ref<HTMLElement | null>(null)
+const indicator = ref({ left: 0, width: 0 })
+const indicatorReady = ref(false)
+const indicatorVisible = ref(false)
+
+const activeNavIndex = computed(() => site.nav.findIndex((item) => isActive(item.to)))
+
+function measureIndicator() {
+  const nav = navRef.value
+  const index = activeNavIndex.value
+  if (!nav || index < 0) {
+    indicatorVisible.value = false
+    return
+  }
+  const link = nav.querySelectorAll<HTMLElement>('[data-nav-link]')[index]
+  if (!link) return
+  const inset = parseFloat(getComputedStyle(link).paddingLeft) || 8
+  indicator.value = { left: link.offsetLeft + inset, width: Math.max(link.offsetWidth - inset * 2, 0) }
+  indicatorReady.value = true
+  indicatorVisible.value = true
+}
+
+watch(activeNavIndex, () => nextTick(measureIndicator))
 
 const liveResults = computed(() => fuzzySearch(catalog.value, search.value, productSearchFields, 5))
 
@@ -166,11 +189,15 @@ watch(
 
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
+  window.addEventListener('resize', measureIndicator)
   document.addEventListener('mousedown', onDocumentPointerDown)
   if (auth.isAuthenticated) void cart.fetchCart()
+  nextTick(measureIndicator)
+  void document.fonts?.ready.then(measureIndicator)
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
+  window.removeEventListener('resize', measureIndicator)
   document.removeEventListener('mousedown', onDocumentPointerDown)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
 })
@@ -187,18 +214,25 @@ onBeforeUnmount(() => {
     <div class="container-page flex h-[72px] items-center gap-3">
       <AppLogo variant="light" />
 
-      <nav aria-label="ناوبری اصلی" class="mx-auto hidden items-center gap-0.5 lg:flex xl:gap-1">
+      <nav ref="navRef" aria-label="ناوبری اصلی" class="relative mx-auto hidden items-center gap-0.5 lg:flex xl:gap-1">
         <NuxtLink
           v-for="item in site.nav"
           :key="item.to"
           :to="item.to"
+          data-nav-link
           class="relative rounded-md px-2 py-2 text-sm font-medium transition-colors xl:px-3"
           :class="isActive(item.to) ? 'text-white' : 'text-white/75 hover:text-white'"
           :aria-current="isActive(item.to) ? 'page' : undefined"
         >
           {{ item.label }}
-          <span v-if="isActive(item.to)" class="absolute inset-x-2 -bottom-0.5 h-0.5 rounded-full bg-mint xl:inset-x-3" aria-hidden="true" />
         </NuxtLink>
+        <span
+          v-if="indicatorReady"
+          aria-hidden="true"
+          class="nav-indicator pointer-events-none absolute -bottom-0.5 left-0 h-0.5 rounded-full bg-mint"
+          :class="indicatorVisible ? 'opacity-100' : 'opacity-0'"
+          :style="{ transform: `translateX(${indicator.left}px)`, width: `${indicator.width}px` }"
+        />
       </nav>
 
       <div class="ms-auto flex items-center gap-1 sm:gap-2 lg:ms-0">
@@ -447,6 +481,13 @@ onBeforeUnmount(() => {
 .search-input::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
+}
+.nav-indicator {
+  transition:
+    transform 380ms cubic-bezier(0.65, 0, 0.35, 1),
+    width 380ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 200ms linear;
+  will-change: transform, width;
 }
 .menu-enter-active,
 .menu-leave-active {
