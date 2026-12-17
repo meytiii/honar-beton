@@ -127,6 +127,17 @@ const profileIncomplete = computed(() => !auth.user?.full_name || !auth.user?.na
     </div>
 
     <div v-else-if="!cart.cart || !cart.items.length" class="card mx-auto mt-6 max-w-md px-6 py-12 text-center">
+      <div class="mx-auto mb-3 h-28 w-28">
+        <SmartImage
+          src="/images/Empty_Shopping_Cart.webp"
+          alt=""
+          :width="800"
+          :height="800"
+          loading="lazy"
+          fallback-src="/images/Empty_Shopping_Cart.webp"
+          img-class="h-full w-full object-contain mix-blend-multiply"
+        />
+      </div>
       <h2 class="text-lg font-bold text-ink">سبد خرید شما خالی است</h2>
       <p class="mt-2 text-sm leading-7 text-ink-2">برای ثبت سفارش، ابتدا محصولات مورد نیاز را به سبد خرید اضافه کنید.</p>
       <NuxtLink to="/products" class="btn btn-primary mt-5">مشاهده محصولات</NuxtLink>

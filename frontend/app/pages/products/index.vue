@@ -8,6 +8,7 @@ usePageSeo({
   description:
     'خرید و استعلام قیمت مصالح ساختمانی: بتن آماده، میلگرد، سیمان، پودر سنگ، سنگ‌های رنگی، افزودنی‌های بتن و پوشش‌های نانوی نما با قیمت روز.',
   path: '/products',
+  image: '/images/Product_OG_Cover_Template.webp',
 })
 
 const route = useRoute()

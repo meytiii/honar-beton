@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, Bell, CheckCheck } from 'lucide-vue-next'
+import { Loader2, CheckCheck } from 'lucide-vue-next'
 import type { Notification } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage } from '~/services/errors'
@@ -79,9 +79,17 @@ async function markOne(n: Notification) {
     </div>
 
     <div v-else-if="!notifications.length" class="card mt-5 flex flex-col items-center px-6 py-12 text-center">
-      <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-tint text-brand">
-        <Bell :size="26" :stroke-width="1.5" aria-hidden="true" />
-      </span>
+      <div class="h-32 w-32">
+        <SmartImage
+          src="/images/Empty_Notifications.webp"
+          alt="اعلانی وجود ندارد"
+          :width="800"
+          :height="800"
+          loading="lazy"
+          fallback-src="/images/Empty_Notifications.webp"
+          img-class="h-full w-full object-contain mix-blend-multiply"
+        />
+      </div>
       <h2 class="mt-4 text-base font-bold text-ink">اعلانی ندارید</h2>
       <p class="mt-1.5 max-w-sm text-sm leading-7 text-ink-2">پس از ثبت سفارش، استعلام یا درخواست پروژه، رویدادهای مهم اینجا نمایش داده می‌شوند.</p>
     </div>

@@ -6,6 +6,7 @@ usePageSeo({
   title: 'نمونه‌کارهای اجرای نما و پروژه‌ها',
   description: 'نمونه‌کارهای اجراشده هنربتن در زمینه نمای بتنی، نماهای ترکیبی، بازسازی نما و اجرای صفر تا صد پروژه‌های ساختمانی.',
   path: '/portfolio',
+  image: '/images/Portfolio_Project_OG_Cover_Template.webp',
 })
 
 const route = useRoute()

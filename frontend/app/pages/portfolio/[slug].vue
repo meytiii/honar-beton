@@ -20,6 +20,7 @@ usePageSeo({
   title: project.value.title,
   description: project.value.description.slice(0, 155),
   path: `/portfolio/${project.value.slug}`,
+  image: '/images/Portfolio_Project_OG_Cover_Template.webp',
 })
 
 useHead({

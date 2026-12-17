@@ -56,11 +56,11 @@ export const site = {
     },
   ],
   processSteps: [
-    { title: 'ثبت نیاز', description: 'ثبت درخواست پروژه یا محصول', icon: 'clipboard-list' },
-    { title: 'بررسی', description: 'بررسی توسط تیم متخصص', icon: 'search-check' },
-    { title: 'پیشنهاد', description: 'ارائه راهکار و پیشنهاد مناسب', icon: 'file-text' },
-    { title: 'توافق', description: 'توافق و عقد همکاری', icon: 'handshake' },
-    { title: 'وصول و پیگیری', description: 'تأمین، اجرا و پشتیبانی تا نتیجه', icon: 'truck' },
+    { title: 'ثبت نیاز', description: 'ثبت درخواست پروژه یا محصول', icon: 'clipboard-list', image: '/images/Step_1_—_Request_Form.webp' },
+    { title: 'بررسی', description: 'بررسی توسط تیم متخصص', icon: 'search-check', image: '/images/Step_2_—_Review.webp' },
+    { title: 'پیشنهاد', description: 'ارائه راهکار و پیشنهاد مناسب', icon: 'file-text', image: '/images/Step_3_—_Proposal.webp' },
+    { title: 'توافق', description: 'توافق و عقد همکاری', icon: 'handshake', image: '/images/Step_4_—_Agreement.webp' },
+    { title: 'وصول و پیگیری', description: 'تأمین، اجرا و پشتیبانی تا نتیجه', icon: 'truck', image: '/images/Step_5_—_Delivery.webp' },
   ],
   quickLinks: [
     { label: 'محصولات', to: '/products' },

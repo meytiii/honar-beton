@@ -61,7 +61,18 @@ const values = [
       <p class="mt-1.5 text-sm text-ink-2">خدماتی که تیم اجرایی هنربتن برای پروژه‌های ساختمانی ارائه می‌دهد</p>
       <div class="mt-5 grid gap-4 md:grid-cols-3">
         <article v-for="s in services" :key="s.id" v-reveal="{ variant: 'card' }" class="card flex flex-col p-5">
-          <span class="grid h-11 w-11 place-items-center rounded-xl bg-brand-tint text-brand">
+          <div v-if="s.media_keys?.length" class="mb-4 aspect-[4/3] w-full overflow-hidden rounded-xl bg-canvas">
+            <SmartImage
+              :src="mediaUrl(s.media_keys[0], '/images/project_placeholder.webp')"
+              :alt="s.title"
+              :width="800"
+              :height="800"
+              loading="lazy"
+              fallback-src="/images/project_placeholder.webp"
+              img-class="h-full w-full object-contain"
+            />
+          </div>
+          <span v-else class="grid h-11 w-11 place-items-center rounded-xl bg-brand-tint text-brand">
             <HardHat :size="22" :stroke-width="1.5" aria-hidden="true" />
           </span>
           <h3 class="mt-3 text-base font-bold text-ink">{{ s.title }}</h3>

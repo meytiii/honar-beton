@@ -77,10 +77,23 @@ usePageSeo({
           </ul>
         </section>
 
-        <div v-reveal="{ variant: 'panel' }" class="blueprint-dark overflow-hidden rounded-2xl bg-brand-dark p-6 text-white">
-          <p class="text-xs text-white/60">موقعیت</p>
-          <p class="mt-1 text-lg font-bold">زنجان، قیدار</p>
-          <p class="mt-2 text-[13px] leading-6 text-white/70">نشانی دقیق و نقشه پس از تأیید کارفرما در این بخش قرار می‌گیرد.</p>
+        <div v-reveal="{ variant: 'panel' }" class="overflow-hidden rounded-2xl border border-line bg-surface">
+          <div class="aspect-[4/3] w-full bg-canvas">
+            <SmartImage
+              src="/images/Contact_Page_—_Zanjan–Qeydar_Location_Map.webp"
+              alt="نقشه خطی مسیر زنجان تا قیدار با نشانگر موقعیت"
+              :width="1600"
+              :height="1200"
+              loading="lazy"
+              fallback-src="/images/Contact_Page_—_Zanjan–Qeydar_Location_Map.webp"
+              img-class="h-full w-full object-cover"
+            />
+          </div>
+          <div class="blueprint-dark bg-brand-dark p-5 text-white">
+            <p class="text-xs text-white/60">موقعیت</p>
+            <p class="mt-1 text-lg font-bold">زنجان، قیدار</p>
+            <p class="mt-2 text-[13px] leading-6 text-white/70">نشانی دقیق و نقشه پس از تأیید کارفرما در این بخش قرار می‌گیرد.</p>
+          </div>
         </div>
       </div>
 

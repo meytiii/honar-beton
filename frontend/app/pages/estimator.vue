@@ -189,6 +189,20 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
               هزینه هر مترمربع: <span class="font-medium text-ink">{{ formatToman(result.perSqm) }}</span>
             </p>
 
+            <div class="mt-5 overflow-hidden rounded-xl border border-line bg-canvas">
+              <div class="aspect-[4/3] w-full">
+                <SmartImage
+                  src="/images/Metre_&_Cost_Estimator_—_Cutaway_Building.webp"
+                  alt="برش ایزومتریک ساختمان دوطبقه: فونداسیون، تأسیسات، دیوارها و نمای بتنی"
+                  :width="1200"
+                  :height="900"
+                  loading="lazy"
+                  fallback-src="/images/Metre_&_Cost_Estimator_—_Cutaway_Building.webp"
+                  img-class="h-full w-full object-cover"
+                />
+              </div>
+            </div>
+
             <div class="mt-5 border-t border-line pt-4">
               <h3 class="text-sm font-bold text-ink">سهم مراحل اجرا</h3>
               <ul class="mt-3 space-y-3">
@@ -213,10 +227,23 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
 
           <!-- Execution with Eng. Sabouri -->
           <section v-reveal="{ variant: 'panel', delay: 90 }" class="relative overflow-hidden rounded-2xl border-2 border-brand bg-brand-tint/50 p-5" aria-labelledby="est-exec-title">
-            <p class="inline-flex items-center gap-1.5 rounded-md bg-brand px-2.5 py-1 text-xs font-medium text-white">
-              <HardHat :size="14" :stroke-width="1.75" aria-hidden="true" />
-              پیشنهاد هنربتن — اجرا با {{ site.founder.shortName }}
-            </p>
+            <div class="flex items-start justify-between gap-3">
+              <p class="inline-flex items-center gap-1.5 rounded-md bg-brand px-2.5 py-1 text-xs font-medium text-white">
+                <HardHat :size="14" :stroke-width="1.75" aria-hidden="true" />
+                پیشنهاد هنربتن — اجرا با {{ site.founder.shortName }}
+              </p>
+              <div class="h-16 w-16 shrink-0 sm:h-20 sm:w-20">
+                <SmartImage
+                  src="/images/Metre_&_Cost_Estimator_—_Eng._Sabouri_Card.webp"
+                  alt="کلاه ایمنی مهندسی روی نقشه ساختمان و خط‌کش"
+                  :width="800"
+                  :height="800"
+                  loading="lazy"
+                  fallback-src="/images/Metre_&_Cost_Estimator_—_Eng._Sabouri_Card.webp"
+                  img-class="h-full w-full object-contain"
+                />
+              </div>
+            </div>
             <h2 id="est-exec-title" class="mt-3 text-base font-bold text-ink">اجرای پروژه با تیم هنربتن</h2>
             <p class="mt-2 text-[13px] leading-7 text-ink-2">
               قیمت بسته اجرا پس از بازدید پروژه و انتخاب دقیق متریال توسط {{ site.founder.name }} اعلام می‌شود؛ برای دریافت پیشنهاد، درخواست اجرا را ثبت کنید.

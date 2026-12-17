@@ -37,6 +37,7 @@ usePageSeo({
   title: product.value.name,
   description: product.value.description.slice(0, 155),
   path: productPath.value,
+  image: '/images/Product_OG_Cover_Template.webp',
 })
 
 const heroImage = computed(() =>

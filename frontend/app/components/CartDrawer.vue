@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { X, ShoppingCart, Trash2, Minus, Plus, AlertCircle, Info, Loader2, ChevronLeft } from 'lucide-vue-next'
+import { X, Trash2, Minus, Plus, AlertCircle, Info, Loader2, ChevronLeft } from 'lucide-vue-next'
 import type { CartItem } from '~/types/api'
 import { errorMessage } from '~/services/errors'
 
@@ -147,9 +147,17 @@ function goQuotes() {
             </div>
 
             <div v-else-if="!cart.items.length" class="flex flex-col items-center py-14 text-center">
-              <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-tint text-brand">
-                <ShoppingCart :size="26" :stroke-width="1.5" aria-hidden="true" />
-              </span>
+              <div class="h-28 w-28">
+                <SmartImage
+                  src="/images/Empty_Shopping_Cart.webp"
+                  alt="سبد خرید خالی"
+                  :width="800"
+                  :height="800"
+                  loading="lazy"
+                  fallback-src="/images/Empty_Shopping_Cart.webp"
+                  img-class="h-full w-full object-contain mix-blend-multiply"
+                />
+              </div>
               <h3 class="mt-4 text-base font-bold text-ink">سبد خرید خالی است</h3>
               <p class="mt-1.5 max-w-xs text-sm leading-7 text-ink-2">از کاتالوگ محصولات، مصالح قیمت‌ثابت را به سبد اضافه کنید یا برای اقلام استعلامی درخواست قیمت ثبت کنید.</p>
               <button type="button" class="btn btn-primary mt-5" @click="goProducts">مشاهده محصولات</button>

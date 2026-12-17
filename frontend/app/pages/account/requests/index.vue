@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, ClipboardCheck, ChevronLeft } from 'lucide-vue-next'
+import { Loader2, ChevronLeft } from 'lucide-vue-next'
 import type { ProjectRequest } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage } from '~/services/errors'
@@ -46,9 +46,17 @@ onMounted(load)
     </div>
 
     <div v-else-if="!requests.length" class="card mt-5 flex flex-col items-center px-6 py-12 text-center">
-      <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-tint text-brand">
-        <ClipboardCheck :size="26" :stroke-width="1.5" aria-hidden="true" />
-      </span>
+      <div class="h-32 w-32">
+        <SmartImage
+          src="/images/Empty_Project_Requests.webp"
+          alt="هنوز درخواست پروژه‌ای ثبت نشده است"
+          :width="800"
+          :height="800"
+          loading="lazy"
+          fallback-src="/images/Empty_Project_Requests.webp"
+          img-class="h-full w-full object-contain mix-blend-multiply"
+        />
+      </div>
       <h2 class="mt-4 text-base font-bold text-ink">هنوز درخواست پروژه‌ای ثبت نکرده‌اید</h2>
       <p class="mt-1.5 max-w-sm text-sm leading-7 text-ink-2">از فهرست مهندسان و پیمانکاران، متخصص مورد نظر را انتخاب کنید و درخواست همکاری بفرستید.</p>
       <div class="mt-5 flex flex-wrap justify-center gap-3">

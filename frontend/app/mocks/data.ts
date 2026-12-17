@@ -700,7 +700,7 @@ export const mockTeamServices: PublicTeamService[] = [
     description:
       'اجرای کامل پروژه‌های ساختمانی با هماهنگی تأمین مصالح، نیروی اجرایی و کنترل کیفیت در مراحل مختلف. مناسب کارفرمایانی که می‌خواهند پروژه را به یک تیم بسپارند.',
     features: ['تأمین و هماهنگی مصالح', 'اجرای مرحله‌ای با گزارش پیشرفت', 'کنترل کیفیت در نقاط کلیدی اجرا'],
-    media_keys: [],
+    media_keys: ['/images/Turnkey_Zero-to-Hundred_Execution.webp'],
   },
   {
     id: 'ts-2',
@@ -710,7 +710,7 @@ export const mockTeamServices: PublicTeamService[] = [
     description:
       'طراحی و اجرای نمای ساختمان با تمرکز بر نمای بتنی، سنگ‌های رنگی و پوشش‌های نانو. از انتخاب متریال تا اجرا و شست‌وشوی نهایی همراه شما هستیم.',
     features: ['اجرای نمای بتنی و اکسپوز', 'نصب سنگ و پوشش‌های نانو', 'ترمیم و بازسازی نمای موجود'],
-    media_keys: [],
+    media_keys: ['/images/Facade_Execution.webp'],
   },
   {
     id: 'ts-3',
@@ -720,6 +720,6 @@ export const mockTeamServices: PublicTeamService[] = [
     description:
       'برای کارفرمایانی که می‌خواهند پیش از شروع یا در میانه اجرا مطمئن شوند مصالح و اجرا مطابق قرارداد پیش می‌رود. بازدید مرحله‌ای و گزارش کار.',
     features: ['بررسی نقشه و برآورد هزینه', 'بازدید و کنترل کیفیت اجرا', 'گزارش مرحله‌ای برای کارفرما'],
-    media_keys: [],
+    media_keys: ['/images/Consulting_&_Supervision.webp'],
   },
 ]

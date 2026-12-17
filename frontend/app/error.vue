@@ -41,6 +41,17 @@ function goHome() {
     <main class="flex flex-1 items-center justify-center px-4 py-16">
       <div class="w-full max-w-lg text-center">
         <div class="card p-8 sm:p-10">
+          <div v-if="is404" class="mx-auto mb-1 h-40 w-40">
+            <SmartImage
+              src="/images/404.webp"
+              alt="نقشه خطی تاشده با ذره‌بین و نشانگر موقعیت گم‌شده"
+              :width="800"
+              :height="800"
+              loading="eager"
+              fallback-src="/images/404.webp"
+              img-class="h-full w-full object-contain mix-blend-multiply"
+            />
+          </div>
           <p class="tabular text-6xl font-extrabold leading-none text-brand">{{ is404 ? '۴۰۴' : code }}</p>
           <h1 class="mt-4 text-xl font-bold text-ink">{{ is404 ? 'این صفحه پیدا نشد' : 'خطایی رخ داد' }}</h1>
           <p class="mx-auto mt-2 max-w-sm text-sm leading-7 text-ink-2">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, ClipboardList, ChevronLeft } from 'lucide-vue-next'
+import { Loader2, ChevronLeft } from 'lucide-vue-next'
 import type { QuoteRequest } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage } from '~/services/errors'
@@ -52,9 +52,17 @@ function summary(q: QuoteRequest) {
     </div>
 
     <div v-else-if="!quotes.length" class="card mt-5 flex flex-col items-center px-6 py-12 text-center">
-      <span class="grid h-14 w-14 place-items-center rounded-2xl bg-brand-tint text-brand">
-        <ClipboardList :size="26" :stroke-width="1.5" aria-hidden="true" />
-      </span>
+      <div class="h-32 w-32">
+        <SmartImage
+          src="/images/Empty_Inquiries.webp"
+          alt="هنوز درخواست استعلامی ثبت نشده است"
+          :width="800"
+          :height="800"
+          loading="lazy"
+          fallback-src="/images/Empty_Inquiries.webp"
+          img-class="h-full w-full object-contain mix-blend-multiply"
+        />
+      </div>
       <h2 class="mt-4 text-base font-bold text-ink">هنوز درخواست استعلامی ثبت نکرده‌اید</h2>
       <p class="mt-1.5 max-w-sm text-sm leading-7 text-ink-2">برای محصولات «نیازمند استعلام قیمت»، از صفحه محصول مقدار مورد نیاز را ثبت کنید تا قیمت روز برای شما اعلام شود.</p>
       <NuxtLink to="/products?pricing_type=QUOTE" class="btn btn-primary mt-5">مشاهده محصولات استعلامی</NuxtLink>

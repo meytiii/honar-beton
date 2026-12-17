@@ -107,6 +107,12 @@ a guest submission from a phone number that matches an existing user should auto
   - `portfolio_{residential_villa,roof_nano_waterproofing,hybrid_modern,renovation_split}.webp` (4:3 / 16:9) — team portfolio covers, set in `mockTeamPortfolio[].media_keys` in `app/mocks/data.ts`; unmapped projects fall back to `project_placeholder.webp`.
   - `avatar_{civil_structural,facade_exposed_concrete,nano_waterproofing}.webp` (800×800) — specialist avatars, set in `avatar_key`; `SpecialistCard.vue` and `specialists/[slug].vue` fall back to initials when missing. `avatar_nano_waterproofing.webp` is not assigned yet.
   - `specialist_{concrete_building,commercial_building}.webp` (1600×1000) — specialist portfolio items via `portfolio_items[].media_keys`.
+  - `Step_{1_—_Request_Form,2_—_Review,3_—_Proposal,4_—_Agreement,5_—_Delivery}.webp` (600×600 transparent) — the five process steps, set in `site.processSteps[].image`; rendered by `ProcessSteps.vue` (icon fallback if absent).
+  - `Metre_&_Cost_Estimator_—_Cutaway_Building.webp` (4:3) and `Metre_&_Cost_Estimator_—_Eng._Sabouri_Card.webp` (1:1 transparent) — `/estimator` result card and execution card spot.
+  - `{Turnkey_Zero-to-Hundred_Execution,Facade_Execution,Consulting_&_Supervision}.webp` — service cards on `/about`, set in `mockTeamServices[].media_keys`.
+  - `Empty_{Shopping_Cart,Orders,Inquiries,Project_Requests,Notifications}.webp` and `404.webp` (white-bg spots, `mix-blend-multiply`) — empty states in cart/checkout, account orders/quotes/requests/notifications, and `error.vue`.
+  - `Contact_Page_—_Zanjan–Qeydar_Location_Map.webp` (4:3) — location map block on `/contact`.
+  - `Product_OG_Cover_Template.webp` / `Portfolio_Project_OG_Cover_Template.webp` — `usePageSeo({ image })` on product and portfolio pages; homepage still uses `og-cover.jpg` (`Brand_Homepage_OG_Cover.webp`, 1200×630, is optimized but unused).
 - Favicons generated from `logo.png`: `public/favicon.ico`, `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `site.webmanifest`.
 - Contact details in `app/config/site.ts` and `nuxt.config.ts` (LocalBusiness JSON-LD) are placeholders (phones, email, Instagram `#`, address «زنجان، قیدار»). Replace them when the client provides real data; also update the phones/links in `AppFooter.vue` / `contact.vue` if they stop being static.
 
