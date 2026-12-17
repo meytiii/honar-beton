@@ -2366,7 +2366,7 @@ paths:
           description: ''
   /api/v1/catalog/products/:
     get:
-      operationId: v1_catalog_products_list
+      operationId: v1_catalog_products_retrieve
       parameters:
       - in: query
         name: category
@@ -2393,13 +2393,11 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PublicProduct'
+                $ref: '#/components/schemas/PaginatedPublicProduct'
           description: ''
   /api/v1/catalog/products/{slug}/:
     get:
-      operationId: v1_catalog_products_retrieve
+      operationId: v1_catalog_products_retrieve_2
       parameters:
       - in: path
         name: slug
@@ -2501,6 +2499,14 @@ paths:
           description: ''
     post:
       operationId: v1_orders_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Client-generated unique key for this mutation. Retrying with
+          the same key and body replays the cached response for 24 hours.
+        required: true
       tags:
       - Orders
       requestBody:
@@ -2542,6 +2548,13 @@ paths:
     post:
       operationId: v1_orders_accept_contract_create
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Client-generated unique key for this mutation. Retrying with
+          the same key and body replays the cached response for 24 hours.
+        required: true
       - in: path
         name: order_number
         schema:
@@ -2634,6 +2647,13 @@ paths:
     post:
       operationId: v1_orders_pay_deposit_create
       parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Client-generated unique key for this mutation. Retrying with
+          the same key and body replays the cached response for 24 hours.
+        required: true
       - in: path
         name: order_number
         schema:
@@ -2724,6 +2744,9 @@ paths:
               schema:
                 $ref: '#/components/schemas/GatewayCallbackResponse'
           description: ''
+        '302':
+          description: Redirect to the frontend order page when PAYMENT_CALLBACK_FRONTEND_URL
+            is configured for GET callbacks.
     post:
       operationId: v1_payments_gateway_callback_create
       parameters:
@@ -2768,6 +2791,14 @@ paths:
           description: ''
     post:
       operationId: v1_quotes_create
+      parameters:
+      - in: header
+        name: Idempotency-Key
+        schema:
+          type: string
+        description: Client-generated unique key for this mutation. Retrying with
+          the same key and body replays the cached response for 24 hours.
+        required: true
       tags:
       - Quotes
       requestBody:
@@ -2841,7 +2872,7 @@ paths:
           description: ''
   /api/v1/specialists/:
     get:
-      operationId: v1_specialists_list
+      operationId: v1_specialists_retrieve
       parameters:
       - in: query
         name: category
@@ -2872,13 +2903,11 @@ paths:
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  $ref: '#/components/schemas/PublicSpecialistList'
+                $ref: '#/components/schemas/PaginatedPublicSpecialistList'
           description: ''
   /api/v1/specialists/{slug}/:
     get:
-      operationId: v1_specialists_retrieve
+      operationId: v1_specialists_retrieve_2
       parameters:
       - in: path
         name: slug
@@ -4154,6 +4183,9 @@ components:
           type: string
           format: uuid
           readOnly: true
+        tracking_code:
+          type: string
+          readOnly: true
         user:
           type: object
           additionalProperties: {}
@@ -4192,6 +4224,7 @@ components:
       - project_city
       - service_type
       - status
+      - tracking_code
       - updated_at
       - user
     AdminTeamServiceRequest:
@@ -4968,7 +5001,7 @@ components:
           $ref: '#/components/schemas/OrderShippingMethodEnum'
         shipping_address:
           oneOf:
-          - {}
+          - $ref: '#/components/schemas/OrderShippingAddressRequest'
           - type: 'null'
       required:
       - shipping_method
@@ -5242,6 +5275,25 @@ components:
             format: uuid
       required:
       - reason
+    OrderShippingAddressRequest:
+      type: object
+      properties:
+        Province:
+          type: string
+        City:
+          type: string
+        Street:
+          type: string
+        PostalCode:
+          type: string
+        Coordinates:
+          oneOf:
+          - {}
+          - type: 'null'
+        ReceiverName:
+          type: string
+        ReceiverPhone:
+          type: string
     OrderShippingMethodEnum:
       enum:
       - CUSTOMER_PICKUP
@@ -5266,6 +5318,50 @@ components:
         * `DEPOSIT_PAID_IN_PROGRESS` - بیعانه پرداخت‌شده و در حال انجام
         * `COMPLETED` - تکمیل‌شده
         * `CANCELLED` - لغوشده
+    PaginatedPublicProduct:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type:
+          - string
+          - 'null'
+        previous:
+          type:
+          - string
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicProduct'
+      required:
+      - count
+      - next
+      - previous
+      - results
+    PaginatedPublicSpecialistList:
+      type: object
+      properties:
+        count:
+          type: integer
+        next:
+          type:
+          - string
+          - 'null'
+        previous:
+          type:
+          - string
+          - 'null'
+        results:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicSpecialistList'
+      required:
+      - count
+      - next
+      - previous
+      - results
     PatchedAdminCategoryAttributeRequest:
       type: object
       properties:
@@ -6817,6 +6913,9 @@ components:
           type: string
           format: uuid
           readOnly: true
+        tracking_code:
+          type: string
+          readOnly: true
         service_type:
           type: string
           readOnly: true
@@ -6851,6 +6950,7 @@ components:
       - project_city
       - service_type
       - status
+      - tracking_code
       - updated_at
     TeamServiceLeadCreateRequest:
       type: object

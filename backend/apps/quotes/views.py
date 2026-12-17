@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.accounts.permissions import HasAdminPermission
-from apps.core.idempotency import run_idempotent
+from apps.core.idempotency import IDEMPOTENCY_KEY_HEADER, run_idempotent
 
 from . import selectors, services
 from .models import QuoteRequest, QuoteRequestItem
@@ -35,6 +35,7 @@ class QuoteListCreateView(APIView):
     @extend_schema(
         tags=["Quotes"],
         request=QuoteSubmitSerializer,
+        parameters=[IDEMPOTENCY_KEY_HEADER],
         responses={201: QuoteRequestSerializer},
     )
     def post(self, request):

@@ -122,6 +122,9 @@ def accept_contract(*, user, order_number, request=None):
                 detail=message, details={"status": [message]}
             )
         order_services.ensure_order_ready_for_deposit(order)
+        if not (user.full_name or "").strip():
+            message = "برای تنظیم قرارداد، نام و نام خانوادگی خود را در پروفایل تکمیل کنید."
+            raise ValidationError(detail=message, details={"profile": [message]})
         data, html = render_contract(order)
         contract = ContractSnapshot.objects.create(
             order=order,

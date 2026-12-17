@@ -3,6 +3,7 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from rest_framework.test import APIClient
 
 from apps.billing.models import ContractSnapshot
+from apps.catalog.tests.helpers import client_for, make_customer
 from apps.orders import services as order_services
 from apps.orders.models import Order, OrderItem, OrderRevisionLog
 from apps.orders.tests.helpers import make_variant
@@ -11,6 +12,7 @@ from .helpers import (
     accept_contract,
     deposit_paid_order,
     gateway_callback,
+    key,
     make_order,
 )
 
@@ -54,9 +56,14 @@ def test_contract_preview_acceptance_snapshot_and_export(
     assert ContractSnapshot.objects.count() == 0
 
     assert APIClient().post(accept_url).status_code == 401
-    assert other_client.post(accept_url).status_code == 404
+    assert other_client.post(
+        accept_url, format="json", HTTP_IDEMPOTENCY_KEY=key("other-accept")
+    ).status_code == 404
     accepted = customer_client.post(
-        accept_url, format="json", HTTP_USER_AGENT="TestBrowser/1.0"
+        accept_url,
+        format="json",
+        HTTP_USER_AGENT="TestBrowser/1.0",
+        HTTP_IDEMPOTENCY_KEY="con-accept-1",
     )
     assert accepted.status_code == 201, accepted.content
     body = accepted.json()
@@ -77,7 +84,9 @@ def test_contract_preview_acceptance_snapshot_and_export(
     assert contract.order_id == order_row.id
     assert contract.acceptor_ip is not None
 
-    repeat = customer_client.post(accept_url, format="json")
+    repeat = customer_client.post(
+        accept_url, format="json", HTTP_IDEMPOTENCY_KEY="con-accept-repeat"
+    )
     assert repeat.status_code == 409
     assert repeat.json()["error"]["code"] == "INVALID_STATE_TRANSITION"
 
@@ -109,8 +118,8 @@ def test_contract_preview_acceptance_snapshot_and_export(
     assert "X-Amz-Expires=900" in export_url
     assert f"contracts/{order_number}/{body['id']}.html" in export_url
     assert len(uploaded) == 1
-    key, content, content_type = uploaded[0]
-    assert key == f"contracts/{order_number}/{body['id']}.html"
+    object_key, content, content_type = uploaded[0]
+    assert object_key == f"contracts/{order_number}/{body['id']}.html"
     assert content == body["rendered_content_html"]
     assert content_type == "text/html; charset=utf-8"
 
@@ -288,3 +297,96 @@ def test_contract_snapshot_immutable_across_post_deposit_revision(
     assert current_preview.status_code == 200
     assert "350,000" in current_preview.json()["html"]
     assert current_preview.json()["contract_data"]["items"][0]["quantity"] == "3.000"
+
+
+def test_contract_acceptance_requires_idempotency_key_replays_and_detects_conflict(
+    customer_client, category
+):
+    variant = make_variant(category, sku="CON-IDEM", fixed_price=100000)
+    order = make_order(customer_client, variant, 2)
+    order_number = order["order_number"]
+    accept_url = f"/api/v1/orders/{order_number}/accept-contract/"
+    idem_key = key("accept-idem")
+
+    missing = customer_client.post(accept_url, format="json")
+    assert missing.status_code == 400
+    assert missing.json()["error"]["code"] == "IDEMPOTENCY_KEY_REQUIRED"
+    assert ContractSnapshot.objects.count() == 0
+    assert (
+        Order.objects.get(order_number=order_number).status
+        == Order.Status.AWAITING_CONTRACT_ACCEPTANCE
+    )
+
+    first = customer_client.post(
+        accept_url, format="json", HTTP_IDEMPOTENCY_KEY=idem_key
+    )
+    assert first.status_code == 201, first.content
+    first_body = first.json()
+
+    replay = customer_client.post(
+        accept_url, format="json", HTTP_IDEMPOTENCY_KEY=idem_key
+    )
+    assert replay.status_code == 201
+    assert replay.headers.get("Idempotent-Replayed") == "true"
+    assert replay.json()["id"] == first_body["id"]
+    assert ContractSnapshot.objects.count() == 1
+
+    conflict = customer_client.post(
+        accept_url,
+        {"unexpected": True},
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=idem_key,
+    )
+    assert conflict.status_code == 409
+    assert conflict.json()["error"]["code"] == "IDEMPOTENCY_CONFLICT"
+    assert ContractSnapshot.objects.count() == 1
+
+    different_key = customer_client.post(
+        accept_url,
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=key("accept-new"),
+    )
+    assert different_key.status_code == 409
+    assert different_key.json()["error"]["code"] == "INVALID_STATE_TRANSITION"
+
+
+def test_contract_acceptance_requires_full_name_but_allows_missing_national_id(
+    category,
+):
+    user = make_customer("09170000091")
+    user.full_name = ""
+    user.national_id = None
+    user.save(update_fields=["full_name", "national_id"])
+    client = client_for(user)
+
+    variant = make_variant(category, sku="CON-PROFILE", fixed_price=100000)
+    order = make_order(client, variant, 1)
+    order_number = order["order_number"]
+    preview_url = f"/api/v1/orders/{order_number}/contract-preview/"
+
+    assert client.get(preview_url).status_code == 200
+
+    blocked = accept_contract(client, order_number)
+    assert blocked.status_code == 400
+    assert blocked.json()["error"]["code"] == "VALIDATION_ERROR"
+    assert blocked.json()["error"]["details"]["profile"]
+    assert ContractSnapshot.objects.count() == 0
+    assert (
+        Order.objects.get(order_number=order_number).status
+        == Order.Status.AWAITING_CONTRACT_ACCEPTANCE
+    )
+
+    user.full_name = "خریدار بدون کد ملی"
+    user.national_id = None
+    user.save(update_fields=["full_name", "national_id"])
+
+    preview = client.get(preview_url)
+    assert preview.status_code == 200
+    assert "کد ملی: —" in preview.json()["html"]
+
+    accepted = accept_contract(client, order_number)
+    assert accepted.status_code == 201, accepted.content
+    body = accepted.json()
+    assert body["contract_data"]["customer"]["full_name"] == "خریدار بدون کد ملی"
+    assert body["contract_data"]["customer"]["national_id"] == ""
+    assert "کد ملی: —" in body["rendered_content_html"]

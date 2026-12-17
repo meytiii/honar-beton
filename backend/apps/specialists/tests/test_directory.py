@@ -236,6 +236,11 @@ def test_public_specialist_list_filters_multi_category_city_and_hides_phone():
     ).json()
     assert [item["slug"] for item in combined["results"]] == ["arash-structural"]
 
+    by_search = anonymous.get("/api/v1/specialists/", {"search": "آرش"}).json()
+    assert [item["slug"] for item in by_search["results"]] == ["arash-structural"]
+    by_tag = anonymous.get("/api/v1/specialists/", {"search": "نما"}).json()
+    assert [item["slug"] for item in by_tag["results"]] == ["arash-structural"]
+
     detail = anonymous.get("/api/v1/specialists/arash-structural/")
     assert detail.status_code == 200
     detail_body = detail.json()

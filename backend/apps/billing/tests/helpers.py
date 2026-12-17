@@ -29,9 +29,12 @@ def make_order(
     return response.json()
 
 
-def accept_contract(client, order_number):
+def accept_contract(client, order_number, idem_key=None, **extra):
     return client.post(
-        f"/api/v1/orders/{order_number}/accept-contract/", format="json"
+        f"/api/v1/orders/{order_number}/accept-contract/",
+        format="json",
+        HTTP_IDEMPOTENCY_KEY=idem_key or key("accept"),
+        **extra,
     )
 
 

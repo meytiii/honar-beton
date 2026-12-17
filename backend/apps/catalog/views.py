@@ -26,6 +26,7 @@ from .serializers import (
     CategoryTreeSerializer,
     ImportJobSerializer,
     ImportUploadSerializer,
+    PaginatedPublicProductSerializer,
     PublicProductSerializer,
 )
 
@@ -79,7 +80,7 @@ class PublicProductListView(APIView):
                 enum=["FIXED", "QUOTE"],
             ),
         ],
-        responses=PublicProductSerializer(many=True),
+        responses=PaginatedPublicProductSerializer,
     )
     def get(self, request):
         queryset = selectors.list_public_products(request.query_params)

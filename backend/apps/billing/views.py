@@ -1,6 +1,7 @@
 from django.conf import settings
+from django.http import HttpResponseRedirect
 from django.urls import reverse
-from drf_spectacular.utils import OpenApiParameter, extend_schema
+from drf_spectacular.utils import OpenApiParameter, OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
@@ -8,7 +9,7 @@ from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from apps.accounts.permissions import HasAdminPermission
-from apps.core.idempotency import run_idempotent
+from apps.core.idempotency import IDEMPOTENCY_KEY_HEADER, run_idempotent
 from apps.orders import selectors as order_selectors
 
 from . import services
@@ -49,16 +50,20 @@ class ContractAcceptView(APIView):
     @extend_schema(
         tags=["Contracts"],
         request=None,
+        parameters=[IDEMPOTENCY_KEY_HEADER],
         responses={201: ContractSnapshotSerializer},
     )
     def post(self, request, order_number):
-        contract = services.accept_contract(
-            user=request.user, order_number=order_number, request=request
-        )
-        return Response(
-            ContractSnapshotSerializer(contract).data,
-            status=status.HTTP_201_CREATED,
-        )
+        def action():
+            contract = services.accept_contract(
+                user=request.user, order_number=order_number, request=request
+            )
+            return Response(
+                ContractSnapshotSerializer(contract).data,
+                status=status.HTTP_201_CREATED,
+            )
+
+        return run_idempotent(request, action)
 
 
 class ContractView(APIView):
@@ -101,6 +106,7 @@ class DepositInitiateView(APIView):
     @extend_schema(
         tags=["Payments"],
         request=None,
+        parameters=[IDEMPOTENCY_KEY_HEADER],
         responses={
             200: DepositInitiationResponseSerializer,
             201: DepositInitiationResponseSerializer,
@@ -163,7 +169,15 @@ class GatewayCallbackView(APIView):
     @extend_schema(
         tags=["Payments"],
         parameters=callback_parameters,
-        responses=GatewayCallbackResponseSerializer,
+        responses={
+            200: GatewayCallbackResponseSerializer,
+            302: OpenApiResponse(
+                description=(
+                    "Redirect to the frontend order page when "
+                    "PAYMENT_CALLBACK_FRONTEND_URL is configured for GET callbacks."
+                )
+            ),
+        },
     )
     def get(self, request):
         return self._handle(request)
@@ -183,6 +197,15 @@ class GatewayCallbackView(APIView):
         result = services.handle_gateway_callback(
             authority=authority, status=gateway_status, request=request
         )
+        frontend_base = str(
+            getattr(settings, "PAYMENT_CALLBACK_FRONTEND_URL", "") or ""
+        ).strip().rstrip("/")
+        if request.method == "GET" and frontend_base and result.get("order_number"):
+            outcome = "success" if result.get("success") else "failed"
+            return HttpResponseRedirect(
+                f"{frontend_base}/account/orders/{result['order_number']}"
+                f"?payment={outcome}"
+            )
         return Response(GatewayCallbackResponseSerializer(result).data)
 
 

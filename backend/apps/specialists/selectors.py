@@ -1,7 +1,8 @@
 from uuid import UUID
 
 from django.db import connection
-from django.db.models import Prefetch, Q
+from django.db.models import Prefetch, Q, TextField
+from django.db.models.functions import Cast
 
 from apps.core.exceptions import NotFoundError, ValidationError
 
@@ -85,11 +86,37 @@ def list_public_specialists(params):
 
     search = (params.get("search") or "").strip()
     if search:
-        queryset = queryset.filter(
-            Q(full_name__icontains=search)
-            | Q(bio__icontains=search)
-            | Q(resume_summary__icontains=search)
-        ).distinct()
+        if connection.vendor == "postgresql":
+            queryset = (
+                queryset.annotate(
+                    _specialty_tags_text=Cast("specialty_tags", TextField())
+                )
+                .filter(
+                    Q(full_name__icontains=search)
+                    | Q(bio__icontains=search)
+                    | Q(resume_summary__icontains=search)
+                    | Q(_specialty_tags_text__icontains=search)
+                )
+                .distinct()
+            )
+        else:
+            search_folded = search.casefold()
+            matching_ids = []
+            for pk, full_name, bio, resume_summary, tags in queryset.values_list(
+                "id", "full_name", "bio", "resume_summary", "specialty_tags"
+            ):
+                tag_match = any(
+                    isinstance(tag, str) and search_folded in tag.casefold()
+                    for tag in (tags or [])
+                )
+                if (
+                    search_folded in (full_name or "").casefold()
+                    or search_folded in (bio or "").casefold()
+                    or search_folded in (resume_summary or "").casefold()
+                    or tag_match
+                ):
+                    matching_ids.append(pk)
+            queryset = queryset.filter(pk__in=matching_ids)
 
     return queryset.order_by("-is_active", "full_name", "id")
 

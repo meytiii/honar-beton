@@ -33,6 +33,7 @@ from .serializers import (
     ProjectRequestSerializer,
     ProposalSubmitSerializer,
     PublicSpecialistDetailSerializer,
+    PaginatedPublicSpecialistListSerializer,
     PublicSpecialistListSerializer,
     SpecialistCategoryTreeSerializer,
     SpecialistPortfolioItemSerializer,
@@ -65,7 +66,7 @@ class PublicSpecialistListView(APIView):
             OpenApiParameter("city", str, OpenApiParameter.QUERY),
             OpenApiParameter("search", str, OpenApiParameter.QUERY),
         ],
-        responses=PublicSpecialistListSerializer(many=True),
+        responses=PaginatedPublicSpecialistListSerializer,
     )
     def get(self, request):
         queryset = selectors.list_public_specialists(request.query_params)

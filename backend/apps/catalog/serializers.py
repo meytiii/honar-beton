@@ -87,6 +87,13 @@ class PublicProductSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
+class PaginatedPublicProductSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.CharField(allow_null=True)
+    previous = serializers.CharField(allow_null=True)
+    results = PublicProductSerializer(many=True)
+
+
 class AdminCategorySerializer(serializers.ModelSerializer):
     parent = serializers.PrimaryKeyRelatedField(
         queryset=Category.objects.all(),

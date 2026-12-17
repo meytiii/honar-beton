@@ -2,6 +2,7 @@ import hashlib
 
 from django.conf import settings
 from django.core.cache import cache
+from drf_spectacular.utils import OpenApiParameter
 from rest_framework.response import Response
 
 from .exceptions import (
@@ -13,6 +14,16 @@ from .exceptions import (
 
 IDEMPOTENCY_HEADER = "Idempotency-Key"
 MAX_KEY_LENGTH = 255
+IDEMPOTENCY_KEY_HEADER = OpenApiParameter(
+    name=IDEMPOTENCY_HEADER,
+    type=str,
+    location=OpenApiParameter.HEADER,
+    required=True,
+    description=(
+        "Client-generated unique key for this mutation. Retrying with the same key "
+        "and body replays the cached response for 24 hours."
+    ),
+)
 
 
 def _actor_scope(request):

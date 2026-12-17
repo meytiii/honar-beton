@@ -109,6 +109,7 @@ class TeamServiceLeadSerializer(serializers.ModelSerializer):
         model = TeamServiceLead
         fields = [
             "id",
+            "tracking_code",
             "service_type",
             "project_city",
             "area_sqm",
@@ -127,6 +128,7 @@ class AdminTeamServiceLeadSerializer(serializers.ModelSerializer):
         model = TeamServiceLead
         fields = [
             "id",
+            "tracking_code",
             "user",
             "service_type",
             "project_city",

@@ -1,3 +1,4 @@
+import secrets
 from decimal import Decimal, InvalidOperation
 
 from django.db import IntegrityError, transaction
@@ -93,6 +94,7 @@ def _service_snapshot(item):
 def _lead_snapshot(lead):
     return {
         "id": str(lead.id),
+        "tracking_code": lead.tracking_code,
         "user": str(lead.user_id),
         "service_type": lead.service_type,
         "project_city": lead.project_city,
@@ -321,6 +323,13 @@ def delete_service(*, actor, item, request=None):
 # ---------------------------------------------------------------------------
 
 
+def _generate_tracking_code():
+    while True:
+        code = f"TL-{secrets.randbelow(90000) + 10000}"
+        if not TeamServiceLead.objects.filter(tracking_code=code).exists():
+            return code
+
+
 def create_team_lead(*, user, service_type, project_city, area_sqm, description="", request=None):
     service_type = _clean_text(service_type, "service_type", 200, required=True)
     project_city = _clean_text(project_city, "project_city", 100, required=True)
@@ -336,6 +345,7 @@ def create_team_lead(*, user, service_type, project_city, area_sqm, description=
     area = area.quantize(Decimal("0.01"))
     return TeamServiceLead.objects.create(
         user=user,
+        tracking_code=_generate_tracking_code(),
         service_type=service_type,
         project_city=project_city,
         area_sqm=area,

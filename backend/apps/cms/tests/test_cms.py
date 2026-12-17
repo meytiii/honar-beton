@@ -285,6 +285,8 @@ def test_team_lead_form_and_admin_status_management(
     assert created.status_code == 201, created.content
     body = created.json()
     lead_id = body["id"]
+    assert body["tracking_code"].startswith("TL-")
+    assert len(body["tracking_code"]) == 8
     assert body["service_type"] == "اجرای صفر تا صد"
     assert body["project_city"] == "تهران"
     assert body["area_sqm"] == "185.50"
@@ -292,6 +294,7 @@ def test_team_lead_form_and_admin_status_management(
     assert "user" not in body
     lead = TeamServiceLead.objects.get(pk=lead_id)
     assert lead.user_id == customer.id
+    assert lead.tracking_code == body["tracking_code"]
 
     for bad_payload in (
         {**payload, "service_type": ""},
@@ -316,6 +319,9 @@ def test_team_lead_form_and_admin_status_management(
         format="json",
     )
     assert other.status_code == 201
+    other_body = other.json()
+    assert other_body["tracking_code"].startswith("TL-")
+    assert other_body["tracking_code"] != body["tracking_code"]
 
     assert APIClient().get(admin_url).status_code == 401
     assert customer_client.get(admin_url).status_code == 403
@@ -326,6 +332,7 @@ def test_team_lead_form_and_admin_status_management(
     assert len(listing_body) == 2
     first_row = next(item for item in listing_body if item["id"] == lead_id)
     assert first_row["user"]["phone_number"] == customer.phone_number
+    assert first_row["tracking_code"] == body["tracking_code"]
     assert "full_name" in first_row["user"]
     assert admin_client.get(admin_url).status_code == 200
     assert client_for(super_admin).get(admin_url).status_code == 200
@@ -341,6 +348,8 @@ def test_team_lead_form_and_admin_status_management(
     ).json()
     assert [item["id"] for item in by_phone] == [lead_id]
     assert manager_client.get(f"{admin_url}{lead_id}/").status_code == 200
+    lead_detail = manager_client.get(f"{admin_url}{lead_id}/").json()
+    assert lead_detail["tracking_code"] == body["tracking_code"]
     assert (
         manager_client.get(
             f"{admin_url}00000000-0000-0000-0000-000000000000/"

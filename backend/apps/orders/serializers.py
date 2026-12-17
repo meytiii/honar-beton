@@ -1,5 +1,6 @@
 from decimal import Decimal, ROUND_HALF_UP
 
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.billing.serializers import ContractBriefSerializer, PaymentRecordSerializer
@@ -107,9 +108,24 @@ class CartItemMutationResponseSerializer(serializers.Serializer):
     effective_quantity = serializers.DecimalField(max_digits=10, decimal_places=3)
 
 
+class OrderShippingAddressSerializer(serializers.Serializer):
+    Province = serializers.CharField(required=False, allow_blank=True)
+    City = serializers.CharField(required=False, allow_blank=True)
+    Street = serializers.CharField(required=False, allow_blank=True)
+    PostalCode = serializers.CharField(required=False, allow_blank=True)
+    Coordinates = serializers.JSONField(required=False, allow_null=True)
+    ReceiverName = serializers.CharField(required=False, allow_blank=True)
+    ReceiverPhone = serializers.CharField(required=False, allow_blank=True)
+
+
+@extend_schema_field(OrderShippingAddressSerializer)
+class ShippingAddressField(serializers.JSONField):
+    pass
+
+
 class OrderCreateSerializer(serializers.Serializer):
     shipping_method = ShippingMethodField(choices=Order.ShippingMethod.choices)
-    shipping_address = serializers.JSONField(
+    shipping_address = ShippingAddressField(
         required=False, allow_null=True, default=dict
     )
 

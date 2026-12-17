@@ -122,3 +122,81 @@ def test_openapi_schema_documents_phase_five_specialists_and_cms_endpoints():
         "/api/v1/admin/cms/leads/{id}/",
     ]:
         assert path in paths, path
+
+
+def _resolve_schema(schema, node):
+    while isinstance(node, dict) and "$ref" in node:
+        name = node["$ref"].split("/")[-1]
+        node = schema["components"]["schemas"][name]
+    return node
+
+
+def test_openapi_documents_phase_five_headers_pagination_and_shipping_address():
+    response = APIClient().get(
+        "/api/schema/",
+        HTTP_ACCEPT="application/vnd.oai.openapi+json",
+    )
+    assert response.status_code == 200
+    schema = response.json()
+    paths = schema["paths"]
+
+    for path in [
+        "/api/v1/quotes/",
+        "/api/v1/orders/",
+        "/api/v1/orders/{order_number}/pay-deposit/",
+        "/api/v1/orders/{order_number}/accept-contract/",
+    ]:
+        parameters = paths[path]["post"].get("parameters", [])
+        header = next(
+            (
+                parameter
+                for parameter in parameters
+                if parameter.get("name") == "Idempotency-Key"
+                and parameter.get("in") == "header"
+            ),
+            None,
+        )
+        assert header is not None, path
+        assert header["required"] is True, path
+
+    for path in ["/api/v1/catalog/products/", "/api/v1/specialists/"]:
+        content = paths[path]["get"]["responses"]["200"]["content"][
+            "application/json"
+        ]
+        response_schema = _resolve_schema(schema, content["schema"])
+        assert {
+            "count",
+            "next",
+            "previous",
+            "results",
+        } <= set(response_schema.get("properties", {})), path
+
+    order_request = _resolve_schema(
+        schema,
+        paths["/api/v1/orders/"]["post"]["requestBody"]["content"][
+            "application/json"
+        ]["schema"],
+    )
+    address_schema = _resolve_schema(
+        schema, order_request["properties"]["shipping_address"]
+    )
+    if "oneOf" in address_schema:
+        address_schema = next(
+            _resolve_schema(schema, branch)
+            for branch in address_schema["oneOf"]
+            if not (branch.get("type") == "null" and "$ref" not in branch)
+        )
+    assert {
+        "Province",
+        "City",
+        "Street",
+        "PostalCode",
+        "Coordinates",
+        "ReceiverName",
+        "ReceiverPhone",
+    } <= set(address_schema.get("properties", {}))
+
+    lead_schema = _resolve_schema(
+        schema, {"$ref": "#/components/schemas/TeamServiceLead"}
+    )
+    assert "tracking_code" in lead_schema.get("properties", {})

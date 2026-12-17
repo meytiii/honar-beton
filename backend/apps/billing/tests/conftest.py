@@ -6,12 +6,18 @@ from apps.catalog.tests.helpers import client_for, make_category, make_customer,
 
 @pytest.fixture
 def customer():
-    return make_customer("09170000001")
+    user = make_customer("09170000001")
+    user.full_name = "مشتری آزمایشی"
+    user.save(update_fields=["full_name"])
+    return user
 
 
 @pytest.fixture
 def other_customer():
-    return make_customer("09170000002")
+    user = make_customer("09170000002")
+    user.full_name = "مشتری دیگر"
+    user.save(update_fields=["full_name"])
+    return user
 
 
 @pytest.fixture

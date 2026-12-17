@@ -6,7 +6,7 @@ from rest_framework.views import APIView
 from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from apps.accounts.permissions import HasAdminPermission
-from apps.core.idempotency import run_idempotent
+from apps.core.idempotency import IDEMPOTENCY_KEY_HEADER, run_idempotent
 
 from . import selectors, services
 from .models import Order
@@ -118,6 +118,7 @@ class OrderListCreateView(APIView):
     @extend_schema(
         tags=["Orders"],
         request=OrderCreateSerializer,
+        parameters=[IDEMPOTENCY_KEY_HEADER],
         responses={201: OrderDetailSerializer},
     )
     def post(self, request):

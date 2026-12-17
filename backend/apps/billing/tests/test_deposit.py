@@ -1,4 +1,5 @@
 import pytest
+from django.test import override_settings
 
 from apps.billing.models import PaymentRecord
 from apps.orders.models import Order, OrderItem
@@ -355,3 +356,83 @@ def test_gateway_callback_failure_paths_and_retry(
     )
     assert Notification.objects.filter(user__orders=order_row).count() == 1
     assert len(sms_provider.messages) == 1
+
+
+@override_settings(PAYMENT_CALLBACK_FRONTEND_URL="https://frontend.honar.test/")
+def test_gateway_get_callback_redirects_to_frontend_when_configured(
+    customer_client, category
+):
+    variant = make_variant(category, sku="DEP-REDIR", fixed_price=100000)
+    order = make_order(customer_client, variant, 2)
+    order_number = order["order_number"]
+    assert accept_contract(customer_client, order_number).status_code == 201
+    initiated = pay_deposit(customer_client, order_number)
+    assert initiated.status_code == 201
+    authority = initiated.json()["authority"]
+
+    redirected = gateway_callback(authority, "OK", method="get")
+    assert redirected.status_code == 302
+    assert (
+        redirected["Location"]
+        == f"https://frontend.honar.test/account/orders/{order_number}?payment=success"
+    )
+    payment = PaymentRecord.objects.get(gateway_authority=authority)
+    assert payment.status == PaymentRecord.Status.VERIFIED
+    order_row = Order.objects.get(order_number=order_number)
+    assert order_row.status == Order.Status.DEPOSIT_PAID_IN_PROGRESS
+    assert order_row.paid_amount == 10000
+
+    second = make_order(customer_client, variant, 2)
+    second_number = second["order_number"]
+    assert accept_contract(customer_client, second_number).status_code == 201
+    second_initiated = pay_deposit(customer_client, second_number)
+    assert second_initiated.status_code == 201
+    posted = gateway_callback(second_initiated.json()["authority"], "OK", method="post")
+    assert posted.status_code == 200
+    assert posted.json()["success"] is True
+    assert posted.json()["order_number"] == second_number
+
+
+@override_settings(PAYMENT_CALLBACK_FRONTEND_URL="https://frontend.honar.test")
+def test_gateway_get_callback_redirects_failures_and_keeps_errors_json(
+    customer_client, category
+):
+    variant = make_variant(category, sku="DEP-REDIR-FAIL", fixed_price=100000)
+    order = make_order(customer_client, variant, 2)
+    order_number = order["order_number"]
+    assert accept_contract(customer_client, order_number).status_code == 201
+    initiated = pay_deposit(customer_client, order_number)
+    assert initiated.status_code == 201
+    authority = initiated.json()["authority"]
+
+    failed = gateway_callback(authority, "NOK", method="get")
+    assert failed.status_code == 302
+    assert (
+        failed["Location"]
+        == f"https://frontend.honar.test/account/orders/{order_number}?payment=failed"
+    )
+    assert (
+        PaymentRecord.objects.get(gateway_authority=authority).status
+        == PaymentRecord.Status.FAILED
+    )
+
+    unknown = gateway_callback("UNKNOWN-AUTHORITY", "OK", method="get")
+    assert unknown.status_code == 404
+    assert unknown.json()["error"]["code"] == "NOT_FOUND"
+
+
+@override_settings(PAYMENT_CALLBACK_FRONTEND_URL="")
+def test_gateway_get_callback_returns_json_when_frontend_url_unset(
+    customer_client, category
+):
+    variant = make_variant(category, sku="DEP-CB-JSON", fixed_price=100000)
+    order = make_order(customer_client, variant, 2)
+    order_number = order["order_number"]
+    assert accept_contract(customer_client, order_number).status_code == 201
+    initiated = pay_deposit(customer_client, order_number)
+    assert initiated.status_code == 201
+
+    response = gateway_callback(initiated.json()["authority"], "OK", method="get")
+    assert response.status_code == 200
+    assert response.json()["success"] is True
+    assert response.json()["order_status"] == "DEPOSIT_PAID_IN_PROGRESS"

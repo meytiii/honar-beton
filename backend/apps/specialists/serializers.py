@@ -106,6 +106,13 @@ class PublicSpecialistDetailSerializer(PublicSpecialistListSerializer):
         read_only_fields = fields
 
 
+class PaginatedPublicSpecialistListSerializer(serializers.Serializer):
+    count = serializers.IntegerField()
+    next = serializers.CharField(allow_null=True)
+    previous = serializers.CharField(allow_null=True)
+    results = PublicSpecialistListSerializer(many=True)
+
+
 class AdminSpecialistSerializer(serializers.ModelSerializer):
     categories = serializers.PrimaryKeyRelatedField(
         queryset=SpecialistCategory.objects.all(),
