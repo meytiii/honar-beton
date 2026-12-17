@@ -10,64 +10,84 @@ const auth = useAuthStore()
 const cart = useCartStore()
 
 const slug = computed(() => String(route.params.slug))
-const { data: productData, error } = await useAsyncData(`product-${slug.value}`, () => api.getProduct(slug.value))
-
-if (error.value || !productData.value) {
-  throw createError({ statusCode: 404, statusMessage: 'محصول مورد نظر پیدا نشد.', fatal: true })
-}
-
-const product = computed(() => productData.value as PublicProduct)
-const productPath = computed(() => `/products/${product.value.slug}`)
-
-const { data: filters } = await useAsyncData(
-  `product-filters-${product.value.category.slug}`,
-  () => api.getCategoryFilters(product.value.category.slug),
-  { default: () => [] as CategoryFilter[] },
-)
-
-const { data: related } = await useAsyncData(`related-${product.value.category.slug}`, async () => {
-  const list = await api.getProducts({ category: product.value.category.slug })
-  const others = list.filter((p) => p.slug !== product.value.slug)
-  if (others.length >= 3) return others.slice(0, 3)
-  const all = await api.getProducts()
-  return [...others, ...all.filter((p) => p.slug !== product.value.slug && !others.some((o) => o.slug === p.slug))].slice(0, 3)
+const { data: productData, error, pending } = await useAsyncData(`product-${slug.value}`, () => api.getProduct(slug.value), {
+  lazy: import.meta.client,
 })
 
+const notFoundError = () => createError({ statusCode: 404, statusMessage: 'محصول مورد نظر پیدا نشد.', fatal: true })
+if (!pending.value && (error.value || !productData.value)) throw notFoundError()
+watch([pending, error, productData], ([p, e, d]) => {
+  if (!p && (e || !d)) showError(notFoundError())
+})
+
+const product = computed(() => productData.value as PublicProduct | undefined)
+const productPath = computed(() => `/products/${product.value?.slug ?? slug.value}`)
+const categorySlug = computed(() => product.value?.category.slug)
+
+const { data: filters } = await useAsyncData(
+  `product-filters-${slug.value}`,
+  () => (categorySlug.value ? api.getCategoryFilters(categorySlug.value).catch(() => [] as CategoryFilter[]) : Promise.resolve([] as CategoryFilter[])),
+  { default: () => [] as CategoryFilter[], watch: [categorySlug], lazy: import.meta.client },
+)
+
+const { data: related } = await useAsyncData(
+  `related-${slug.value}`,
+  async () => {
+    const current = product.value
+    if (!current) return []
+    const list = await api.getProducts({ category: current.category.slug })
+    const others = list.filter((p) => p.slug !== current.slug)
+    if (others.length >= 3) return others.slice(0, 3)
+    const all = await api.getProducts()
+    return [...others, ...all.filter((p) => p.slug !== current.slug && !others.some((o) => o.slug === p.slug))].slice(0, 3)
+  },
+  { default: () => [] as PublicProduct[], watch: [() => product.value?.slug], lazy: import.meta.client },
+)
+
 usePageSeo({
-  title: product.value.name,
-  description: product.value.description.slice(0, 155),
-  path: productPath.value,
+  title: () => product.value?.name ?? '',
+  description: () => product.value?.description.slice(0, 155) ?? '',
+  path: () => `/products/${product.value?.slug ?? slug.value}`,
   image: '/images/Product_OG_Cover_Template.webp',
 })
 
 const heroImage = computed(() =>
   mediaUrl(
-    product.value.media.find((m) => m.is_primary)?.file_key ?? product.value.media[0]?.file_key,
+    product.value?.media.find((m) => m.is_primary)?.file_key ?? product.value?.media[0]?.file_key,
     '/images/product_placeholder.webp',
   ),
 )
 
+const jsonLd = computed(() => {
+  const p = product.value
+  if (!p) return ''
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: p.name,
+    description: p.description,
+    sku: p.variants[0]?.sku,
+    category: p.category.name,
+    brand: { '@type': 'Brand', name: 'هنربتن' },
+    image: heroImage.value,
+  })
+})
+
 useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'Product',
-        name: product.value.name,
-        description: product.value.description,
-        sku: product.value.variants[0]?.sku,
-        category: product.value.category.name,
-        brand: { '@type': 'Brand', name: 'هنربتن' },
-        image: heroImage.value,
-      }),
-    },
-  ],
+  script: [{ type: 'application/ld+json', innerHTML: jsonLd }],
 })
 
 // --- Variant & quantity state ---
-const selectedVariantId = ref(product.value.variants.find((v) => v.is_default)?.id ?? product.value.variants[0]?.id ?? '')
-const variant = computed(() => product.value.variants.find((v) => v.id === selectedVariantId.value) ?? product.value.variants[0])
+const selectedVariantId = ref(product.value?.variants.find((v) => v.is_default)?.id ?? product.value?.variants[0]?.id ?? '')
+const variant = computed(() => product.value?.variants.find((v) => v.id === selectedVariantId.value) ?? product.value?.variants[0])
+
+watch(product, (p) => {
+  if (!p) return
+  if (!p.variants.some((v) => v.id === selectedVariantId.value)) {
+    selectedVariantId.value = p.variants.find((v) => v.is_default)?.id ?? p.variants[0]?.id ?? ''
+  }
+  initQty()
+})
 
 const isQuote = computed(() => variant.value?.pricing_type === 'QUOTE')
 const step = computed(() => Number(variant.value?.package_step) || 1)
@@ -140,7 +160,7 @@ async function doAddToCart() {
     const res = await cart.addItem(v.id, q)
     ui.toast(
       res.was_rounded
-        ? `«${product.value.name}» به سبد اضافه شد. مقدار بر اساس بسته‌بندی به ${formatQty(res.effective_quantity)} ${v.sales_unit} گرد شد.`
+        ? `«${product.value?.name ?? ''}» به سبد اضافه شد. مقدار بر اساس بسته‌بندی به ${formatQty(res.effective_quantity)} ${v.sales_unit} گرد شد.`
         : 'به سبد خرید اضافه شد.',
       'success',
     )
@@ -228,7 +248,7 @@ function loginAndFollowUp() {
 // --- Specs ---
 const specRows = computed(() => {
   const defs = filters.value ?? []
-  return Object.entries(product.value.specifications).map(([code, value]) => {
+  return Object.entries(product.value?.specifications ?? {}).map(([code, value]) => {
     const def = defs.find((d) => d.code === code)
     const label = def ? (def.unit_label ? `${def.name} (${def.unit_label})` : def.name) : code
     let display: string
@@ -239,18 +259,25 @@ const specRows = computed(() => {
   })
 })
 
-const breadcrumbItems = computed(() => [
-  { label: 'خانه', to: '/' },
-  { label: 'محصولات', to: '/products' },
-  { label: product.value.category.name, to: `/products?category=${product.value.category.slug}` },
-  { label: product.value.name },
-])
+const breadcrumbItems = computed(() => {
+  const items: { label: string; to?: string }[] = [
+    { label: 'خانه', to: '/' },
+    { label: 'محصولات', to: '/products' },
+  ]
+  const p = product.value
+  if (p) {
+    items.push({ label: p.category.name, to: `/products?category=${p.category.slug}` })
+    items.push({ label: p.name })
+  }
+  return items
+})
 </script>
 
 <template>
   <div class="container-page py-6 lg:py-8">
     <Breadcrumbs :items="breadcrumbItems" />
 
+    <template v-if="product">
     <div class="mt-5 grid gap-7 lg:grid-cols-12 lg:gap-10">
       <!-- Gallery -->
       <div class="lg:col-span-5">
@@ -498,5 +525,42 @@ const breadcrumbItems = computed(() => [
         <ProductCard v-for="p in related" :key="p.id" v-reveal="{ variant: 'card' }" :product="p" />
       </div>
     </section>
+    </template>
+
+    <div v-else class="mt-5 grid gap-7 lg:grid-cols-12 lg:gap-10" aria-hidden="true">
+      <div class="lg:col-span-5">
+        <Skeleton class="aspect-[4/3] w-full rounded-xl" />
+        <Skeleton class="mt-3 h-3 w-48 max-w-full" />
+      </div>
+      <div class="lg:col-span-7">
+        <Skeleton class="h-4 w-24" />
+        <Skeleton class="mt-2 h-8 w-2/3 max-w-full" />
+        <div class="mt-4 space-y-2.5">
+          <Skeleton class="h-3.5 w-full" />
+          <Skeleton class="h-3.5 w-11/12" />
+          <Skeleton class="h-3.5 w-3/4" />
+        </div>
+        <div class="mt-5 rounded-xl border border-line bg-surface p-4 sm:p-5">
+          <Skeleton class="h-3 w-20" />
+          <Skeleton class="mt-2 h-8 w-40 max-w-full" />
+          <Skeleton class="mt-2 h-3.5 w-56 max-w-full" />
+        </div>
+        <div class="mt-5 space-y-2.5">
+          <Skeleton class="h-4 w-36" />
+          <div class="flex flex-wrap gap-3">
+            <Skeleton class="h-11 w-36 rounded-lg" />
+            <Skeleton class="h-11 w-28 rounded-lg" />
+          </div>
+        </div>
+        <div class="mt-5 flex flex-wrap items-center gap-4">
+          <Skeleton class="h-12 w-48 rounded-lg" />
+          <div class="space-y-1.5">
+            <Skeleton class="h-3 w-16" />
+            <Skeleton class="h-5 w-24" />
+          </div>
+        </div>
+        <Skeleton class="mt-5 h-14 w-full rounded-xl" />
+      </div>
+    </div>
   </div>
 </template>

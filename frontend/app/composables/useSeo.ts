@@ -1,17 +1,22 @@
+import { unref, type MaybeRefOrGetter } from 'vue'
+
+type SeoText = MaybeRefOrGetter<string | undefined>
+
 /** Builds canonical + social meta for a page. Titles get "| هنربتن" from app titleTemplate. */
 export function usePageSeo(opts: {
-  title: string
-  description: string
-  path?: string
-  image?: string
+  title: MaybeRefOrGetter<string>
+  description: MaybeRefOrGetter<string>
+  path?: SeoText
+  image?: SeoText
   type?: 'website' | 'article'
   noindex?: boolean
 }) {
   const config = useRuntimeConfig()
   const route = useRoute()
   const base = String(config.public.siteUrl || '').replace(/\/$/, '')
-  const url = `${base}${opts.path ?? route.path}`
-  const image = opts.image ?? '/images/og-cover.jpg'
+  const resolveText = (v: SeoText) => (typeof v === 'function' ? (v as () => string | undefined)() : unref(v))
+  const url = () => `${base}${resolveText(opts.path) ?? route.path}`
+  const image = () => resolveText(opts.image) ?? '/images/og-cover.jpg'
 
   useSeoMeta({
     title: opts.title,

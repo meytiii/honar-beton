@@ -5,51 +5,69 @@ import * as api from '~/services/api'
 
 const route = useRoute()
 const slug = computed(() => String(route.params.slug))
-const { data: projectData, error } = await useAsyncData(`portfolio-${slug.value}`, () => api.getPortfolioItem(slug.value))
+const { data: projectData, error, pending } = await useAsyncData(`portfolio-${slug.value}`, () => api.getPortfolioItem(slug.value), {
+  lazy: import.meta.client,
+})
 
-if (error.value || !projectData.value) {
-  throw createError({ statusCode: 404, statusMessage: 'نمونه‌کار مورد نظر پیدا نشد.', fatal: true })
-}
+const notFoundError = () => createError({ statusCode: 404, statusMessage: 'نمونه‌کار مورد نظر پیدا نشد.', fatal: true })
+if (!pending.value && (error.value || !projectData.value)) throw notFoundError()
+watch([pending, error, projectData], ([p, e, d]) => {
+  if (!p && (e || !d)) showError(notFoundError())
+})
 
-const project = computed(() => projectData.value as PublicTeamPortfolio)
+const project = computed(() => projectData.value as PublicTeamPortfolio | undefined)
 
-const { data: all } = await useAsyncData('portfolio-all-detail', () => api.getPortfolio(), { default: () => [] })
-const related = computed(() => (all.value ?? []).filter((p) => p.slug !== project.value.slug).slice(0, 3))
+const { data: all } = await useAsyncData('portfolio-all-detail', () => api.getPortfolio(), {
+  default: () => [] as PublicTeamPortfolio[],
+  lazy: import.meta.client,
+})
+const related = computed(() => {
+  const current = project.value
+  if (!current) return []
+  return (all.value ?? []).filter((p) => p.slug !== current.slug).slice(0, 3)
+})
 
 usePageSeo({
-  title: project.value.title,
-  description: project.value.description.slice(0, 155),
-  path: `/portfolio/${project.value.slug}`,
+  title: () => project.value?.title ?? '',
+  description: () => project.value?.description.slice(0, 155) ?? '',
+  path: () => `/portfolio/${project.value?.slug ?? slug.value}`,
   image: '/images/Portfolio_Project_OG_Cover_Template.webp',
 })
 
-useHead({
-  script: [
-    {
-      type: 'application/ld+json',
-      innerHTML: JSON.stringify({
-        '@context': 'https://schema.org',
-        '@type': 'CreativeWork',
-        name: project.value.title,
-        description: project.value.description,
-        creator: { '@type': 'Organization', name: 'هنربتن' },
-        locationCreated: { '@type': 'Place', name: project.value.location },
-        dateCreated: project.value.completion_year ? String(project.value.completion_year) : undefined,
-        image: portfolioImage(project.value.media_keys[0]),
-      }),
-    },
-  ],
+const jsonLd = computed(() => {
+  const p = project.value
+  if (!p) return ''
+  return JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'CreativeWork',
+    name: p.title,
+    description: p.description,
+    creator: { '@type': 'Organization', name: 'هنربتن' },
+    locationCreated: { '@type': 'Place', name: p.location },
+    dateCreated: p.completion_year ? String(p.completion_year) : undefined,
+    image: portfolioImage(p.media_keys[0]),
+  })
 })
 
-const breadcrumbItems = computed(() => [
-  { label: 'خانه', to: '/' },
-  { label: 'نمونه‌کارها', to: '/portfolio' },
-  { label: project.value.title },
-])
+useHead({
+  script: [{ type: 'application/ld+json', innerHTML: jsonLd }],
+})
+
+const breadcrumbItems = computed(() => {
+  const items: { label: string; to?: string }[] = [
+    { label: 'خانه', to: '/' },
+    { label: 'نمونه‌کارها', to: '/portfolio' },
+  ]
+  if (project.value) items.push({ label: project.value.title })
+  return items
+})
 
 const requestLink = computed(() => ({
   path: '/project-request',
-  query: { service_type: 'اجرای نما', description: `پروژه مشابه «${project.value.title}» — ${project.value.category_label} در ${project.value.location}` },
+  query: {
+    service_type: 'اجرای نما',
+    description: `پروژه مشابه «${project.value?.title ?? ''}» — ${project.value?.category_label ?? ''} در ${project.value?.location ?? ''}`,
+  },
 }))
 </script>
 
@@ -57,6 +75,7 @@ const requestLink = computed(() => ({
   <div class="container-page py-6 lg:py-8">
     <Breadcrumbs :items="breadcrumbItems" />
 
+    <template v-if="project">
     <header class="mt-4 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-2xl font-extrabold text-ink sm:text-[30px]">{{ project.title }}</h1>
@@ -137,5 +156,46 @@ const requestLink = computed(() => ({
         <PortfolioCard v-for="p in related" :key="p.id" v-reveal="{ variant: 'card' }" :project="p" />
       </div>
     </section>
+    </template>
+
+    <div v-else aria-hidden="true">
+      <div class="mt-4">
+        <Skeleton class="h-8 w-72 max-w-full" />
+        <div class="mt-3 flex flex-wrap gap-4">
+          <Skeleton class="h-4 w-24" />
+          <Skeleton class="h-4 w-20" />
+          <Skeleton class="h-4 w-28" />
+        </div>
+      </div>
+      <div class="mt-5 grid gap-6 lg:grid-cols-12">
+        <div class="lg:col-span-8">
+          <Skeleton class="aspect-[16/10] w-full rounded-xl" />
+          <div class="card mt-5 p-5 sm:p-6">
+            <Skeleton class="h-5 w-36" />
+            <div class="mt-4 space-y-3">
+              <Skeleton class="h-3.5 w-full" />
+              <Skeleton class="h-3.5 w-11/12" />
+              <Skeleton class="h-3.5 w-3/4" />
+            </div>
+          </div>
+        </div>
+        <aside class="lg:col-span-4">
+          <div class="card p-5">
+            <Skeleton class="h-5 w-32" />
+            <div class="mt-4 space-y-3">
+              <div class="flex items-center justify-between gap-3"><Skeleton class="h-3.5 w-16" /><Skeleton class="h-3.5 w-24" /></div>
+              <div class="flex items-center justify-between gap-3"><Skeleton class="h-3.5 w-16" /><Skeleton class="h-3.5 w-24" /></div>
+              <div class="flex items-center justify-between gap-3"><Skeleton class="h-3.5 w-16" /><Skeleton class="h-3.5 w-16" /></div>
+            </div>
+            <div class="mt-5 space-y-2.5 border-t border-line pt-4">
+              <Skeleton class="h-4 w-40" />
+              <Skeleton class="h-3.5 w-full" />
+              <Skeleton class="h-3.5 w-5/6" />
+            </div>
+            <Skeleton class="mt-4 h-10 w-full rounded-lg" />
+          </div>
+        </aside>
+      </div>
+    </div>
   </div>
 </template>

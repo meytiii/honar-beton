@@ -10,24 +10,30 @@ const ui = useUiStore()
 const auth = useAuthStore()
 
 const slug = computed(() => String(route.params.slug))
-const { data: specialistData, error } = await useAsyncData(`specialist-${slug.value}`, () => api.getSpecialist(slug.value))
+const { data: specialistData, error, pending } = await useAsyncData(`specialist-${slug.value}`, () => api.getSpecialist(slug.value), {
+  lazy: import.meta.client,
+})
 
-if (error.value || !specialistData.value) {
-  throw createError({ statusCode: 404, statusMessage: 'متخصص مورد نظر پیدا نشد.', fatal: true })
-}
+const notFoundError = () => createError({ statusCode: 404, statusMessage: 'متخصص مورد نظر پیدا نشد.', fatal: true })
+if (!pending.value && (error.value || !specialistData.value)) throw notFoundError()
+watch([pending, error, specialistData], ([p, e, d]) => {
+  if (!p && (e || !d)) showError(notFoundError())
+})
 
-const specialist = computed(() => specialistData.value as PublicSpecialistDetail)
+const specialist = computed(() => specialistData.value as PublicSpecialistDetail | undefined)
 
 usePageSeo({
-  title: `${specialist.value.full_name} — ${SPECIALIST_TYPE_LABEL[specialist.value.specialist_type]}`,
-  description: specialist.value.bio.slice(0, 155),
-  path: `/specialists/${specialist.value.slug}`,
+  title: () =>
+    specialist.value ? `${specialist.value.full_name} — ${SPECIALIST_TYPE_LABEL[specialist.value.specialist_type]}` : '',
+  description: () => specialist.value?.bio.slice(0, 155) ?? '',
+  path: () => `/specialists/${specialist.value?.slug ?? slug.value}`,
 })
 
 // Existing active request for the logged-in user
 const existingActive = ref<ProjectRequest | null>(null)
 async function checkExisting() {
-  if (!auth.isAuthenticated) {
+  const current = specialist.value
+  if (!auth.isAuthenticated || !current) {
     existingActive.value = null
     return
   }
@@ -35,7 +41,7 @@ async function checkExisting() {
     const list = await api.getProjectRequests()
     existingActive.value =
       list.find(
-        (r) => r.specialist.id === specialist.value.id && ['SUBMITTED', 'UNDER_REVIEW', 'PROPOSAL_RECEIVED'].includes(r.status),
+        (r) => r.specialist.id === current.id && ['SUBMITTED', 'UNDER_REVIEW', 'PROPOSAL_RECEIVED'].includes(r.status),
       ) ?? null
   } catch {
     existingActive.value = null
@@ -47,6 +53,9 @@ onMounted(() => {
   if (route.query.request === '1') {
     nextTick(() => document.getElementById('request-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
   }
+})
+watch(specialist, (current) => {
+  if (current) void checkExisting()
 })
 watch(
   () => auth.isAuthenticated,
@@ -131,10 +140,12 @@ async function submit() {
     return
   }
 
+  const current = specialist.value
+  if (!current) return
   submitting.value = true
   try {
     const res = await api.submitProjectRequest({
-      specialist_id: specialist.value.id,
+      specialist_id: current.id,
       project_city: form.project_city,
       property_type: form.property_type,
       operation_type: form.operation_type,
@@ -177,17 +188,21 @@ const cityDropdownOptions = site.cities.map((c) => ({ value: c, label: c }))
 const propertyDropdownOptions = site.propertyTypes.map((t) => ({ value: t, label: t }))
 const operationDropdownOptions = site.operationTypes.map((t) => ({ value: t, label: t }))
 
-const breadcrumbItems = computed(() => [
-  { label: 'خانه', to: '/' },
-  { label: 'پیمانکاران و مهندسان', to: '/specialists' },
-  { label: specialist.value.full_name },
-])
+const breadcrumbItems = computed(() => {
+  const items: { label: string; to?: string }[] = [
+    { label: 'خانه', to: '/' },
+    { label: 'پیمانکاران و مهندسان', to: '/specialists' },
+  ]
+  if (specialist.value) items.push({ label: specialist.value.full_name })
+  return items
+})
 </script>
 
 <template>
   <div class="container-page py-6 lg:py-8">
     <Breadcrumbs :items="breadcrumbItems" />
 
+    <template v-if="specialist">
     <div class="mt-5 grid gap-8 lg:grid-cols-12">
       <!-- Profile -->
       <div class="space-y-6 lg:col-span-7">
@@ -437,6 +452,57 @@ const breadcrumbItems = computed(() => [
           </template>
         </div>
       </aside>
+    </div>
+    </template>
+
+    <div v-else class="mt-5 grid gap-8 lg:grid-cols-12" aria-hidden="true">
+      <div class="space-y-6 lg:col-span-7">
+        <div class="card p-5 sm:p-6">
+          <div class="flex items-start gap-4">
+            <Skeleton class="h-16 w-16 shrink-0 rounded-full" />
+            <div class="flex-1 space-y-2.5">
+              <Skeleton class="h-6 w-48 max-w-full" />
+              <Skeleton class="h-4 w-32" />
+              <div class="flex flex-wrap gap-2 pt-1">
+                <Skeleton class="h-5 w-16 rounded-full" />
+                <Skeleton class="h-5 w-20 rounded-full" />
+              </div>
+            </div>
+          </div>
+          <div class="mt-5 space-y-3">
+            <Skeleton class="h-3.5 w-full" />
+            <Skeleton class="h-3.5 w-11/12" />
+            <Skeleton class="h-3.5 w-3/4" />
+          </div>
+          <div class="mt-5 grid gap-4 border-t border-line pt-4 sm:grid-cols-2">
+            <Skeleton class="h-10 w-full" />
+            <Skeleton class="h-10 w-full" />
+          </div>
+        </div>
+        <div class="grid gap-4 sm:grid-cols-2">
+          <Skeleton class="aspect-[16/10] w-full rounded-xl" />
+          <Skeleton class="aspect-[16/10] w-full rounded-xl" />
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="card p-5 sm:p-6">
+          <Skeleton class="h-5 w-44 max-w-full" />
+          <div class="mt-4 space-y-2.5">
+            <Skeleton class="h-3.5 w-full" />
+            <Skeleton class="h-3.5 w-5/6" />
+          </div>
+          <div class="mt-5 space-y-4">
+            <Skeleton class="h-10 w-full rounded-lg" />
+            <Skeleton class="h-10 w-full rounded-lg" />
+            <div class="grid grid-cols-2 gap-3">
+              <Skeleton class="h-10 rounded-lg" />
+              <Skeleton class="h-10 rounded-lg" />
+            </div>
+            <Skeleton class="h-20 w-full rounded-lg" />
+            <Skeleton class="h-12 w-full rounded-lg" />
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </template>
