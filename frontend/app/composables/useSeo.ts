@@ -2,7 +2,7 @@ import { unref, type MaybeRefOrGetter } from 'vue'
 
 type SeoText = MaybeRefOrGetter<string | undefined>
 
-/** Builds canonical + social meta for a page. Titles get "| هنربتن" from app titleTemplate. */
+/** Builds canonical + social meta for a page. Titles get "هنر بتن | Honare Beton | " prefix from app titleTemplate. */
 export function usePageSeo(opts: {
   title: MaybeRefOrGetter<string>
   description: MaybeRefOrGetter<string>

@@ -191,7 +191,17 @@ function goQuotes() {
                         کد کالا: <bdi class="tabular">{{ item.sku }}</bdi>
                       </p>
                     </div>
+                    <HoldConfirmButton
+                      v-if="item.is_quote"
+                      label="حذف (نگه دارید)"
+                      busy-label="در حال حذف..."
+                      :loading="busyId === item.id"
+                      size="sm"
+                      :aria-label="`حذف قلم استعلامی ${item.product_name} از سبد (نگه دارید)`"
+                      @confirm="removeItem(item)"
+                    />
                     <button
+                      v-else
                       type="button"
                       class="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-ink-3 transition-colors hover:bg-danger-bg hover:text-danger"
                       :aria-label="`حذف ${item.product_name} از سبد`"

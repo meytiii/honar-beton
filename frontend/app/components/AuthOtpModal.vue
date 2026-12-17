@@ -16,7 +16,7 @@ const mockCodeHint = computed(() => isMockMode())
 
 let resendTimer: ReturnType<typeof setInterval> | null = null
 const phoneInput = ref<HTMLInputElement | null>(null)
-const codeInput = ref<HTMLInputElement | null>(null)
+const otpInput = ref<{ focusFirst: () => void; focusLast: () => void; celebrate: () => Promise<void>; reset: (refocus?: boolean) => void } | null>(null)
 
 function startResendTimer(seconds: number) {
   if (resendTimer) clearInterval(resendTimer)
@@ -56,6 +56,7 @@ watch(
 )
 
 async function sendCode() {
+  if (loading.value) return
   error.value = ''
   const normalized = normalizePhoneInput(phone.value)
   if (!isValidIranMobile(normalized)) {
@@ -67,9 +68,14 @@ async function sendCode() {
   loading.value = true
   try {
     const res = await auth.requestOtp(normalized)
+    const wasCodeStep = step.value === 'code'
     step.value = 'code'
+    code.value = ''
     startResendTimer(res.resend_after || 120)
-    nextTick(() => codeInput.value?.focus())
+    nextTick(() => {
+      if (wasCodeStep) otpInput.value?.reset(true)
+      else otpInput.value?.focusFirst()
+    })
   } catch (e) {
     error.value = errorMessage(e, 'ارسال کد تأیید ناموفق بود. لطفاً دوباره تلاش کنید.')
   } finally {
@@ -78,27 +84,32 @@ async function sendCode() {
 }
 
 async function verify() {
+  if (loading.value) return
   error.value = ''
   const cleanCode = toEnDigits(code.value).replace(/\D/g, '')
   if (cleanCode.length !== 5) {
     error.value = 'کد تأیید ۵ رقمی را وارد کنید.'
-    codeInput.value?.focus()
+    otpInput.value?.focusFirst()
     return
   }
   loading.value = true
   try {
     await auth.verifyOtp(phone.value, cleanCode)
+    await otpInput.value?.celebrate()
+    await new Promise((resolve) => setTimeout(resolve, 450))
+    if (!ui.authOpen) return
     await ui.runPendingAuthAction()
     ui.toast('ورود با موفقیت انجام شد.', 'success')
   } catch (e) {
     error.value = errorMessage(e, 'کد تأیید نامعتبر است.')
-    codeInput.value?.focus()
+    otpInput.value?.focusFirst()
   } finally {
     loading.value = false
   }
 }
 
 function backToPhone() {
+  if (loading.value) return
   step.value = 'phone'
   code.value = ''
   error.value = ''
@@ -110,11 +121,8 @@ function backToPhone() {
   nextTick(() => phoneInput.value?.focus())
 }
 
-function onCodeInput(e: Event) {
-  const target = e.target as HTMLInputElement
-  code.value = toEnDigits(target.value).replace(/\D/g, '').slice(0, 5)
-  target.value = code.value
-  if (code.value.length === 5 && !loading.value) void verify()
+function onCodeChange() {
+  if (error.value) error.value = ''
 }
 
 onBeforeUnmount(() => {
@@ -160,26 +168,24 @@ onBeforeUnmount(() => {
         حالت نمایشی: کد تأیید <bdi class="tabular font-bold">۱۲۳۴۵</bdi> است.
       </div>
       <div>
-        <label for="otp-code" class="label">کد تأیید</label>
-        <input
+        <span id="otp-code-label" class="label cursor-pointer" @click="otpInput?.focusFirst()">کد تأیید</span>
+        <OtpInput
           id="otp-code"
-          ref="codeInput"
-          :value="code"
-          type="text"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          dir="ltr"
-          maxlength="5"
-          placeholder="-----"
-          class="input input-ltr tabular text-center text-xl tracking-[0.4em]"
-          :aria-invalid="error ? 'true' : undefined"
-          aria-describedby="otp-code-error"
-          @input="onCodeInput"
+          ref="otpInput"
+          v-model="code"
+          :length="5"
+          :invalid="!!error"
+          :checking="loading"
+          :disabled="loading"
+          aria-labelledby="otp-code-label"
+          :aria-describedby="error ? 'otp-code-error' : undefined"
+          @update:model-value="onCodeChange"
+          @complete="verify"
         />
         <p v-if="error" id="otp-code-error" class="field-error" role="alert">{{ error }}</p>
       </div>
       <div class="flex items-center justify-between gap-3 text-[13px]">
-        <button type="button" class="inline-flex items-center gap-1.5 font-medium text-brand hover:text-brand-hover" @click="backToPhone">
+        <button type="button" class="inline-flex items-center gap-1.5 font-medium text-brand hover:text-brand-hover disabled:opacity-55" :disabled="loading" @click="backToPhone">
           <ArrowRight :size="15" :stroke-width="1.75" aria-hidden="true" />
           تغییر شماره
         </button>

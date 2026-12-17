@@ -182,25 +182,33 @@ async function submitMockProposal() {
             <div v-if="request.status === 'PROPOSAL_RECEIVED'" class="mt-5 border-t border-line pt-4">
               <template v-if="!confirmDecision">
                 <p class="text-sm leading-7 text-ink-2">این پیشنهاد را می‌پذیرید یا رد می‌کنید؟ تصمیم شما قطعی است و پس از آن قابل تغییر نیست.</p>
-                <div class="mt-3 flex flex-wrap gap-2.5">
-                  <button type="button" class="btn btn-primary" @click="confirmDecision = 'SELECT'">
+                <div class="mt-3 flex flex-wrap items-center gap-2.5">
+                  <button type="button" class="btn btn-primary" :disabled="deciding" @click="confirmDecision = 'SELECT'">
                     <Check :size="17" :stroke-width="1.75" aria-hidden="true" />
                     انتخاب این پیشنهاد
                   </button>
-                  <button type="button" class="btn btn-outline" @click="confirmDecision = 'REJECT'">
-                    <X :size="17" :stroke-width="1.75" aria-hidden="true" />
-                    رد پیشنهاد
-                  </button>
+                  <HoldConfirmButton
+                    label="رد پیشنهاد (نگه دارید)"
+                    busy-label="در حال رد..."
+                    :loading="deciding"
+                    size="md"
+                    aria-label="رد پیشنهاد پیمانکار (نگه دارید)"
+                    @confirm="decide('REJECT')"
+                  >
+                    <template #icon>
+                      <X :size="16" :stroke-width="1.75" class="shrink-0" />
+                    </template>
+                  </HoldConfirmButton>
                 </div>
               </template>
-              <div v-else class="rounded-xl border px-4 py-4" :class="confirmDecision === 'SELECT' ? 'border-brand bg-brand-tint/60' : 'border-line bg-canvas'">
+              <div v-else class="rounded-xl border border-brand bg-brand-tint/60 px-4 py-4">
                 <p class="text-sm font-medium leading-7 text-ink">
-                  {{ confirmDecision === 'SELECT' ? 'از انتخاب این پیشنهاد مطمئن هستید؟' : 'از رد کردن این پیشنهاد مطمئن هستید؟' }}
+                  از انتخاب این پیشنهاد مطمئن هستید؟
                 </p>
                 <div class="mt-3 flex flex-wrap gap-2.5">
-                  <button type="button" class="btn" :class="confirmDecision === 'SELECT' ? 'btn-primary' : 'btn-dark'" :disabled="deciding" @click="decide(confirmDecision)">
+                  <button type="button" class="btn btn-primary" :disabled="deciding" @click="decide('SELECT')">
                     <Loader2 v-if="deciding" :size="17" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-                    {{ confirmDecision === 'SELECT' ? 'بله، انتخاب کن' : 'بله، رد کن' }}
+                    بله، انتخاب کن
                   </button>
                   <button type="button" class="btn btn-ghost" :disabled="deciding" @click="confirmDecision = null">انصراف</button>
                 </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, AlertCircle, FileSignature, CreditCard, Check, Download, Trash2, Truck, UserRound, History } from 'lucide-vue-next'
+import { Loader2, AlertCircle, FileSignature, CreditCard, Check, Download, Truck, UserRound, History } from 'lucide-vue-next'
 import type { OrderDetail, OrderItem } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage, isApiError } from '~/services/errors'
@@ -404,17 +404,16 @@ const isMock = computed(() => isMockMode())
                     <span v-if="isQuoteExpired(item)" class="badge border border-danger-line bg-danger-bg text-danger">اعتبار قیمت تمام شده</span>
                     <CountdownTimer v-else :expires-at="item.quote_expires_at" prefix="اعتبار قیمت" @expired="load(true)" />
                   </div>
-                  <button
-                    v-if="isQuoteExpired(item) && canRemoveExpired"
-                    type="button"
-                    class="btn btn-danger-ghost btn-sm mt-2 -ms-2"
-                    :disabled="actionLoading === `remove-${item.id}`"
-                    @click="removeExpired(item)"
-                  >
-                    <Loader2 v-if="actionLoading === `remove-${item.id}`" :size="15" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-                    <Trash2 v-else :size="15" :stroke-width="1.75" aria-hidden="true" />
-                    حذف قلم منقضی‌شده
-                  </button>
+                  <div v-if="isQuoteExpired(item) && canRemoveExpired" class="mt-2">
+                    <HoldConfirmButton
+                      label="حذف قلم منقضی‌شده (نگه دارید)"
+                      busy-label="در حال حذف..."
+                      :loading="actionLoading === `remove-${item.id}`"
+                      size="sm"
+                      :aria-label="`حذف ${item.product_name_snapshot} از سفارش (نگه دارید)`"
+                      @confirm="removeExpired(item)"
+                    />
+                  </div>
                 </div>
                 <p class="tabular shrink-0 text-sm font-bold text-ink">{{ formatToman(item.line_total) }}</p>
               </li>

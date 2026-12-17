@@ -79,6 +79,10 @@
   --color-border-subtle: var(--color-line-strong);
   --color-border-focus: var(--color-brand);
   --color-brand-red: var(--color-brand);
+  --color-brand-red-soft: var(--color-brand-tint);
+  --color-accent-orange: var(--color-amber);
+  --color-accent-orange-soft: var(--color-warning-bg);
+  --color-brand-success: var(--color-success);
   --color-surface-soft: var(--color-canvas);
   --color-surface-warm: var(--color-brand-tint);
   --color-text-primary: var(--color-ink);

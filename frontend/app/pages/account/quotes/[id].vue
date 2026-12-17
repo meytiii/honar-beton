@@ -206,16 +206,24 @@ async function submitMockResponse() {
               در انتظار اعلام قیمت توسط کارشناسان هنربتن
             </div>
 
-            <div v-else-if="item.status === 'QUOTED'" class="flex flex-wrap gap-2.5">
+            <div v-else-if="item.status === 'QUOTED'" class="flex flex-wrap items-center gap-2.5">
               <button type="button" class="btn btn-primary" :disabled="busyItem === item.id" @click="decide(item, 'ACCEPT')">
                 <Loader2 v-if="busyItem === item.id" :size="17" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
                 <Check v-else :size="17" :stroke-width="1.75" aria-hidden="true" />
                 پذیرش قیمت و افزودن به سبد
               </button>
-              <button type="button" class="btn btn-outline" :disabled="busyItem === item.id" @click="decide(item, 'REJECT')">
-                <X :size="17" :stroke-width="1.75" aria-hidden="true" />
-                رد کردن
-              </button>
+              <HoldConfirmButton
+                label="رد قیمت (نگه دارید)"
+                busy-label="در حال رد..."
+                :loading="busyItem === item.id"
+                size="md"
+                :aria-label="`رد قیمت ${item.product_name} (نگه دارید)`"
+                @confirm="decide(item, 'REJECT')"
+              >
+                <template #icon>
+                  <X :size="16" :stroke-width="1.75" class="shrink-0" />
+                </template>
+              </HoldConfirmButton>
             </div>
 
             <div v-else-if="item.status === 'ACCEPTED'" class="flex flex-wrap items-center justify-between gap-3">

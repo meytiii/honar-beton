@@ -26,7 +26,7 @@ export default defineNuxtConfig({
     pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'fa', dir: 'rtl' },
-      titleTemplate: '%s | هنربتن',
+      titleTemplate: 'هنر بتن | Honare Beton | %s',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1' },
