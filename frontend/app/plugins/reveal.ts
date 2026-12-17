@@ -48,11 +48,9 @@ export default defineNuxtPlugin((nuxtApp) => {
     const ready: { el: HTMLElement; rect: DOMRect }[] = []
 
     for (const el of pendingElements) {
-      if (!el.isConnected) {
-        pendingElements.delete(el)
-        sharedObserver?.unobserve(el)
-        continue
-      }
+      // Route transitions can mount nodes before they are attached to the document;
+      // keep them pending so they reveal once connected (unmounted hook cleans up).
+      if (!el.isConnected) continue
       const rect = el.getBoundingClientRect()
       if (rect.top <= thresholdY) {
         ready.push({ el, rect })
