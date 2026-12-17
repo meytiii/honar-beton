@@ -241,10 +241,7 @@ const isMock = computed(() => isMockMode())
   <div>
     <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'سفارش‌های من', to: '/account/orders' }, { label: orderNumber }]" />
 
-    <div v-if="loading" class="flex items-center justify-center gap-2 py-20 text-sm text-ink-2">
-      <Loader2 :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-      در حال بارگذاری سفارش
-    </div>
+    <SkeletonDetail v-if="loading" />
 
     <div v-else-if="error && !order" class="card mt-5 p-5">
       <p class="text-sm text-danger" role="alert">{{ error }}</p>

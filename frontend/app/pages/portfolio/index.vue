@@ -33,10 +33,11 @@ const query = computed<api.PortfolioQuery>(() => ({
   search: flatQuery.value.search,
 }))
 
-const { data: all } = await useAsyncData('portfolio-all', () => api.getPortfolio(), { default: () => [] })
+const { data: all } = await useAsyncData('portfolio-all', () => api.getPortfolio(), { default: () => [], lazy: import.meta.client })
 const { data: projects, pending } = await useAsyncData('portfolio-list', () => api.getPortfolio(query.value), {
   watch: [query],
   default: () => [],
+  lazy: import.meta.client,
 })
 
 const searchInput = ref(flatQuery.value.search ?? '')
@@ -153,11 +154,11 @@ function clearFilters() {
 
     <div v-if="pending && !(projects?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       <div v-for="n in 6" :key="n" class="card overflow-hidden">
-        <div class="aspect-[16/10] bg-muted" />
+        <div class="aspect-[16/10] skeleton-shimmer" />
         <div class="space-y-2.5 p-4">
-          <div class="h-4 w-2/3 rounded bg-muted" />
-          <div class="h-3 w-1/3 rounded bg-muted" />
-          <div class="h-3 w-full rounded bg-muted" />
+          <div class="h-4 w-2/3 rounded skeleton-shimmer" />
+          <div class="h-3 w-1/3 rounded skeleton-shimmer" />
+          <div class="h-3 w-full rounded skeleton-shimmer" />
         </div>
       </div>
     </div>

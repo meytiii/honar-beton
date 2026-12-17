@@ -36,11 +36,13 @@ const specialistQuery = computed<api.SpecialistQuery>(() => ({
 
 const { data: categories } = await useAsyncData('specialist-categories', () => api.getSpecialistCategories(), {
   default: () => [] as SpecialistCategoryTree[],
+  lazy: import.meta.client,
 })
 
 const { data: specialists, pending } = await useAsyncData('specialists-list', () => api.getSpecialists(specialistQuery.value), {
   watch: [specialistQuery],
   default: () => [],
+  lazy: import.meta.client,
 })
 
 const searchInput = ref(flatQuery.value.search ?? '')
@@ -169,15 +171,15 @@ const cityDropdownOptions = [
     <div v-if="pending && !(specialists?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
       <div v-for="n in 6" :key="n" class="card p-5">
         <div class="flex items-center gap-3">
-          <div class="h-12 w-12 rounded-full bg-muted" />
+          <div class="h-12 w-12 rounded-full skeleton-shimmer" />
           <div class="flex-1 space-y-2">
-            <div class="h-4 w-2/3 rounded bg-muted" />
-            <div class="h-3 w-1/3 rounded bg-muted" />
+            <div class="h-4 w-2/3 rounded skeleton-shimmer" />
+            <div class="h-3 w-1/3 rounded skeleton-shimmer" />
           </div>
         </div>
-        <div class="mt-4 h-3 w-full rounded bg-muted" />
-        <div class="mt-2 h-3 w-4/5 rounded bg-muted" />
-        <div class="mt-5 h-9 w-full rounded-lg bg-muted" />
+        <div class="mt-4 h-3 w-full rounded skeleton-shimmer" />
+        <div class="mt-2 h-3 w-4/5 rounded skeleton-shimmer" />
+        <div class="mt-5 h-9 w-full rounded-lg skeleton-shimmer" />
       </div>
     </div>
 

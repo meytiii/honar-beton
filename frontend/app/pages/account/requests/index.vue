@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, ChevronLeft } from 'lucide-vue-next'
+import { ChevronLeft } from 'lucide-vue-next'
 import type { ProjectRequest } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage } from '~/services/errors'
@@ -35,10 +35,7 @@ onMounted(load)
       <NuxtLink to="/specialists" class="btn btn-outline btn-sm">مشاهده پیمانکاران</NuxtLink>
     </div>
 
-    <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-ink-2">
-      <Loader2 :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-      در حال بارگذاری درخواست‌ها
-    </div>
+    <SkeletonCards v-if="loading" :count="3" />
 
     <div v-else-if="error" class="card mt-5 p-5">
       <p class="text-sm text-danger" role="alert">{{ error }}</p>

@@ -121,9 +121,35 @@ const profileIncomplete = computed(() => !auth.user?.full_name || !auth.user?.na
       <button type="button" class="btn btn-primary mt-5" @click="ui.openAuth()">ورود / ثبت‌نام با پیامک</button>
     </div>
 
-    <div v-else-if="cart.loading && !cart.cart" class="flex items-center justify-center gap-2 py-20 text-sm text-ink-2">
-      <Loader2 :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-      در حال بارگذاری سبد خرید
+    <div v-else-if="cart.loading && !cart.cart" class="mt-6 grid gap-6 lg:grid-cols-12" aria-hidden="true">
+      <div class="space-y-6 lg:col-span-7">
+        <div class="card p-5">
+          <Skeleton class="h-4 w-28" />
+          <div class="mt-4 grid gap-3 sm:grid-cols-2">
+            <Skeleton class="h-20 rounded-xl" />
+            <Skeleton class="h-20 rounded-xl" />
+          </div>
+        </div>
+        <div class="card p-5">
+          <Skeleton class="h-4 w-28" />
+          <div class="mt-4 space-y-3">
+            <Skeleton class="h-10 w-full rounded-lg" />
+            <Skeleton class="h-10 w-full rounded-lg" />
+            <Skeleton class="h-10 w-2/3 rounded-lg" />
+          </div>
+        </div>
+      </div>
+      <div class="lg:col-span-5">
+        <div class="card p-5">
+          <Skeleton class="h-4 w-24" />
+          <div class="mt-4 space-y-3">
+            <Skeleton class="h-3.5 w-full" />
+            <Skeleton class="h-3.5 w-5/6" />
+            <Skeleton class="h-3.5 w-2/3" />
+          </div>
+          <Skeleton class="mt-5 h-10 w-full rounded-lg" />
+        </div>
+      </div>
     </div>
 
     <div v-else-if="!cart.cart || !cart.items.length" class="card mx-auto mt-6 max-w-md px-6 py-12 text-center">

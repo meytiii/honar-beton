@@ -22,10 +22,14 @@ usePageSeo({
   path: '/',
 })
 
-const { data } = await useAsyncData('home-data', async () => {
-  const [categories, portfolio, products] = await Promise.all([api.getCategories(), api.getPortfolio(), api.getProducts()])
-  return { categories, portfolio, products }
-})
+const { data, pending } = await useAsyncData(
+  'home-data',
+  async () => {
+    const [categories, portfolio, products] = await Promise.all([api.getCategories(), api.getPortfolio(), api.getProducts()])
+    return { categories, portfolio, products }
+  },
+  { lazy: import.meta.client },
+)
 
 const pathwayIcons: Record<string, unknown> = {
   'hard-hat': HardHat,
@@ -248,7 +252,12 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
         </div>
 
         <div class="lg:col-span-8">
-          <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div v-if="pending && !featuredPortfolio.length" class="grid grid-cols-3 gap-2.5 sm:gap-4" aria-hidden="true">
+            <div v-for="n in 3" :key="n" class="aspect-[4/3] overflow-hidden rounded-xl border border-line">
+              <Skeleton class="h-full w-full rounded-none" />
+            </div>
+          </div>
+          <div v-else class="grid grid-cols-3 gap-2.5 sm:gap-4">
             <NuxtLink
               v-for="project in featuredPortfolio"
               :key="project.id"
@@ -292,7 +301,16 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
         </NuxtLink>
       </div>
       <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-        <CategoryTile v-for="cat in data?.categories ?? []" :key="cat.id" v-reveal="{ variant: 'card' }" :category="cat" :count="categoryCounts[cat.slug]" />
+        <template v-if="pending && !(data?.categories?.length)">
+          <div v-for="n in 6" :key="n" class="card flex flex-col items-center rounded-xl p-4" aria-hidden="true">
+            <Skeleton class="h-24 w-24 rounded-xl sm:h-28 sm:w-28" />
+            <Skeleton class="mt-2 h-4 w-20" />
+            <Skeleton class="mt-3 h-6 w-24 rounded-full" />
+          </div>
+        </template>
+        <template v-else>
+          <CategoryTile v-for="cat in data?.categories ?? []" :key="cat.id" v-reveal="{ variant: 'card' }" :category="cat" :count="categoryCounts[cat.slug]" />
+        </template>
       </div>
     </section>
 

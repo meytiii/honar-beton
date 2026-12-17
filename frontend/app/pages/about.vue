@@ -9,7 +9,10 @@ usePageSeo({
   path: '/about',
 })
 
-const { data: services } = await useAsyncData('about-services', () => api.getTeamServices(), { default: () => [] })
+const { data: services, pending } = await useAsyncData('about-services', () => api.getTeamServices(), {
+  default: () => [],
+  lazy: import.meta.client,
+})
 
 const values = [
   { icon: Users, title: 'شبکه‌ای از متخصصان و تأمین‌کنندگان', description: 'دسترسی به مهندسان، پیمانکاران و تأمین‌کنندگان مصالح در یک مسیر واحد' },
@@ -60,6 +63,16 @@ const values = [
       <h2 id="about-services-title" class="text-2xl font-bold text-ink">خدمات هنربتن</h2>
       <p class="mt-1.5 text-sm text-ink-2">خدماتی که تیم اجرایی هنربتن برای پروژه‌های ساختمانی ارائه می‌دهد</p>
       <div class="mt-5 grid gap-4 md:grid-cols-3">
+        <template v-if="pending && !services.length">
+          <div v-for="n in 3" :key="n" class="card p-5" aria-hidden="true">
+            <Skeleton class="mb-4 aspect-[4/3] w-full rounded-xl" />
+            <Skeleton class="h-5 w-1/2" />
+            <Skeleton class="mt-3 h-3.5 w-full" />
+            <Skeleton class="mt-2 h-3.5 w-4/5" />
+            <Skeleton class="mt-4 h-3.5 w-2/3" />
+          </div>
+        </template>
+        <template v-else>
         <article v-for="s in services" :key="s.id" v-reveal="{ variant: 'card' }" class="card flex flex-col p-5">
           <div v-if="s.media_keys?.length" class="mb-4 aspect-[4/3] w-full overflow-hidden rounded-xl bg-canvas">
             <SmartImage
@@ -86,6 +99,7 @@ const values = [
           </ul>
           <NuxtLink :to="{ path: '/project-request', query: { service_type: s.title } }" class="btn btn-outline btn-sm mt-5 self-start">ثبت درخواست {{ s.title }}</NuxtLink>
         </article>
+        </template>
       </div>
     </section>
 

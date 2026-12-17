@@ -68,10 +68,7 @@ async function markOne(n: Notification) {
       </button>
     </div>
 
-    <div v-if="loading" class="flex items-center justify-center gap-2 py-16 text-sm text-ink-2">
-      <Loader2 :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-      در حال بارگذاری اعلان‌ها
-    </div>
+    <SkeletonCards v-if="loading" :count="4" />
 
     <div v-else-if="error" class="card mt-5 p-5">
       <p class="text-sm text-danger" role="alert">{{ error }}</p>

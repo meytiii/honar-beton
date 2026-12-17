@@ -126,7 +126,8 @@
   * Card rest: `0 2px 10px -2px rgba(15,41,58,.06)` (`--shadow-card`)
   * Card hover: `0 12px 24px -6px rgba(15,41,58,.12)` (`--shadow-card-hover`)
   * Drawer: `-12px 0 40px rgba(15,41,58,.18)` (`--shadow-sheet`)
-* **Motion:** one easing `cubic-bezier(0.22, 1, 0.36, 1)`; hover/press 150ms; menus/sheets 160–260ms; no looping animations, no hover scale on cards bigger than ~2%, respect `prefers-reduced-motion`. Transitions target colors/opacity/transform only (never `transition-all`).
+* **Motion:** one easing `cubic-bezier(0.22, 1, 0.36, 1)`; hover/press 150ms; menus/sheets 160–260ms; no looping animations (the skeleton shimmer is the only exception), no hover scale on cards bigger than ~2%, respect `prefers-reduced-motion`. Transitions target colors/opacity/transform only (never `transition-all`).
+* **Loading skeletons:** data-driven pages render layout-matched placeholders while loading — shared `<Skeleton>` primitive (`components/ui/Skeleton.vue`, `.skeleton-shimmer`) plus composite `SkeletonCards` and `SkeletonDetail` for account lists/detail pages. Client-side navigation uses `lazy: import.meta.client` so skeletons show during route changes while SSR still awaits data for SEO. No centered spinner for page-level loading.
 
 ---
 
@@ -147,7 +148,7 @@
 6. **Founder banner:** dark petrol with blueprint grid: «درباره مهندس مهدی صبوری», bio paragraph, CTA «آشنایی بیشتر با هنربتن» → `/about`, three value rows (not cards), bottom strip: «با ما، ساختن ساده‌تر است» + CTA «ثبت درخواست پروژه».
 
 ### Catalog & Product
-* **`/products`:** breadcrumbs, title «محصولات و مصالح ساختمانی», sidebar filters (desktop sticky) / `<details>` (mobile): category tree, pricing type (همه / قیمت ثابت / استعلام قیمت), dynamic attributes from `GET /catalog/categories/{slug}/filters/`. URL query is the single source of truth (`category`, `pricing_type`, `search`, `attr_{code}`); active filter chips; search; client-side sort (جدیدترین/ارزان‌ترین/گران‌ترین/نام). Cards: 4:3 image (placeholder when no media), quote/in-stock badge, category, title, MOQ/unit, price or «قیمت پس از استعلام», CTA «مشاهده و خرید» / «استعلام قیمت» to detail. Loading skeletons are static (no shimmer loop). Empty state with clear filters.
+* **`/products`:** breadcrumbs, title «محصولات و مصالح ساختمانی», sidebar filters (desktop sticky) / `<details>` (mobile): category tree, pricing type (همه / قیمت ثابت / استعلام قیمت), dynamic attributes from `GET /catalog/categories/{slug}/filters/`. URL query is the single source of truth (`category`, `pricing_type`, `search`, `attr_{code}`); active filter chips; search; client-side sort (جدیدترین/ارزان‌ترین/گران‌ترین/نام). Cards: 4:3 image (placeholder when no media), quote/in-stock badge, category, title, MOQ/unit, price or «قیمت پس از استعلام», CTA «مشاهده و خرید» / «استعلام قیمت» to detail. Loading skeletons mirror the card grid (`.skeleton-shimmer`). Empty state with clear filters.
 * **`/products/{slug}`:** breadcrumbs, gallery (placeholder with note), category link, title, description, price card (fixed: price per unit; quote: amber «قیمت این محصول نیازمند استعلام است»), variant selector when >1 variant, quantity stepper (step = `package_step`, initialized to MOQ or step) with live rounding notice («مقدار شما بر اساس حداقل سفارش و ضریب بسته‌بندی به X گرد می‌شود»), fixed: stock status, estimated total, «افزودن به سبد خرید» (guests → OTP modal then action continues); quote: inline guest-friendly quote form (qty is the stepper value, optional note, guest name + mobile when not logged in) → success panel with tracking code and «مشاهده استعلام» / «ورود و پیگیری استعلام». Specs table (labels from category filter definitions), related products (3). Product JSON-LD.
 
 ### Cart & Checkout

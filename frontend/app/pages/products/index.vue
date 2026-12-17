@@ -38,12 +38,13 @@ const productQuery = computed<api.ProductQuery>(() => {
 
 const { data: categories } = await useAsyncData('catalog-categories', () => api.getCategories(), {
   default: () => [] as CategoryTree[],
+  lazy: import.meta.client,
 })
 
 const { data: filters } = await useAsyncData(
   'category-filters',
   () => (flatQuery.value.category ? api.getCategoryFilters(flatQuery.value.category) : Promise.resolve([])),
-  { watch: [() => flatQuery.value.category], default: () => [] },
+  { watch: [() => flatQuery.value.category], default: () => [], lazy: import.meta.client },
 )
 
 const { data: products, pending } = await useAsyncData(
@@ -59,7 +60,7 @@ const { data: products, pending } = await useAsyncData(
     const pool = await api.getProducts(rest)
     return fuzzySearch(pool, q, productSearchFields, pool.length)
   },
-  { watch: [productQuery], default: () => [] },
+  { watch: [productQuery], default: () => [], lazy: import.meta.client },
 )
 
 const searchInput = ref(flatQuery.value.search ?? '')
@@ -248,15 +249,15 @@ const hasAnyFilter = computed(() => Boolean(flatQuery.value.category || flatQuer
           </button>
         </div>
 
-        <!-- Loading (static skeleton, no looping shimmer) -->
+        <!-- Loading skeleton -->
         <div v-if="pending && !sorted.length" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
           <div v-for="n in 6" :key="n" class="card overflow-hidden">
-            <div class="aspect-[4/3] bg-muted" />
+            <div class="aspect-[4/3] skeleton-shimmer" />
             <div class="space-y-2.5 p-4">
-              <div class="h-3 w-20 rounded bg-muted" />
-              <div class="h-4 w-3/4 rounded bg-muted" />
-              <div class="h-4 w-1/2 rounded bg-muted" />
-              <div class="mt-4 h-9 w-full rounded-lg bg-muted" />
+              <div class="h-3 w-20 rounded skeleton-shimmer" />
+              <div class="h-4 w-3/4 rounded skeleton-shimmer" />
+              <div class="h-4 w-1/2 rounded skeleton-shimmer" />
+              <div class="mt-4 h-9 w-full rounded-lg skeleton-shimmer" />
             </div>
           </div>
         </div>

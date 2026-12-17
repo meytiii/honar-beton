@@ -98,10 +98,7 @@ async function submitMockProposal() {
   <div>
     <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'درخواست‌های پروژه', to: '/account/requests' }, { label: request?.tracking_code ?? requestId }]" />
 
-    <div v-if="loading" class="flex items-center justify-center gap-2 py-20 text-sm text-ink-2">
-      <Loader2 :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-      در حال بارگذاری درخواست
-    </div>
+    <SkeletonDetail v-if="loading" />
 
     <div v-else-if="error && !request" class="card mt-5 p-5">
       <p class="text-sm text-danger" role="alert">{{ error }}</p>
