@@ -21,18 +21,7 @@ const activeResult = ref(-1)
 const mobileOpen = ref(false)
 const mobileSearch = ref('')
 
-const liveResults = computed(() =>
-  fuzzySearch(
-    catalog.value,
-    search.value,
-    (p) => ({
-      primary: p.name,
-      secondary: `${p.category?.name ?? ''} ${p.variants.map((v) => v.sku).join(' ')}`,
-      body: p.description,
-    }),
-    5,
-  ),
-)
+const liveResults = computed(() => fuzzySearch(catalog.value, search.value, productSearchFields, 5))
 
 function resultImage(p: PublicProduct) {
   const media = p.media.find((m) => m.is_primary) ?? p.media[0]

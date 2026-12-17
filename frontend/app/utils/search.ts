@@ -72,6 +72,20 @@ export interface FuzzyFields {
   body?: string
 }
 
+/** Searchable fields for a catalog product. */
+export function productSearchFields(product: {
+  name: string
+  description: string
+  category?: { name?: string }
+  variants?: { sku: string }[]
+}): FuzzyFields {
+  return {
+    primary: product.name,
+    secondary: `${product.category?.name ?? ''} ${(product.variants ?? []).map((v) => v.sku).join(' ')}`,
+    body: product.description,
+  }
+}
+
 /** Ranks items by fuzzy match over primary/secondary/body text and returns the closest `limit`. */
 export function fuzzySearch<T>(
   items: T[],

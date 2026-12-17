@@ -48,7 +48,17 @@ const { data: filters } = await useAsyncData(
 
 const { data: products, pending } = await useAsyncData(
   'products-list',
-  () => api.getProducts(productQuery.value),
+  async () => {
+    const query = productQuery.value
+    const list = await api.getProducts(query)
+    const q = query.search?.trim()
+    if (!q || list.length) return list
+    // Server search is substring-based; fall back to fuzzy matching over the filtered catalog.
+    const rest = { ...query }
+    delete rest.search
+    const pool = await api.getProducts(rest)
+    return fuzzySearch(pool, q, productSearchFields, pool.length)
+  },
   { watch: [productQuery], default: () => [] },
 )
 
