@@ -81,7 +81,7 @@ const hasExpiredItems = computed(() => (order.value?.items ?? []).some(isQuoteEx
 const canRemoveExpired = computed(
   () => !!order.value && ['AWAITING_SHIPPING_QUOTE', 'AWAITING_CONTRACT_ACCEPTANCE'].includes(order.value.status),
 )
-const profileIncomplete = computed(() => !auth.user?.full_name || !auth.user?.national_id)
+const profileIncomplete = computed(() => !auth.user?.full_name)
 
 const actionLoading = ref('')
 async function removeExpired(item: OrderItem) {
@@ -224,14 +224,12 @@ async function applyMockShipping() {
 const addressText = computed(() => {
   const a = order.value?.shipping_address
   if (!a) return ''
-  return [a.Province ?? a.province, a.City ?? a.city, a.Street ?? a.street, a.PostalCode ?? a.postal_code].filter(Boolean).join('، ')
+  return [a.Province, a.City, a.Street, a.PostalCode].filter(Boolean).join('، ')
 })
 const receiverText = computed(() => {
   const a = order.value?.shipping_address
   if (!a) return ''
-  const name = a.ReceiverName ?? a.receiver_name
-  const phone = a.ReceiverPhone ?? a.receiver_phone
-  return [name, phone ? displayPhone(String(phone)) : ''].filter(Boolean).join(' — ')
+  return [a.ReceiverName, a.ReceiverPhone ? displayPhone(a.ReceiverPhone) : ''].filter(Boolean).join(' — ')
 })
 
 const isMock = computed(() => isMockMode())
@@ -345,7 +343,7 @@ const isMock = computed(() => isMockMode())
             <div v-if="profileIncomplete" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning">
               <span class="flex items-start gap-2">
                 <UserRound :size="17" :stroke-width="1.75" class="mt-0.5 shrink-0" aria-hidden="true" />
-                برای تنظیم قرارداد، نام و نام خانوادگی و کد ملی خود را در پروفایل تکمیل کنید.
+                برای تنظیم قرارداد، نام و نام خانوادگی خود را در پروفایل تکمیل کنید.
               </span>
               <NuxtLink to="/account" class="btn btn-outline btn-sm shrink-0">تکمیل پروفایل</NuxtLink>
             </div>

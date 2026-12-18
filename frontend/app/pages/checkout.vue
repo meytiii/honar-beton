@@ -104,7 +104,7 @@ async function confirmPriceChanges() {
   await submitOrder()
 }
 
-const profileIncomplete = computed(() => !auth.user?.full_name || !auth.user?.national_id)
+const profileIncomplete = computed(() => !auth.user?.full_name)
 </script>
 
 <template>
@@ -276,7 +276,7 @@ const profileIncomplete = computed(() => !auth.user?.full_name || !auth.user?.na
             </div>
           </dl>
           <div v-if="profileIncomplete" class="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning">
-            <span>برای تنظیم قرارداد، نام و نام خانوادگی و کد ملی خود را در پروفایل تکمیل کنید.</span>
+            <span>برای تنظیم قرارداد، نام و نام خانوادگی خود را در پروفایل تکمیل کنید.</span>
             <NuxtLink to="/account" class="btn btn-outline btn-sm shrink-0">تکمیل پروفایل</NuxtLink>
           </div>
         </section>

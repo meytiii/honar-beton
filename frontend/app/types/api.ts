@@ -146,13 +146,13 @@ export type PaymentType = 'ONLINE_DEPOSIT' | 'MANUAL_CASH' | 'MANUAL_BANK_TRANSF
 export type PaymentStatus = 'PENDING' | 'VERIFIED' | 'FAILED' | 'BOUNCED'
 
 export interface ShippingAddress {
-  province?: string
-  city?: string
-  street?: string
-  postal_code?: string
-  receiver_name?: string
-  receiver_phone?: string
-  [key: string]: string | undefined
+  Province?: string
+  City?: string
+  Street?: string
+  PostalCode?: string
+  Coordinates?: Record<string, unknown> | null
+  ReceiverName?: string
+  ReceiverPhone?: string
 }
 
 export interface OrderItem {

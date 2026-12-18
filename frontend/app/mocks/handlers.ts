@@ -562,7 +562,7 @@ function renderContractHtml(data: ReturnType<typeof buildContractData>): string 
     )
     .join('')
   const address = data.shipping_address
-    ? [data.shipping_address.province, data.shipping_address.city, data.shipping_address.street, data.shipping_address.postal_code]
+    ? [data.shipping_address.Province, data.shipping_address.City, data.shipping_address.Street, data.shipping_address.PostalCode]
         .filter(Boolean)
         .map(escapeHtml)
         .join('، ')
@@ -575,7 +575,7 @@ function renderContractHtml(data: ReturnType<typeof buildContractData>): string 
     <h1>قرارداد فروش مصالح ساختمانی — هنربتن</h1>
     <p>شماره سفارش: <strong>${escapeHtml(data.order_number)}</strong> — تاریخ تنظیم: ${escapeHtml(toFaDigits(new Intl.DateTimeFormat('fa-IR-u-ca-persian', { year: 'numeric', month: 'long', day: 'numeric' }).format(new Date(data.date))))}</p>
     <h2>مشخصات خریدار</h2>
-    <p>نام و نام خانوادگی: <strong>${escapeHtml(data.customer_name)}</strong> — کد ملی: <strong>${escapeHtml(toFaDigits(data.national_id))}</strong> — شماره تماس: <strong dir="ltr">${escapeHtml(toFaDigits(data.phone))}</strong>${data.company_name ? ` — شرکت: ${escapeHtml(data.company_name)}` : ''}</p>
+    <p>نام و نام خانوادگی: <strong>${escapeHtml(data.customer_name)}</strong>${data.national_id ? ` — کد ملی: <strong>${escapeHtml(toFaDigits(data.national_id))}</strong>` : ''} — شماره تماس: <strong dir="ltr">${escapeHtml(toFaDigits(data.phone))}</strong>${data.company_name ? ` — شرکت: ${escapeHtml(data.company_name)}` : ''}</p>
     <h2>اقلام سفارش</h2>
     <table>
       <thead><tr><th>شرح کالا</th><th>مقدار</th><th>قیمت واحد</th><th>جمع</th></tr></thead>
@@ -1200,9 +1200,9 @@ const routes: Route[] = [
       if (warnings.length > 0) {
         throw new ApiError(409, 'CHECKOUT_LOCKED', 'اعتبار قیمت برخی اقلام استعلامی به پایان رسیده است.', { blockers: warnings })
       }
-      if (!user.full_name || !user.national_id) {
-        throw new ApiError(400, 'VALIDATION_ERROR', 'برای تنظیم قرارداد، نام و نام خانوادگی و کد ملی خود را در پروفایل تکمیل کنید.', {
-          profile: ['نام و کد ملی الزامی است.'],
+      if (!user.full_name) {
+        throw new ApiError(400, 'VALIDATION_ERROR', 'برای تنظیم قرارداد، نام و نام خانوادگی خود را در پروفایل تکمیل کنید.', {
+          profile: ['نام و نام خانوادگی الزامی است.'],
         })
       }
       const preview = buildContractPreview(db, order)
