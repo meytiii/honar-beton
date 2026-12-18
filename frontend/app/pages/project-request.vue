@@ -8,7 +8,7 @@ import { errorMessage } from '~/services/errors'
 usePageSeo({
   title: 'ثبت درخواست پروژه و اجرای نما',
   description:
-    'درخواست اجرای پروژه، اجرای نما یا مشاوره و نظارت را ثبت کنید. کارشناسان هنربتن پس از بررسی، راهکار و پیشنهاد اعلام می‌کنند. بدون نیاز به ساخت حساب کاربری.',
+    'درخواست اجرای پروژه، اجرای نما یا مشاوره و نظارت را ثبت کنید. کارشناسان هنربتن پس از بررسی، راهکار و پیشنهاد اعلام می‌کنند.',
   path: '/project-request',
 })
 
@@ -19,8 +19,6 @@ const auth = useAuthStore()
 const { data: services } = await useAsyncData('lead-services', () => api.getTeamServices(), { default: () => [] })
 
 const form = reactive({
-  full_name: '',
-  phone_number: '',
   service_type: '',
   project_city: '',
   area_sqm: '',
@@ -57,10 +55,6 @@ const nextSteps = [
 async function submit() {
   submitError.value = ''
   for (const k of Object.keys(errors)) delete errors[k]
-  if (!auth.isAuthenticated) {
-    if (form.full_name.trim().length < 3) errors.full_name = 'نام و نام خانوادگی را کامل وارد کنید.'
-    if (!isValidIranMobile(form.phone_number)) errors.phone_number = 'شماره موبایل معتبر وارد کنید. نمونه: ۰۹۱۲۱۲۳۴۵۶۷'
-  }
   if (!form.service_type) errors.service_type = 'نوع خدمت را انتخاب کنید.'
   if (!form.project_city) errors.project_city = 'شهر پروژه را انتخاب کنید.'
   const area = parseNumberInput(form.area_sqm)
@@ -68,6 +62,10 @@ async function submit() {
 
   if (Object.keys(errors).length) {
     document.querySelector<HTMLElement>('#project-request-form [aria-invalid="true"]')?.focus()
+    return
+  }
+  if (!auth.isAuthenticated) {
+    ui.openAuth(() => submit())
     return
   }
 
@@ -78,8 +76,6 @@ async function submit() {
       project_city: form.project_city,
       area_sqm: String(area),
       description: form.description.trim() || undefined,
-      full_name: auth.isAuthenticated ? undefined : form.full_name.trim(),
-      phone_number: auth.isAuthenticated ? undefined : normalizePhoneInput(form.phone_number),
     })
     ui.toast('درخواست پروژه ثبت شد.', 'success')
   } catch (e) {
@@ -130,32 +126,7 @@ function resetForm() {
         <form v-else id="project-request-form" class="card p-5 sm:p-6" novalidate @submit.prevent="submit">
           <h2 class="text-base font-bold text-ink">مشخصات درخواست</h2>
 
-          <template v-if="!auth.isAuthenticated">
-            <div class="mt-4 grid gap-4 sm:grid-cols-2">
-              <div>
-                <label for="pr-name" class="label">نام و نام خانوادگی</label>
-                <input id="pr-name" v-model="form.full_name" type="text" autocomplete="name" class="input" :aria-invalid="errors.full_name ? 'true' : undefined" aria-describedby="pr-name-error" />
-                <p v-if="errors.full_name" id="pr-name-error" class="field-error" role="alert">{{ errors.full_name }}</p>
-              </div>
-              <div>
-                <label for="pr-phone" class="label">شماره موبایل</label>
-                <input
-                  id="pr-phone"
-                  v-model="form.phone_number"
-                  type="tel"
-                  inputmode="tel"
-                  autocomplete="tel"
-                  dir="ltr"
-                  placeholder="09xxxxxxxxx"
-                  class="input input-ltr tabular"
-                  :aria-invalid="errors.phone_number ? 'true' : undefined"
-                  aria-describedby="pr-phone-error"
-                />
-                <p v-if="errors.phone_number" id="pr-phone-error" class="field-error" role="alert">{{ errors.phone_number }}</p>
-              </div>
-            </div>
-          </template>
-          <p v-else class="mt-3 rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-[13px] leading-6 text-ink-2">
+          <p v-if="auth.isAuthenticated" class="mt-3 rounded-lg border border-line bg-canvas px-3.5 py-2.5 text-[13px] leading-6 text-ink-2">
             درخواست به نام <span class="font-medium text-ink">{{ auth.displayName() }}</span> با شماره <bdi class="tabular">{{ displayPhone(auth.user?.phone_number) }}</bdi> ثبت می‌شود.
           </p>
 
@@ -209,7 +180,7 @@ function resetForm() {
               <Loader2 v-if="submitting" :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
               ثبت درخواست
             </button>
-            <p v-if="!auth.isAuthenticated" class="text-[13px] leading-6 text-ink-3">نیازی به ساخت حساب کاربری نیست.</p>
+            <p v-if="!auth.isAuthenticated" class="text-[13px] leading-6 text-ink-3">برای ثبت درخواست، ورود با کد پیامکی انجام می‌شود.</p>
           </div>
         </form>
       </div>

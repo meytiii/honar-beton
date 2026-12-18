@@ -51,9 +51,9 @@ Nuxt auto-imports `components/`, `composables/`, `utils/`, `stores/`. **Not auto
 | `/products`, `/products/{slug}` | Catalog with URL-synced filters; product detail (FIXED add-to-cart or QUOTE request form) |
 | `/checkout` | Shipping method/address, order creation, PRICE_CHANGED confirmation |
 | `/estimator` | Frontend construction cost estimator (1405 rates) |
-| `/specialists`, `/specialists/{slug}` | Directory + profile + guest-friendly project request form |
+| `/specialists`, `/specialists/{slug}` | Directory + profile + project request form (OTP required on submit/upload) |
 | `/portfolio`, `/portfolio/{slug}` | Team portfolio + detail |
-| `/project-request` | Lead form for execution/facade/consulting (`POST /team/leads/`, guest allowed) |
+| `/project-request` | Lead form for execution/facade/consulting (`POST /team/leads/`; OTP required on submit) |
 | `/about`, `/contact`, `/terms`, `/privacy` | Static pages (legal texts are marked drafts) |
 | `/account` and children: `orders`, `orders/{orderNumber}`, `quotes`, `quotes/{id}`, `requests`, `requests/{id}`, `notifications` | Account area (layout: `account`, nested under `pages/account.vue`); OTP gate |
 | `/mock-gateway` | Mock-only payment simulator (redirects home in real mode) |
@@ -63,7 +63,7 @@ Nuxt auto-imports `components/`, `composables/`, `utils/`, `stores/`. **Not auto
 ## 4. API & Data Conventions
 
 - All requests go through `apiRequest()` in `app/services/http.ts`, exposed as typed functions in `app/services/api.ts`. Never call `$fetch` directly from components.
-- **Mock mode:** `mockHandle()` in `app/mocks/handlers.ts` matches backend routes (with trailing slashes) and mirrors `backend/docs/openapi.yaml` shapes and rules: MOQ + `package_step` ceiling rounding, hybrid cart checkout blockers, FIXED price drift (`PRICE_CHANGED`), quote expiry (`EXPIRED` lazily on read), order state machine, contract snapshot HTML, 5% deposit, payments, specialist duplicate guard (409) + global active cap (10 → 429), guest fields.
+- **Mock mode:** `mockHandle()` in `app/mocks/handlers.ts` matches backend routes (with trailing slashes) and mirrors `backend/docs/openapi.yaml` shapes and rules: MOQ + `package_step` ceiling rounding, hybrid cart checkout blockers, FIXED price drift (`PRICE_CHANGED`), quote expiry (`EXPIRED` lazily on read), order state machine, contract snapshot HTML, 5% deposit, payments, specialist duplicate guard (409) + global active cap (10 → 429).
 - Mock-only admin-simulation routes (prefixed `/mock/…`) exist so the full flow is testable without an admin panel: quote pricing response, order freight (`set-shipping`), payment callback, project-request proposal. They are rendered in the UI only when `isMockMode()` is true (inside `<details>` or dashed panels marked «فقط حالت نمایشی»). Do not remove them until the admin panel exists.
 - **Reset mock data:** clear localStorage key `hb.mock.db.v1` (or call `resetMockDb()` from `app/mocks/handlers.ts`). Mock OTP code is always `12345`; any valid Iranian mobile works.
 - **Real API:** error envelope `{ error: { code, message, details } }` → `ApiError`. Branch on `code` (`CHECKOUT_LOCKED`, `PRICE_CHANGED`, `CONFLICT`, `RATE_LIMITED`, `INVALID_STATE_TRANSITION`, `VALIDATION_ERROR`, `INVALID_OTP`). `POST /orders/`, `POST /quotes/`, `POST /orders/{n}/pay-deposit/`, `POST /orders/{n}/accept-contract/` are sent with a fresh `Idempotency-Key` (handled in `apiRequest` via `idempotency: true`).
@@ -71,19 +71,8 @@ Nuxt auto-imports `components/`, `composables/`, `utils/`, `stores/`. **Not auto
 - Auth tokens live in localStorage (`hb.access`, `hb.refresh`); `realRequest()` refreshes once on 401. Account pages load client-side after `auth.fetchMe()`.
 - Public media keys resolve through `mediaUrl(fileKey, fallback)` (`NUXT_PUBLIC_MEDIA_BASE` + key). Empty media keys fall back to `product_placeholder.webp` / `project_placeholder.webp`. Never hotlink remote images.
 
-### Backend change request (guest submissions)
-The frontend treats quotes, specialist project requests and team leads as guest-allowed. The backend must accept `full_name` and `phone_number` in the payload for unauthenticated callers (or expose equivalent public endpoints). Send this note to the backend engineer:
-
-```text
-Frontend requirement: allow guest (unauthenticated) submissions for:
-- quote requests (POST /api/v1/quotes/)
-- specialist project requests (POST /api/v1/specialists/requests/ and upload-attachment/)
-- team service leads (POST /api/v1/team/leads/)
-
-Guest payload should include full_name and phone_number. OTP/JWT remains required only for
-cart, orders, payments and notifications. Please confirm the final payload fields and whether
-a guest submission from a phone number that matches an existing user should auto-link to that user.
-```
+### Auth-gated submissions
+Guests can browse only. Quote requests (`POST /quotes/`), specialist project requests (`POST /specialists/requests/` + `upload-attachment/`) and team leads (`POST /team/leads/`) require sign-in: the UI calls `ui.openAuth()` on submit (and on file pick for attachments), then runs the pending action after OTP verification. Payloads send no `full_name`/`phone_number`; identity comes from the JWT.
 
 ## 5. UI Rules (short version — full detail in DESIGN_SYSTEM.md)
 

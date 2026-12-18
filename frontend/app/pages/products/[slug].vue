@@ -108,8 +108,6 @@ watch(selectedVariantId, () => {
   qtyError.value = ''
   quoteError.value = ''
   quoteResult.value = null
-  errors.name = ''
-  errors.phone = ''
 })
 
 const requested = computed(() => parseNumberInput(qty.value))
@@ -188,40 +186,27 @@ function onAddToCart() {
   void doAddToCart()
 }
 
-// --- Quote request (guest allowed) ---
+// --- Quote request (sign-in required) ---
 const quoteNote = ref('')
-const guestName = ref('')
-const guestPhone = ref('')
 const quoteLoading = ref(false)
 const quoteError = ref('')
 const quoteResult = ref<QuoteRequest | null>(null)
-const errors = reactive({ name: '', phone: '' })
 
 async function submitQuoteRequest() {
   quoteError.value = ''
-  errors.name = ''
-  errors.phone = ''
   const v = variant.value
   if (!v) return
   const q = validateQty()
   if (q === null) return
   if (!auth.isAuthenticated) {
-    if (guestName.value.trim().length < 3) {
-      errors.name = 'نام و نام خانوادگی را کامل وارد کنید.'
-      return
-    }
-    if (!isValidIranMobile(guestPhone.value)) {
-      errors.phone = 'شماره موبایل معتبر وارد کنید. نمونه: ۰۹۱۲۱۲۳۴۵۶۷'
-      return
-    }
+    ui.openAuth(() => submitQuoteRequest())
+    return
   }
   quoteLoading.value = true
   try {
     const res = await api.submitQuote({
       items: [{ variant_id: v.id, quantity: String(effectiveQty.value) }],
       customer_note: quoteNote.value.trim() || undefined,
-      full_name: auth.isAuthenticated ? undefined : guestName.value.trim(),
-      phone_number: auth.isAuthenticated ? undefined : normalizePhoneInput(guestPhone.value),
     })
     quoteResult.value = res
     quoteNote.value = ''
@@ -237,13 +222,6 @@ function followUpQuote() {
   const id = quoteResult.value?.id
   if (!id) return
   navigateTo(`/account/quotes/${id}`)
-}
-function loginAndFollowUp() {
-  const id = quoteResult.value?.id
-  if (!id) return
-  ui.openAuth(() => {
-    void navigateTo(`/account/quotes/${id}`)
-  })
 }
 
 // --- Specs ---
@@ -440,8 +418,7 @@ const breadcrumbItems = computed(() => {
               پس از اعلام قیمت توسط کارشناسان، می‌توانید آن را در بخش استعلام‌ها ببینید و بپذیرید.
             </p>
             <div class="mt-3 flex flex-wrap gap-2">
-              <NuxtLink v-if="auth.isAuthenticated" :to="`/account/quotes/${quoteResult.id}`" class="btn btn-dark btn-sm">مشاهده استعلام</NuxtLink>
-              <button v-else type="button" class="btn btn-dark btn-sm" @click="loginAndFollowUp">ورود و پیگیری استعلام</button>
+              <NuxtLink :to="`/account/quotes/${quoteResult.id}`" class="btn btn-dark btn-sm">مشاهده استعلام</NuxtLink>
               <button type="button" class="btn btn-ghost btn-sm" @click="quoteResult = null">ثبت استعلام دیگر</button>
             </div>
           </div>
@@ -449,29 +426,6 @@ const breadcrumbItems = computed(() => {
           <form v-else class="mt-5 rounded-xl border border-line bg-canvas/70 p-4 sm:p-5" novalidate @submit.prevent="submitQuoteRequest">
             <h2 class="text-base font-bold text-ink">ثبت درخواست استعلام قیمت</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
-              <template v-if="!auth.isAuthenticated">
-                <div>
-                  <label for="quote-name" class="label">نام و نام خانوادگی</label>
-                  <input id="quote-name" v-model="guestName" type="text" autocomplete="name" class="input" :aria-invalid="errors.name ? 'true' : undefined" aria-describedby="quote-name-error" />
-                  <p v-if="errors.name" id="quote-name-error" class="field-error" role="alert">{{ errors.name }}</p>
-                </div>
-                <div>
-                  <label for="quote-phone" class="label">شماره موبایل</label>
-                  <input
-                    id="quote-phone"
-                    v-model="guestPhone"
-                    type="tel"
-                    inputmode="tel"
-                    autocomplete="tel"
-                    dir="ltr"
-                    placeholder="09xxxxxxxxx"
-                    class="input input-ltr tabular"
-                    :aria-invalid="errors.phone ? 'true' : undefined"
-                    aria-describedby="quote-phone-error"
-                  />
-                  <p v-if="errors.phone" id="quote-phone-error" class="field-error" role="alert">{{ errors.phone }}</p>
-                </div>
-              </template>
               <div class="sm:col-span-2">
                 <label for="quote-note" class="label">توضیحات تکمیلی <span class="font-normal text-ink-3">(اختیاری)</span></label>
                 <textarea
@@ -496,7 +450,7 @@ const breadcrumbItems = computed(() => {
               </p>
             </div>
             <p v-if="!auth.isAuthenticated" class="mt-3 text-[13px] leading-6 text-ink-3">
-              نیازی به ساخت حساب کاربری نیست؛ کد پیگیری و پاسخ استعلام با شماره موبایل شما پیگیری می‌شود.
+              برای ثبت استعلام، ورود با کد پیامکی انجام می‌شود.
             </p>
           </form>
         </template>

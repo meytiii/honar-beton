@@ -84,9 +84,6 @@ export async function removeCartItem(itemId: string): Promise<void> {
 export interface QuoteSubmitPayload {
   items: { variant_id: string; quantity: string }[]
   customer_note?: string
-  // Guest submissions (backend change requested — see frontend/CLAUDE.md)
-  full_name?: string
-  phone_number?: string
 }
 
 export async function submitQuote(payload: QuoteSubmitPayload): Promise<QuoteRequest> {
@@ -205,9 +202,6 @@ export interface ProjectRequestPayload {
   operation_type: string
   description?: string
   attachments?: string[]
-  // Guest submissions (backend change requested — see frontend/CLAUDE.md)
-  full_name?: string
-  phone_number?: string
 }
 
 export async function submitProjectRequest(payload: ProjectRequestPayload): Promise<ProjectRequest | ProjectRequest[]> {
@@ -270,9 +264,6 @@ export interface LeadPayload {
   project_city: string
   area_sqm: string
   description?: string
-  // Guest submissions (backend change requested — see frontend/CLAUDE.md)
-  full_name?: string
-  phone_number?: string
 }
 
 export async function submitLead(payload: LeadPayload): Promise<TeamServiceLead> {

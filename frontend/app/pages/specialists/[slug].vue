@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { BadgeCheck, MapPin, Loader2, Upload, X, FileText, CheckCircle2, UserRound, Info } from 'lucide-vue-next'
+import { BadgeCheck, MapPin, Loader2, Upload, X, FileText, CheckCircle2, Info } from 'lucide-vue-next'
 import type { ProjectRequest, PublicSpecialistDetail } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage, isApiError } from '~/services/errors'
@@ -71,8 +71,6 @@ interface AttachmentItem {
 }
 
 const form = reactive({
-  full_name: '',
-  phone_number: '',
   project_city: '',
   property_type: '',
   operation_type: '',
@@ -91,6 +89,10 @@ async function onFilesSelected(e: Event) {
   const input = e.target as HTMLInputElement
   const files = Array.from(input.files ?? [])
   input.value = ''
+  if (!auth.isAuthenticated) {
+    ui.openAuth()
+    return
+  }
   for (const file of files) {
     if (attachments.value.length >= 10) {
       ui.toast('حداکثر ۱۰ فایل قابل پیوست است.', 'error')
@@ -122,10 +124,6 @@ async function submit() {
   submitError.value = ''
   for (const k of Object.keys(errors)) delete errors[k]
 
-  if (!auth.isAuthenticated) {
-    if (form.full_name.trim().length < 3) errors.full_name = 'نام و نام خانوادگی را کامل وارد کنید.'
-    if (!isValidIranMobile(form.phone_number)) errors.phone_number = 'شماره موبایل معتبر وارد کنید. نمونه: ۰۹۱۲۱۲۳۴۵۶۷'
-  }
   if (!form.project_city) errors.project_city = 'شهر پروژه را انتخاب کنید.'
   if (!form.property_type) errors.property_type = 'نوع ملک را انتخاب کنید.'
   if (!form.operation_type) errors.operation_type = 'نوع عملیات را انتخاب کنید.'
@@ -138,6 +136,10 @@ async function submit() {
   }
   if (Object.keys(errors).length) {
     document.querySelector<HTMLElement>('#request-form [aria-invalid="true"]')?.focus()
+    return
+  }
+  if (!auth.isAuthenticated) {
+    ui.openAuth(() => submit())
     return
   }
 
@@ -153,8 +155,6 @@ async function submit() {
       area_sqm: String(area),
       description: form.description.trim() || undefined,
       attachments: attachments.value.filter((a) => a.key).map((a) => a.key as string),
-      full_name: auth.isAuthenticated ? undefined : form.full_name.trim(),
-      phone_number: auth.isAuthenticated ? undefined : normalizePhoneInput(form.phone_number),
     })
     submitted.value = (Array.isArray(res) ? res[0] : res) ?? null
     ui.toast('درخواست همکاری ثبت شد.', 'success')
@@ -325,42 +325,10 @@ const breadcrumbItems = computed(() => {
           <template v-else>
             <h2 class="text-base font-bold text-ink">درخواست همکاری با {{ specialist.full_name }}</h2>
             <p class="mt-1.5 text-[13px] leading-6 text-ink-2">
-              مشخصات پروژه را وارد کنید. کارشناسان هنربتن درخواست را با متخصص بررسی و پیشنهاد او را در حساب کاربری (یا با پیامک) اعلام می‌کنند.
+              مشخصات پروژه را وارد کنید. کارشناسان هنربتن درخواست را با متخصص بررسی و پیشنهاد او را در حساب کاربری اعلام می‌کنند.
             </p>
 
             <form class="mt-4 space-y-4" novalidate @submit.prevent="submit">
-              <template v-if="!auth.isAuthenticated">
-                <div class="rounded-xl border border-line bg-canvas/60 p-4">
-                  <p class="flex items-center gap-2 text-[13px] font-bold text-ink">
-                    <UserRound :size="16" :stroke-width="1.75" class="text-brand" aria-hidden="true" />
-                    اطلاعات تماس شما
-                  </p>
-                  <div class="mt-3 space-y-3">
-                    <div>
-                      <label for="req-name" class="label">نام و نام خانوادگی</label>
-                      <input id="req-name" v-model="form.full_name" type="text" autocomplete="name" class="input" :aria-invalid="errors.full_name ? 'true' : undefined" aria-describedby="req-name-error" />
-                      <p v-if="errors.full_name" id="req-name-error" class="field-error" role="alert">{{ errors.full_name }}</p>
-                    </div>
-                    <div>
-                      <label for="req-phone" class="label">شماره موبایل</label>
-                      <input
-                        id="req-phone"
-                        v-model="form.phone_number"
-                        type="tel"
-                        inputmode="tel"
-                        autocomplete="tel"
-                        dir="ltr"
-                        placeholder="09xxxxxxxxx"
-                        class="input input-ltr tabular"
-                        :aria-invalid="errors.phone_number ? 'true' : undefined"
-                        aria-describedby="req-phone-error"
-                      />
-                      <p v-if="errors.phone_number" id="req-phone-error" class="field-error" role="alert">{{ errors.phone_number }}</p>
-                    </div>
-                  </div>
-                </div>
-              </template>
-
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label for="req-city" class="label">شهر پروژه</label>
@@ -446,7 +414,7 @@ const breadcrumbItems = computed(() => {
                 ارسال درخواست همکاری
               </button>
               <p class="text-center text-xs leading-5 text-ink-3">
-                <template v-if="!auth.isAuthenticated">نیازی به ساخت حساب کاربری نیست؛ پیگیری با شماره موبایل شما انجام می‌شود.</template>
+                <template v-if="!auth.isAuthenticated">برای ارسال درخواست، ورود با کد پیامکی انجام می‌شود.</template>
                 <template v-else>درخواست به نام {{ auth.displayName() }} ثبت می‌شود.</template>
               </p>
             </form>
