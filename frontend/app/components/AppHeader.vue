@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Search, ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, Loader2 } from 'lucide-vue-next'
+import { AnimatePresence, Motion } from 'motion-v'
 import type { PublicProduct } from '~/types/api'
 import * as api from '~/services/api'
 import { site } from '~/config/site'
@@ -399,14 +400,29 @@ onBeforeUnmount(() => {
   </header>
 
   <Teleport to="body">
-    <Transition name="menu">
-      <div v-if="mobileOpen" class="fixed inset-0 z-[60] lg:hidden">
-        <div class="absolute inset-0 bg-brand-dark/55" aria-hidden="true" @click="mobileOpen = false" />
-        <aside
-          class="absolute inset-y-0 start-0 flex w-[88%] max-w-sm flex-col bg-surface shadow-sheet"
+    <AnimatePresence>
+      <template v-if="mobileOpen">
+        <Motion
+          key="menu-backdrop"
+          class="fixed inset-0 z-[60] bg-brand-dark/55 lg:hidden"
+          aria-hidden="true"
+          :initial="{ opacity: 0 }"
+          :animate="{ opacity: 1 }"
+          :exit="{ opacity: 0 }"
+          :transition="{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }"
+          @click="mobileOpen = false"
+        />
+        <Motion
+          key="menu-panel"
+          as="aside"
+          class="fixed inset-y-0 start-0 z-[60] flex w-[88%] max-w-sm flex-col bg-surface shadow-sheet lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="منوی ناوبری"
+          :initial="{ x: '100%' }"
+          :animate="{ x: 0 }"
+          :exit="{ x: '100%' }"
+          :transition="{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }"
         >
           <div class="flex items-center justify-between border-b border-line px-5 py-4">
             <AppLogo variant="dark" />
@@ -470,9 +486,9 @@ onBeforeUnmount(() => {
               خروج از حساب
             </button>
           </div>
-        </aside>
-      </div>
-    </Transition>
+        </Motion>
+      </template>
+    </AnimatePresence>
   </Teleport>
 </template>
 
@@ -488,21 +504,5 @@ onBeforeUnmount(() => {
     width 380ms cubic-bezier(0.65, 0, 0.35, 1),
     opacity 200ms linear;
   will-change: transform, width;
-}
-.menu-enter-active,
-.menu-leave-active {
-  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.menu-enter-active aside,
-.menu-leave-active aside {
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.menu-enter-from,
-.menu-leave-to {
-  opacity: 0;
-}
-.menu-enter-from aside,
-.menu-leave-to aside {
-  transform: translateX(100%);
 }
 </style>

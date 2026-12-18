@@ -103,7 +103,7 @@ const cityDropdownOptions = [
     <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'پیمانکاران و مهندسان' }]" />
 
     <header class="mt-4">
-      <h1 class="text-2xl font-bold text-ink sm:text-3xl">پیمانکاران و مهندسان</h1>
+      <RevealText as="h1" immediate text="پیمانکاران و مهندسان" class="text-2xl font-bold text-ink sm:text-3xl" />
       <p class="mt-2 max-w-2xl text-sm leading-7 text-ink-2">
         فهرست مهندسان و پیمانکاران تأییدشده هنربتن به تفکیک تخصص و شهر. متخصص مناسب پروژه‌ات را انتخاب کن و درخواست همکاری بفرست؛ کارشناسان هنربتن پیشنهاد او را برایت ثبت می‌کنند.
       </p>

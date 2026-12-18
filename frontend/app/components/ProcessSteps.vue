@@ -9,10 +9,37 @@ const icons: Record<string, unknown> = {
   handshake: Handshake,
   truck: Truck,
 }
+
+const list = ref<HTMLElement | null>(null)
+let cleanup: (() => void) | undefined
+
+onMounted(async () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const lines = list.value?.querySelectorAll('[data-process-line]')
+  if (!lines?.length) return
+
+  const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
+  gsap.registerPlugin(ScrollTrigger)
+  if (!list.value?.isConnected) return
+
+  // Connectors fill in one after another as the process row scrolls through the viewport.
+  const tween = gsap.to(lines, {
+    scaleX: 1,
+    ease: 'none',
+    stagger: 0.35,
+    scrollTrigger: { trigger: list.value, start: 'top 82%', end: 'bottom 55%', scrub: 0.4 },
+  })
+  cleanup = () => {
+    tween.scrollTrigger?.kill()
+    tween.kill()
+  }
+})
+
+onBeforeUnmount(() => cleanup?.())
 </script>
 
 <template>
-  <ol class="hidden items-start justify-between gap-1 md:flex">
+  <ol ref="list" class="hidden items-start justify-between gap-1 md:flex">
     <template v-for="(step, i) in site.processSteps" :key="step.title">
       <li v-reveal="{ variant: 'step', delay: i * 75 }" class="flex w-[150px] shrink-0 flex-col items-center text-center lg:w-[172px]">
         <div v-if="step.image" class="h-16 w-16">
@@ -33,7 +60,9 @@ const icons: Record<string, unknown> = {
         <p class="mt-1 text-[13px] leading-6 text-ink-2">{{ step.description }}</p>
       </li>
       <li v-if="i < site.processSteps.length - 1" class="mt-6 flex flex-1 items-center text-line-strong" aria-hidden="true">
-        <span class="h-px flex-1 border-t border-dashed border-line-strong" />
+        <span class="relative h-px flex-1 border-t border-dashed border-line-strong">
+          <span data-process-line class="absolute inset-x-0 -top-px h-[1.5px] origin-right scale-x-0 bg-brand" />
+        </span>
         <ChevronLeft :size="16" :stroke-width="1.75" class="shrink-0" />
       </li>
     </template>

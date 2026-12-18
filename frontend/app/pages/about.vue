@@ -26,7 +26,7 @@ const values = [
     <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'درباره ما' }]" />
 
     <header class="mt-4 max-w-3xl">
-      <h1 class="text-2xl font-extrabold text-ink sm:text-[32px]">درباره هنربتن</h1>
+      <RevealText as="h1" immediate text="درباره هنربتن" class="text-2xl font-extrabold text-ink sm:text-[32px]" />
       <p class="mt-4 text-[15px] leading-8 text-ink-2">
         هنربتن یک مجموعه ساختمانی است که سه نیاز اصلی پروژه‌های ساختمانی را در یک مسیر واحد کنار هم قرار می‌دهد: تأمین مصالح ساختمانی، معرفی مهندسان و پیمانکاران، و اجرای تخصصی نمای بتنی. هدف ما این است که کارفرما از ثبت نیاز تا تحویل پروژه، یک مسیر روشن و یک تیم پاسخگو داشته باشد.
       </p>

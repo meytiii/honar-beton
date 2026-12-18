@@ -6,6 +6,7 @@
 ## 1. Stack & Commands
 
 - **Nuxt 4** (`app/` directory) + **Vue 3** + **TypeScript**, **Tailwind CSS 4** (`@tailwindcss/vite`, tokens in `app/assets/css/main.css`), **Pinia**, **lucide-vue-next** (the only icon set — never emoji).
+- **Motion:** GSAP + ScrollTrigger + SplitText (`components/RevealText.vue`, `plugins/parallax.ts`, `plugins/motion.client.ts`), Lenis smooth scroll, motion-v for overlay enter/exit. Titles split by lines only (never chars for Persian); everything is skipped under `prefers-reduced-motion`.
 - **Mock-first development:** `npm run dev:mock` (loads `.env.mock`, sets `NUXT_PUBLIC_USE_MOCK=true`, runs SPA so the localStorage mock API never hits SSR). Use this until the backend is complete.
 - `npm run dev` → real API mode (SSR) using `.env` (`NUXT_PUBLIC_USE_MOCK=false`, `NUXT_PUBLIC_API_BASE`, `NUXT_PUBLIC_MEDIA_BASE`).
 - `npm run build`, `npm run preview`, `npm run typecheck`.
@@ -82,7 +83,7 @@ Guests can browse only. Quote requests (`POST /quotes/`), specialist project req
 - **Persian UI:** digits ۰–۹ everywhere via utils, Persian punctuation `، ؛ ؟ «»`, no exclamation marks, no trailing periods on short labels/buttons. Buttons are `white-space: nowrap` (`.btn`).
 - **Typography:** IRANYekan weights 400/500/700/800 only; body line-height 1.75+; minimum text 13px; no letter-spacing on Persian.
 - **Accessibility:** visible `:focus-visible` outline, labels + `aria-invalid` + `.field-error` for every field, `aria-label` on icon-only buttons, `alt` on images, `Escape` closes modals/drawers, skip link in header.
-- **Motion:** one curve `--ease-brand`; transitions on colors/opacity/transform only; no looping/shimmer animations; respect `prefers-reduced-motion`.
+- **Motion:** one curve `--ease-brand`; transitions on colors/opacity/transform only; no looping/shimmer animations; respect `prefers-reduced-motion`. GSAP/Lenis/motion-v usage is limited to the entries listed under §1 Stack (see DESIGN_SYSTEM.md §Motion stack).
 - **SEO:** every page calls `usePageSeo` with a unique title + description + canonical. Keep JSON-LD on product/portfolio pages. Update `server/routes/sitemap.xml.ts` if routes change.
 
 ## 6. Assets & Placeholders

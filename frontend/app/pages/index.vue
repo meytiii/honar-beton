@@ -101,10 +101,12 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
               <span class="text-[13px] text-ink-2">همراه پروژه‌های ساختمانی</span>
             </div>
 
-            <h1 class="mt-4 text-[25px] font-extrabold leading-[1.55] text-ink sm:text-[34px] sm:leading-[1.5] lg:text-[36px] xl:text-[40px] xl:leading-[1.5]">
-              نیاز پروژه‌ات را ثبت کن؛<br />
-              تأمین و اجرا را پیگیری کن
-            </h1>
+            <RevealText
+              as="h1"
+              immediate
+              text="نیاز پروژه‌ات را ثبت کن؛ تأمین و اجرا را پیگیری کن"
+              class="mt-4 text-[25px] font-extrabold leading-[1.55] text-ink sm:text-[34px] sm:leading-[1.5] lg:text-[36px] xl:text-[40px] xl:leading-[1.5]"
+            />
             <p class="mt-3 text-base text-ink-2 sm:text-lg">مسیر روشن از ثبت نیاز تا پیشنهاد و همکاری</p>
 
             <div class="mt-6 flex flex-wrap gap-3">
@@ -133,6 +135,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 
           <div class="aspect-[16/9] w-full">
             <SmartImage
+              v-parallax
               src="/images/header.webp"
               :width="1920"
               :height="1080"
@@ -233,8 +236,8 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
     <!-- Honar Beton execution showcase -->
     <section class="container-page mt-12 lg:mt-16">
       <div class="grid gap-8 lg:grid-cols-12 lg:items-center">
-        <div v-reveal="{ variant: 'panel' }" class="lg:col-span-4">
-          <h2 class="text-2xl font-bold text-ink">اجرای نما با هنربتن</h2>
+        <div class="lg:col-span-4">
+          <RevealText as="h2" text="اجرای نما با هنربتن" class="text-2xl font-bold text-ink" />
           <p class="mt-3 text-base font-medium leading-8 text-ink">ترکیب خلاقیت و دوام در معماری</p>
           <p class="mt-2 text-[15px] leading-8 text-ink-2">
             اجرای نمای بتنی و ترکیبی متناسب با نیاز پروژه؛ از انتخاب متریال و جزئیات اجرایی تا تحویل نما، کنار شما هستیم.
@@ -291,9 +294,9 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 
     <!-- Product categories -->
     <section class="container-page mt-12 lg:mt-16">
-      <div v-reveal="{ variant: 'item' }" class="flex items-end justify-between gap-4">
+      <div class="flex items-end justify-between gap-4">
         <div>
-          <h2 class="text-2xl font-bold text-ink">کاتالوگ محصولات</h2>
+          <RevealText as="h2" text="کاتالوگ محصولات" class="text-2xl font-bold text-ink" />
           <p class="mt-1.5 text-sm text-ink-2">مصالح پایه، افزودنی‌های بتن، پودر سنگ و پوشش‌های نانو</p>
         </div>
         <NuxtLink to="/products" class="hidden shrink-0 text-sm font-medium text-brand transition-colors hover:text-brand-hover sm:inline-flex">
@@ -316,9 +319,9 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 
     <!-- Process -->
     <section class="container-page mt-12 lg:mt-16">
-      <div v-reveal="{ variant: 'panel' }" class="card p-5 sm:p-7 lg:px-8 lg:py-7">
+      <div class="card p-5 sm:p-7 lg:px-8 lg:py-7">
         <div class="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
-          <h2 class="text-2xl font-bold text-ink">فرآیند همکاری در هنربتن</h2>
+          <RevealText as="h2" text="فرآیند همکاری در هنربتن" class="text-2xl font-bold text-ink" />
           <p class="text-sm text-ink-2">از ثبت نیاز تا تحویل، مسیر شفاف و مرحله‌به‌مرحله</p>
         </div>
         <div class="mt-6">
@@ -329,10 +332,10 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 
     <!-- Founder -->
     <section class="container-page mt-12 lg:mt-16">
-      <div v-reveal="{ variant: 'panel' }" class="blueprint-dark overflow-hidden rounded-2xl bg-brand-dark text-white">
+      <div class="blueprint-dark overflow-hidden rounded-2xl bg-brand-dark text-white">
         <div class="grid gap-8 p-6 sm:p-8 lg:grid-cols-12 lg:gap-10 lg:p-10">
           <div class="lg:col-span-7">
-            <h2 class="text-2xl font-bold">درباره مهندس مهدی صبوری</h2>
+            <RevealText as="h2" text="درباره مهندس مهدی صبوری" class="text-2xl font-bold" />
             <p class="mt-4 max-w-2xl text-[15px] leading-8 text-white/80">
               مهندس مهدی صبوری، بنیان‌گذار هنربتن، با سال‌ها تجربه در حوزه تأمین مصالح نوین ساختمانی، فناوری نانو و اجرای پروژه‌های عمرانی، هنربتن را با یک هدف ساده شکل داد:
               کارفرما از انتخاب مصالح تا اجرای نما یک مسیر روشن و یک تیم پاسخگو داشته باشد.

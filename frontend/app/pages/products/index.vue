@@ -169,7 +169,7 @@ const hasAnyFilter = computed(() => Boolean(flatQuery.value.category || flatQuer
     <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'محصولات' }]" />
 
     <header class="mt-4">
-      <h1 class="text-2xl font-bold text-ink sm:text-3xl">محصولات و مصالح ساختمانی</h1>
+      <RevealText as="h1" immediate text="محصولات و مصالح ساختمانی" class="text-2xl font-bold text-ink sm:text-3xl" />
       <p class="mt-2 max-w-2xl text-sm leading-7 text-ink-2">
         اقلام قیمت‌ثابت را مستقیم به سبد خرید اضافه کنید و برای اقلام استعلامی، درخواست قیمت ثبت کنید تا کارشناسان هنربتن قیمت روز را اعلام کنند.
       </p>

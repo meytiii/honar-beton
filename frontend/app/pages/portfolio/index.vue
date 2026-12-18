@@ -93,7 +93,7 @@ function clearFilters() {
     <Breadcrumbs :items="[{ label: 'خانه', to: '/' }, { label: 'نمونه‌کارها' }]" />
 
     <header class="mt-4">
-      <h1 class="text-2xl font-bold text-ink sm:text-3xl">نمونه‌کارها</h1>
+      <RevealText as="h1" immediate text="نمونه‌کارها" class="text-2xl font-bold text-ink sm:text-3xl" />
       <p class="mt-2 max-w-2xl text-sm leading-7 text-ink-2">
         پروژه‌های اجراشده توسط تیم هنربتن؛ از نمای بتنی و ترکیبی تا بازسازی نما و اجرای صفر تا صد. برای پروژه مشابه می‌توانید درخواست اجرا ثبت کنید.
       </p>
