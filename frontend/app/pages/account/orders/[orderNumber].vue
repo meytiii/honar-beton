@@ -14,6 +14,7 @@ usePageSeo({
 })
 
 const route = useRoute()
+const router = useRouter()
 const auth = useAuthStore()
 const ui = useUiStore()
 const cart = useCartStore()
@@ -40,6 +41,8 @@ onMounted(() => {
   const p = route.query.payment
   if (p === 'success') ui.toast('پرداخت بیعانه با موفقیت انجام شد.', 'success')
   else if (p === 'failed') ui.toast('پرداخت ناموفق بود یا لغو شد. می‌توانید دوباره تلاش کنید.', 'error')
+  // Drop ?payment after showing the result so refresh does not repeat the toast.
+  if (p) void router.replace({ query: { ...route.query, payment: undefined } })
 })
 
 watch(orderNumber, () => {
