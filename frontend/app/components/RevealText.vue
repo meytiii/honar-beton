@@ -6,8 +6,10 @@ const props = withDefaults(
     // immediate: plays on mount (page titles); otherwise plays once when scrolled into view
     immediate?: boolean
     delay?: number
+    // words: word-by-word rise inside line masks — use sparingly and only on a sentence or two
+    split?: 'lines' | 'words'
   }>(),
-  { as: 'h2', immediate: false, delay: 0 },
+  { as: 'h2', immediate: false, delay: 0, split: 'lines' },
 )
 
 const root = ref<HTMLElement | null>(null)
@@ -28,14 +30,17 @@ onMounted(async () => {
   const el = root.value
   if (!el) return
 
-  // Lines only: splitting Persian into characters breaks the joined letterforms.
-  const split = SplitText.create(el, { type: 'lines', mask: 'lines' })
-  const tween = gsap.from(split.lines, {
+  // Lines (and optionally words) only: splitting Persian into characters breaks the joined letterforms.
+  const split = SplitText.create(el, {
+    type: props.split === 'words' ? 'lines,words' : 'lines',
+    mask: 'lines',
+  })
+  const tween = gsap.from(props.split === 'words' ? split.words : split.lines, {
     yPercent: 105,
     opacity: 0,
     duration: 0.9,
     ease: 'power4.out',
-    stagger: 0.09,
+    stagger: props.split === 'words' ? 0.035 : 0.09,
     delay: props.delay,
     scrollTrigger: props.immediate ? undefined : { trigger: el, start: 'top 88%', once: true },
   })

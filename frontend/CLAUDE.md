@@ -6,7 +6,7 @@
 ## 1. Stack & Commands
 
 - **Nuxt 4** (`app/` directory) + **Vue 3** + **TypeScript**, **Tailwind CSS 4** (`@tailwindcss/vite`, tokens in `app/assets/css/main.css`), **Pinia**, **lucide-vue-next** (the only icon set — never emoji).
-- **Motion:** GSAP + ScrollTrigger + SplitText (`components/RevealText.vue`, `plugins/parallax.ts`, `plugins/motion.client.ts`), Lenis smooth scroll, motion-v for overlay enter/exit. Titles split by lines only (never chars for Persian); everything is skipped under `prefers-reduced-motion`.
+- **Motion:** GSAP (+ Flip, DrawSVG, ScrollTrigger, SplitText), Lenis smooth scroll (`plugins/motion.client.ts`, `useSmoothScroll()`), motion-v for overlay enter/exit; listing grids use `v-batch` (`plugins/batch.ts`), `components/ui/CountUp.vue` tweens real numbers. Titles split by lines only (never chars for Persian); everything is skipped under `prefers-reduced-motion`. Page changes use native View Transitions (`experimental.viewTransition`), not `pageTransition`.
 - **Mock-first development:** `npm run dev:mock` (loads `.env.mock`, sets `NUXT_PUBLIC_USE_MOCK=true`, runs SPA so the localStorage mock API never hits SSR). Use this until the backend is complete.
 - `npm run dev` → real API mode (SSR) using `.env` (`NUXT_PUBLIC_USE_MOCK=false`, `NUXT_PUBLIC_API_BASE`, `NUXT_PUBLIC_MEDIA_BASE`).
 - `npm run build`, `npm run preview`, `npm run typecheck`.

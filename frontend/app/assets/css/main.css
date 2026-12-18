@@ -353,18 +353,19 @@
   }
 }
 
-/* Page transitions */
-.page-enter-active,
-.page-leave-active {
-  transition: opacity 180ms cubic-bezier(0.16, 1, 0.3, 1), transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+/* Page transitions (View Transitions API; Nuxt's plugin skips it under prefers-reduced-motion) */
+@keyframes vt-page-out {
+  to { opacity: 0; }
 }
-.page-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
+@keyframes vt-page-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
 }
-.page-leave-to {
-  opacity: 0;
-  transform: translateY(-4px);
+::view-transition-old(root) {
+  animation: vt-page-out 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+::view-transition-new(root) {
+  animation: vt-page-in 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* Scroll-triggered progressive reveal (only hides & animates when motion is allowed) */

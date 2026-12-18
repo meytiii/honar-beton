@@ -24,6 +24,7 @@ const form = reactive({
   area_sqm: '',
   description: '',
 })
+const { scrollTo } = useSmoothScroll()
 const errors = reactive<Record<string, string>>({})
 const submitting = ref(false)
 const submitError = ref('')
@@ -61,7 +62,11 @@ async function submit() {
   if (!Number.isFinite(area) || area <= 0) errors.area_sqm = 'متراژ پروژه را به مترمربع وارد کنید.'
 
   if (Object.keys(errors).length) {
-    document.querySelector<HTMLElement>('#project-request-form [aria-invalid="true"]')?.focus()
+    // aria-invalid is rendered on the next tick, so look the field up after the DOM patch.
+    await nextTick()
+    const firstInvalid = document.querySelector<HTMLElement>('#project-request-form [aria-invalid="true"]')
+    firstInvalid?.focus({ preventScroll: true })
+    if (firstInvalid) scrollTo(firstInvalid)
     return
   }
   if (!auth.isAuthenticated) {

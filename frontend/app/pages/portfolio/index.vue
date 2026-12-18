@@ -175,8 +175,8 @@ function clearFilters() {
       </div>
     </div>
 
-    <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-      <PortfolioCard v-for="p in projects" :key="p.id" v-reveal="{ variant: 'card' }" :project="p" />
+    <div v-else v-batch class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <PortfolioCard v-for="p in projects" :key="p.id" :project="p" />
     </div>
 
     <section v-reveal="{ variant: 'panel' }" class="mt-12 flex flex-col items-start justify-between gap-4 rounded-2xl bg-brand-dark p-6 text-white sm:flex-row sm:items-center sm:p-8">

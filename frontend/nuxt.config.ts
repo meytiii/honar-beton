@@ -7,6 +7,8 @@ export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
   ssr: !useMock,
   devtools: { enabled: false },
+  // Native cross-page view transitions replace the CSS page transition.
+  experimental: { viewTransition: true },
   modules: ['@pinia/nuxt'],
   components: [{ path: '~/components', pathPrefix: false }],
   css: ['~/assets/css/main.css'],
@@ -23,7 +25,6 @@ export default defineNuxtConfig({
     },
   },
   app: {
-    pageTransition: { name: 'page', mode: 'out-in' },
     head: {
       htmlAttrs: { lang: 'fa', dir: 'rtl' },
       titleTemplate: 'هنر بتن | Honare Beton | %s',

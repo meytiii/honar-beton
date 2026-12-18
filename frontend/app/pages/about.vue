@@ -73,7 +73,8 @@ const values = [
           </div>
         </template>
         <template v-else>
-        <article v-for="s in services" :key="s.id" v-reveal="{ variant: 'card' }" class="card flex flex-col p-5">
+        <div v-batch class="contents">
+        <article v-for="s in services" :key="s.id" class="card flex flex-col p-5">
           <div v-if="s.media_keys?.length" class="mb-4 aspect-[4/3] w-full overflow-hidden rounded-xl bg-canvas">
             <SmartImage
               :src="mediaUrl(s.media_keys[0], '/images/project_placeholder.webp')"
@@ -99,6 +100,7 @@ const values = [
           </ul>
           <NuxtLink :to="{ path: '/project-request', query: { service_type: s.title } }" class="btn btn-outline btn-sm mt-5 self-start">ثبت درخواست {{ s.title }}</NuxtLink>
         </article>
+        </div>
         </template>
       </div>
     </section>

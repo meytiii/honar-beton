@@ -153,8 +153,8 @@ const requestLink = computed(() => ({
           <ArrowLeft :size="16" :stroke-width="1.75" aria-hidden="true" />
         </NuxtLink>
       </div>
-      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <PortfolioCard v-for="p in related" :key="p.id" v-reveal="{ variant: 'card' }" :project="p" />
+      <div v-batch class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <PortfolioCard v-for="p in related" :key="p.id" :project="p" />
       </div>
     </section>
     </template>

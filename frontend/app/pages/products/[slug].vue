@@ -476,8 +476,8 @@ const breadcrumbItems = computed(() => {
     <!-- Related -->
     <section v-if="related?.length" class="mt-10 lg:mt-14" aria-labelledby="related-title">
       <h2 id="related-title" class="text-xl font-bold text-ink sm:text-2xl">محصولات مرتبط</h2>
-      <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        <ProductCard v-for="p in related" :key="p.id" v-reveal="{ variant: 'card' }" :product="p" />
+      <div v-batch class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <ProductCard v-for="p in related" :key="p.id" :product="p" />
       </div>
     </section>
     </template>

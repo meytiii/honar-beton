@@ -52,6 +52,27 @@ const requestLink = computed(() => ({
 
 const hasMaterials = computed(() => result.value.materials.length > 0)
 
+// Dimension rule above the estimate: an own-SVG blueprint line drawn once when scrolled into view.
+const rule = ref<SVGSVGElement | null>(null)
+let ruleTrigger: { kill: () => void } | null = null
+onMounted(async () => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !rule.value) return
+  const [{ gsap }, { DrawSVGPlugin }, { ScrollTrigger }] = await Promise.all([
+    import('gsap'),
+    import('gsap/DrawSVGPlugin'),
+    import('gsap/ScrollTrigger'),
+  ])
+  gsap.registerPlugin(DrawSVGPlugin, ScrollTrigger)
+  if (!rule.value) return
+  const tween = gsap.fromTo(
+    rule.value.querySelectorAll('path'),
+    { drawSVG: '0% 0%' },
+    { drawSVG: '0% 100%', duration: 0.9, ease: 'power3.out', stagger: 0.08, scrollTrigger: { trigger: rule.value, start: 'top 88%', once: true } },
+  )
+  ruleTrigger = tween.scrollTrigger ?? { kill: () => tween.kill() }
+})
+onBeforeUnmount(() => ruleTrigger?.kill())
+
 const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اساس شرایط پروژه، فصل اجرا و نرخ روز مصالح تغییر می‌کند.'
 </script>
 
@@ -178,15 +199,28 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
           <section v-reveal="{ variant: 'panel' }" class="card p-5" aria-labelledby="est-market-title">
             <h2 id="est-market-title" class="text-base font-bold text-ink">برآورد بازار آزاد</h2>
             <p class="mt-1 text-xs text-ink-3">بازه تقریبی هزینه ساخت (بدون قیمت زمین)</p>
-            <p class="tabular mt-4 text-[13px] text-ink-2">بازه برآوردی</p>
+            <svg
+              ref="rule"
+              viewBox="0 0 240 12"
+              class="mt-4 h-3 w-full max-w-[260px] text-line-strong"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.25"
+              stroke-linecap="round"
+              aria-hidden="true"
+            >
+              <path d="M3 6 H237" />
+              <path d="M3 1 V11 M237 1 V11" />
+            </svg>
+            <p class="tabular mt-3 text-[13px] text-ink-2">بازه برآوردی</p>
             <p class="tabular mt-1 text-xl font-extrabold leading-9 text-ink xl:text-[22px]">
-              {{ formatTomanCompact(result.totalMin) }} تا {{ formatTomanCompact(result.totalMax) }}
+              <CountUp :value="result.totalMin" :format="formatTomanCompact" /> تا <CountUp :value="result.totalMax" :format="formatTomanCompact" />
             </p>
             <p class="tabular mt-3 text-[15px] text-ink-2">
-              برآورد میانی: <span class="font-bold text-ink">{{ formatToman(result.total) }}</span>
+              برآورد میانی: <CountUp :value="result.total" :format="formatToman" class="font-bold text-ink" />
             </p>
             <p class="tabular mt-1 text-[13px] text-ink-2">
-              هزینه هر مترمربع: <span class="font-medium text-ink">{{ formatToman(result.perSqm) }}</span>
+              هزینه هر مترمربع: <CountUp :value="result.perSqm" :format="formatToman" class="font-medium text-ink" />
             </p>
 
             <div class="mt-5 overflow-hidden rounded-xl border border-line bg-canvas">
@@ -212,7 +246,7 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
                       {{ phase.label }}
                       <span class="tabular text-ink-3">({{ toFaDigits(Math.round(phase.share * 100)) }}٪)</span>
                     </span>
-                    <span class="tabular font-medium text-ink">{{ formatTomanCompact(phase.amount) }}</span>
+                    <span class="tabular font-medium text-ink"><CountUp :value="phase.amount" :format="formatTomanCompact" /></span>
                   </div>
                   <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
                     <div
@@ -273,7 +307,8 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
                   {{ m.label }}
                 </dt>
                 <dd class="tabular text-sm font-bold text-ink">
-                  {{ formatNumber(m.min, m.key === 'concrete' ? 1 : 0) }} تا {{ formatNumber(m.max, m.key === 'concrete' ? 1 : 0) }} {{ m.unit }}
+                  <CountUp :value="m.min" :format="(n) => formatNumber(n, m.key === 'concrete' ? 1 : 0)" /> تا
+                  <CountUp :value="m.max" :format="(n) => formatNumber(n, m.key === 'concrete' ? 1 : 0)" /> {{ m.unit }}
                 </dd>
               </div>
             </dl>

@@ -6,6 +6,7 @@ import { errorMessage, isApiError } from '~/services/errors'
 import { site } from '~/config/site'
 
 const route = useRoute()
+const { scrollTo } = useSmoothScroll()
 const ui = useUiStore()
 const auth = useAuthStore()
 
@@ -52,7 +53,10 @@ async function checkExisting() {
 onMounted(() => {
   void checkExisting()
   if (route.query.request === '1') {
-    nextTick(() => document.getElementById('request-form')?.scrollIntoView({ behavior: 'smooth', block: 'start' }))
+    nextTick(() => {
+      const form = document.getElementById('request-form')
+      if (form) scrollTo(form)
+    })
   }
 })
 watch(specialist, (current) => {
@@ -135,7 +139,11 @@ async function submit() {
     return
   }
   if (Object.keys(errors).length) {
-    document.querySelector<HTMLElement>('#request-form [aria-invalid="true"]')?.focus()
+    // aria-invalid is rendered on the next tick, so look the field up after the DOM patch.
+    await nextTick()
+    const firstInvalid = document.querySelector<HTMLElement>('#request-form [aria-invalid="true"]')
+    firstInvalid?.focus({ preventScroll: true })
+    if (firstInvalid) scrollTo(firstInvalid)
     return
   }
   if (!auth.isAuthenticated) {

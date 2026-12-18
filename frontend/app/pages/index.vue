@@ -107,7 +107,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
               text="نیاز پروژه‌ات را ثبت کن؛ تأمین و اجرا را پیگیری کن"
               class="mt-4 text-[25px] font-extrabold leading-[1.55] text-ink sm:text-[34px] sm:leading-[1.5] lg:text-[36px] xl:text-[40px] xl:leading-[1.5]"
             />
-            <p class="mt-3 text-base text-ink-2 sm:text-lg">مسیر روشن از ثبت نیاز تا پیشنهاد و همکاری</p>
+            <RevealText as="p" immediate split="words" text="مسیر روشن از ثبت نیاز تا پیشنهاد و همکاری" class="mt-3 text-base text-ink-2 sm:text-lg" />
 
             <div class="mt-6 flex flex-wrap gap-3">
               <NuxtLink to="/project-request" class="btn btn-primary btn-lg">ثبت درخواست پروژه</NuxtLink>
@@ -260,11 +260,10 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
               <Skeleton class="h-full w-full rounded-none" />
             </div>
           </div>
-          <div v-else class="grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div v-else v-batch class="grid grid-cols-3 gap-2.5 sm:gap-4">
             <NuxtLink
               v-for="project in featuredPortfolio"
               :key="project.id"
-              v-reveal="{ variant: 'card' }"
               :to="`/portfolio/${project.slug}`"
               class="group relative block overflow-hidden rounded-xl border border-line bg-canvas"
             >
@@ -312,7 +311,9 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
           </div>
         </template>
         <template v-else>
-          <CategoryTile v-for="cat in data?.categories ?? []" :key="cat.id" v-reveal="{ variant: 'card' }" :category="cat" :count="categoryCounts[cat.slug]" />
+          <div v-batch class="contents">
+            <CategoryTile v-for="cat in data?.categories ?? []" :key="cat.id" :category="cat" :count="categoryCounts[cat.slug]" />
+          </div>
         </template>
       </div>
     </section>
@@ -357,7 +358,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
         </div>
 
         <div class="flex flex-col gap-3 border-t border-white/10 px-6 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">
-          <p class="text-base font-bold text-white">با ما، ساختن ساده‌تر است</p>
+          <RevealText as="p" split="words" text="با ما، ساختن ساده‌تر است" class="text-base font-bold text-white" />
           <NuxtLink to="/project-request" class="btn btn-mint btn-sm self-start sm:self-auto">ثبت درخواست پروژه</NuxtLink>
         </div>
       </div>

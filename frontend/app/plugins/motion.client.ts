@@ -1,10 +1,18 @@
 import Lenis from 'lenis'
 
+declare module '#app' {
+  interface NuxtApp {
+    $lenis?: Lenis
+  }
+}
+
 // Smooth wheel scrolling wired into GSAP's ticker so ScrollTrigger scenes stay in sync.
 export default defineNuxtPlugin((nuxtApp) => {
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
-  const lenis = new Lenis({ duration: 0.9, smoothWheel: true, syncTouch: false })
+  // Anchor links scroll smoothly and stop clear of the sticky header.
+  const lenis = new Lenis({ duration: 0.9, smoothWheel: true, syncTouch: false, anchors: { offset: -84 } })
+  nuxtApp.provide('lenis', lenis)
 
   void (async () => {
     const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
