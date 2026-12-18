@@ -21,6 +21,8 @@ const catalogError = ref(false)
 const activeResult = ref(-1)
 const mobileOpen = ref(false)
 const mobileSearch = ref('')
+const headerHidden = ref(false)
+let hideTrigger: { kill: () => void } | null = null
 const navRef = ref<HTMLElement | null>(null)
 const indicator = ref({ left: 0, width: 0 })
 const indicatorReady = ref(false)
@@ -175,6 +177,10 @@ watch(mobileOpen, (open) => {
   document.body.style.overflow = open ? 'hidden' : ''
 })
 
+watch([mobileOpen, searchOpen], ([menu, search]) => {
+  if (menu || search) headerHidden.value = false
+})
+
 watch(search, () => {
   activeResult.value = -1
   if (searchOpen.value && search.value.trim()) void ensureCatalog()
@@ -195,13 +201,31 @@ onMounted(() => {
   if (auth.isAuthenticated) void cart.fetchCart()
   nextTick(measureIndicator)
   void document.fonts?.ready.then(measureIndicator)
+  void trackHeader()
 })
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('resize', measureIndicator)
   document.removeEventListener('mousedown', onDocumentPointerDown)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
+  hideTrigger?.kill()
 })
+
+// Header tucks away on scroll down and returns as soon as the user scrolls up.
+async function trackHeader() {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  const [{ gsap }, { ScrollTrigger }] = await Promise.all([import('gsap'), import('gsap/ScrollTrigger')])
+  gsap.registerPlugin(ScrollTrigger)
+  hideTrigger = ScrollTrigger.create({
+    start: 0,
+    end: 'max',
+    onUpdate: (self) => {
+      if (mobileOpen.value || searchOpen.value) return
+      if (self.direction === 1 && self.scroll() > 140) headerHidden.value = true
+      else if (self.direction === -1) headerHidden.value = false
+    },
+  })
+}
 </script>
 
 <template>
@@ -211,7 +235,10 @@ onBeforeUnmount(() => {
   >
     رفتن به محتوای اصلی
   </a>
-  <header class="sticky top-0 z-40 bg-brand-dark text-white">
+  <header
+    class="sticky top-0 z-40 bg-brand-dark text-white transition-transform duration-200 ease-brand focus-within:translate-y-0"
+    :class="headerHidden ? '-translate-y-full' : 'translate-y-0'"
+  >
     <div class="container-page flex h-[72px] items-center gap-3">
       <AppLogo variant="light" />
 

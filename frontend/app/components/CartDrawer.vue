@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X, Trash2, Minus, Plus, AlertCircle, Info, Loader2, ChevronLeft } from 'lucide-vue-next'
+import { AnimatePresence, Motion } from 'motion-v'
 import type { CartItem } from '~/types/api'
 import { errorMessage } from '~/services/errors'
 
@@ -112,18 +113,44 @@ function goQuotes() {
   ui.closeCart()
   navigateTo('/account/quotes')
 }
+
+// Drawer opens from the end (left in RTL); dragging further out dismisses it, otherwise it springs back.
+function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x: number } }) {
+  if (info.offset.x < -80 || info.velocity.x < -400) ui.closeCart()
+}
 </script>
 
 <template>
   <Teleport to="body">
-    <Transition name="cart">
-      <div v-if="ui.cartOpen" class="fixed inset-0 z-[65]" role="presentation">
-        <div class="absolute inset-0 bg-brand-dark/55" aria-hidden="true" @click="ui.closeCart()" />
-        <aside
-          class="absolute inset-y-0 end-0 flex w-full max-w-md flex-col bg-surface shadow-sheet"
+    <AnimatePresence>
+      <template v-if="ui.cartOpen">
+        <Motion
+          key="cart-backdrop"
+          class="fixed inset-0 z-[65] bg-brand-dark/55"
+          aria-hidden="true"
+          :initial="{ opacity: 0 }"
+          :animate="{ opacity: 1 }"
+          :exit="{ opacity: 0 }"
+          :transition="{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }"
+          @click="ui.closeCart()"
+        />
+        <Motion
+          key="cart-panel"
+          as="aside"
+          class="fixed inset-y-0 end-0 z-[65] flex w-full max-w-md flex-col bg-surface shadow-sheet"
           role="dialog"
           aria-modal="true"
           aria-label="سبد خرید"
+          drag="x"
+          drag-direction-lock
+          :drag-momentum="false"
+          :drag-constraints="{ left: 0, right: 0 }"
+          :drag-elastic="0.15"
+          :initial="{ x: '-100%' }"
+          :animate="{ x: 0 }"
+          :exit="{ x: '-100%' }"
+          :transition="{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }"
+          @drag-end="onDragEnd"
         >
           <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
@@ -175,8 +202,19 @@ function goQuotes() {
                 </ul>
               </div>
 
-              <ul class="space-y-3">
-                <li v-for="item in cart.items" :key="item.id" class="rounded-xl border border-line bg-surface p-4">
+              <ul class="flex flex-col gap-3">
+                <AnimatePresence :initial="false">
+                  <Motion
+                    v-for="item in cart.items"
+                    :key="item.id"
+                    as="li"
+                    layout
+                    :initial="{ opacity: 0, y: 8 }"
+                    :animate="{ opacity: 1, y: 0 }"
+                    :exit="{ opacity: 0, scale: 0.97 }"
+                    :transition="{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }"
+                    class="rounded-xl border border-line bg-surface p-4"
+                  >
                   <div class="flex items-start justify-between gap-3">
                     <div class="min-w-0">
                       <NuxtLink
@@ -294,7 +332,8 @@ function goQuotes() {
                       </div>
                     </div>
                   </template>
-                </li>
+                  </Motion>
+                </AnimatePresence>
               </ul>
 
               <div v-if="cart.blockers.length" class="mt-4 rounded-xl border border-warning-line bg-warning-bg p-3.5 text-[13px] leading-6 text-warning" role="alert">
@@ -325,27 +364,8 @@ function goQuotes() {
             </button>
             <button type="button" class="btn btn-ghost btn-block mt-1.5" @click="ui.closeCart()">ادامه خرید</button>
           </div>
-        </aside>
-      </div>
-    </Transition>
+        </Motion>
+      </template>
+    </AnimatePresence>
   </Teleport>
 </template>
-
-<style scoped>
-.cart-enter-active,
-.cart-leave-active {
-  transition: opacity 200ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.cart-enter-active aside,
-.cart-leave-active aside {
-  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-.cart-enter-from,
-.cart-leave-to {
-  opacity: 0;
-}
-.cart-enter-from aside,
-.cart-leave-to aside {
-  transform: translateX(-100%);
-}
-</style>

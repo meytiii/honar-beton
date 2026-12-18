@@ -162,6 +162,46 @@ const activeChips = computed(() => {
 })
 
 const hasAnyFilter = computed(() => Boolean(flatQuery.value.category || flatQuery.value.pricing_type || Object.keys(flatQuery.value).some((k) => k.startsWith('attr_'))))
+
+// Flip reflow on filter/sort changes; loaded lazily so SSR never evaluates GSAP.
+const grid = ref<HTMLElement | null>(null)
+let flipMod: { gsap: typeof import('gsap').gsap; Flip: typeof import('gsap/Flip').Flip } | null = null
+
+onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  void Promise.all([import('gsap'), import('gsap/Flip')]).then(([{ gsap }, { Flip }]) => {
+    gsap.registerPlugin(Flip)
+    flipMod = { gsap, Flip }
+  })
+})
+
+watch(
+  () => sorted.value.map((p) => p.id).join(','),
+  async () => {
+    if (!flipMod) return // still loading the chunk or reduced motion; list just updates
+    const { gsap, Flip } = flipMod
+    const before = grid.value ? Flip.getState(grid.value.children) : null
+    await nextTick()
+    const el = grid.value
+    const targets = el ? ([...el.children] as HTMLElement[]) : []
+    if (!targets.length) return
+    if (!before) {
+      // First paint after the skeleton: stagger the cards in.
+      gsap.fromTo(targets, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power3.out', stagger: 0.04, clearProps: 'transform' })
+      return
+    }
+    Flip.from(before, {
+      targets,
+      duration: 0.45,
+      ease: 'power3.out',
+      stagger: 0.02,
+      absolute: true,
+      nested: true,
+      onEnter: (els) =>
+        gsap.fromTo(els, { opacity: 0, scale: 0.97 }, { opacity: 1, scale: 1, duration: 0.35, ease: 'power3.out', stagger: 0.03 }),
+    })
+  },
+)
 </script>
 
 <template>
@@ -275,8 +315,8 @@ const hasAnyFilter = computed(() => Boolean(flatQuery.value.category || flatQuer
           </div>
         </div>
 
-        <div v-else class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          <ProductCard v-for="product in sorted" :key="product.id" v-reveal="{ variant: 'card' }" :product="product" />
+        <div v-else ref="grid" class="relative mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          <ProductCard v-for="product in sorted" :key="product.id" :product="product" />
         </div>
       </div>
     </div>
