@@ -180,7 +180,7 @@ async function confirmDelete(item: Row) {
 </script>
 
 <template>
-  <BaseModal :open="open" :title="modalTitle" size="xl" @close="emit('close')">
+  <BaseModal :open="open" :title="modalTitle" size="2xl" @close="emit('close')">
     <div v-if="mode === 'list'">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <p class="text-sm text-ink-2">

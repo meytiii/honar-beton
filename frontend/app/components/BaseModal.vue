@@ -5,7 +5,7 @@ const props = withDefaults(
   defineProps<{
     open: boolean
     title?: string
-    size?: 'sm' | 'md' | 'lg' | 'xl'
+    size?: 'sm' | 'md' | 'lg' | 'xl' | '2xl'
     closeLabel?: string
   }>(),
   { size: 'md', title: undefined, closeLabel: 'بستن' },
@@ -21,9 +21,11 @@ const sizeClass = computed(() => {
     case 'sm':
       return 'max-w-sm'
     case 'lg':
-      return 'max-w-2xl'
-    case 'xl':
       return 'max-w-3xl'
+    case 'xl':
+      return 'max-w-5xl'
+    case '2xl':
+      return 'max-w-6xl'
     default:
       return 'max-w-lg'
   }
@@ -58,7 +60,7 @@ onBeforeUnmount(() => {
 <template>
   <Teleport to="body">
     <Transition name="modal">
-      <div v-if="open" class="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-4" role="presentation">
+      <div v-if="open" class="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6" role="presentation">
         <div class="absolute inset-0 bg-brand-dark/55" aria-hidden="true" @click="emit('close')" />
         <div
           ref="panel"
