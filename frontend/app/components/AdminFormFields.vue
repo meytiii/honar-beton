@@ -38,7 +38,6 @@ function toggleMulti(f: AdminField, value: string) {
             :id="`${uid}-${f.key}`"
             :model-value="form[f.key]"
             :options="selectOptions(f)"
-            :teleport="false"
             :disabled="editing && f.disabledWhenEditing"
             block
             @update:model-value="form[f.key] = $event ?? ''"

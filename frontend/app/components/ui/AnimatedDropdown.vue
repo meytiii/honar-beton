@@ -143,7 +143,7 @@ function seedPanelStyle() {
     maxWidth: `${window.innerWidth - 24}px`,
     maxHeight: `${props.maxHeight}px`,
     visibility: 'hidden',
-    zIndex: '70',
+    zIndex: '90',
   }
 }
 
@@ -213,7 +213,7 @@ function updatePosition(event?: Event) {
     maxWidth: `${vw - margin * 2}px`,
     maxHeight: `${finalMaxHeight}px`,
     transformOrigin: `${openAbove ? 'bottom' : 'top'} ${originX}`,
-    zIndex: '70',
+    zIndex: '90',
   }
 }
 
