@@ -1,6 +1,14 @@
 <script setup lang="ts">
-import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, ChevronsUpDown, Pencil, Plus, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
 import { useQueryClient } from '@tanstack/vue-query'
+import {
+  getCoreRowModel,
+  getSortedRowModel,
+  useVueTable,
+  type ColumnDef,
+  type SortingState,
+  type VisibilityState,
+} from '@tanstack/vue-table'
 import type { AdminColumn, AdminField } from '~/utils/admin'
 import { errorMessage } from '~/services/errors'
 
@@ -90,6 +98,96 @@ function displayText(item: Row, key: string): string {
   if (typeof v === 'object') return '—'
   return String(v)
 }
+
+// ----- table (sorting + column visibility on @tanstack/vue-table) -----
+function compareValues(a: unknown, b: unknown): number {
+  if (a === b) return 0
+  const emptyA = a === null || a === undefined || a === ''
+  const emptyB = b === null || b === undefined || b === ''
+  if (emptyA) return 1
+  if (emptyB) return -1
+  if (typeof a === 'number' && typeof b === 'number') return a - b
+  return String(a).localeCompare(String(b), 'fa', { numeric: true })
+}
+
+const columnDefs = computed<ColumnDef<Row, unknown>[]>(() =>
+  props.columns.map((col) => ({
+    id: col.key,
+    accessorFn: (row: Row) => row[col.key],
+    header: col.label,
+    meta: { class: col.class },
+    sortingFn: (a, b, columnId) => compareValues(a.getValue(columnId), b.getValue(columnId)),
+  })),
+)
+
+const sorting = ref<SortingState>([])
+const columnVisibility = ref<VisibilityState>({})
+
+const table = useVueTable({
+  get data() {
+    return filtered.value
+  },
+  get columns() {
+    return columnDefs.value
+  },
+  getRowId: (row, index) => keyOf(row) || String(index),
+  get state() {
+    return { sorting: sorting.value, columnVisibility: columnVisibility.value }
+  },
+  onSortingChange: (updater) => {
+    sorting.value = typeof updater === 'function' ? updater(sorting.value) : updater
+  },
+  onColumnVisibilityChange: (updater) => {
+    columnVisibility.value = typeof updater === 'function' ? updater(columnVisibility.value) : updater
+  },
+  getCoreRowModel: getCoreRowModel(),
+  getSortedRowModel: getSortedRowModel(),
+})
+
+// Reading the controlled refs keeps these computed props reactive to sort/visibility changes.
+const rows = computed(() => {
+  void sorting.value
+  void columnVisibility.value
+  void filtered.value
+  return table.getRowModel().rows
+})
+const headers = computed(() => {
+  void sorting.value
+  void columnVisibility.value
+  void columnDefs.value
+  return table.getHeaderGroups()[0]?.headers ?? []
+})
+
+function columnClass(cell: { column: { columnDef: { meta?: unknown } } }): string | undefined {
+  return (cell.column.columnDef.meta as { class?: string } | undefined)?.class
+}
+
+function ariaSort(header: { column: { getIsSorted: () => false | 'asc' | 'desc' } }): 'ascending' | 'descending' | 'none' {
+  const dir = header.column.getIsSorted()
+  return dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'
+}
+
+// Horizontal scroll shadow cues (RTL scrollLeft is negative in Chromium/Firefox).
+const scrollEl = ref<HTMLElement | null>(null)
+const atStart = ref(true)
+const atEnd = ref(true)
+function updateScroll() {
+  const el = scrollEl.value
+  if (!el) return
+  const max = Math.max(0, el.scrollWidth - el.clientWidth)
+  const pos = Math.abs(el.scrollLeft)
+  atStart.value = pos <= 2
+  atEnd.value = max - pos <= 2
+}
+onMounted(() => window.addEventListener('resize', updateScroll))
+onBeforeUnmount(() => window.removeEventListener('resize', updateScroll))
+watch(
+  [() => rows.value.length, loading, error],
+  () => {
+    void nextTick(updateScroll)
+  },
+  { flush: 'post' },
+)
 
 // ----- create / edit modal -----
 const modalOpen = ref(false)
@@ -211,7 +309,6 @@ async function confirmDelete() {
     deleting.value = false
   }
 }
-
 </script>
 
 <template>
@@ -223,6 +320,29 @@ async function confirmDelete() {
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <slot name="toolbar" />
+        <details v-if="columns.length > 1 && !loading && !error" class="relative">
+          <summary class="btn btn-outline btn-sm cursor-pointer list-none">
+            <SlidersHorizontal :size="15" :stroke-width="1.75" aria-hidden="true" />
+            ستون‌ها
+          </summary>
+          <div class="absolute end-0 z-30 mt-2 w-56 rounded-xl border border-line bg-surface p-2 shadow-dropdown">
+            <label
+              v-for="col in table.getAllLeafColumns()"
+              :key="col.id"
+              class="flex cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-[13px] text-ink transition-colors hover:bg-muted"
+            >
+              <input type="checkbox" class="accent-brand" :checked="col.getIsVisible()" @change="col.toggleVisibility()" />
+              <span>{{ col.columnDef.header }}</span>
+            </label>
+            <button
+              type="button"
+              class="mt-1 w-full rounded-lg px-2.5 py-1.5 text-start text-[13px] font-medium text-brand transition-colors hover:bg-muted"
+              @click="table.resetColumnVisibility()"
+            >
+              نمایش همه ستون‌ها
+            </button>
+          </div>
+        </details>
         <button v-if="canCreate" type="button" class="btn btn-primary btn-sm" @click="openCreate">
           <Plus :size="16" :stroke-width="1.75" aria-hidden="true" />
           {{ createLabel }}
@@ -242,60 +362,108 @@ async function confirmDelete() {
         <p class="text-sm text-danger" role="alert">{{ error }}</p>
         <button type="button" class="btn btn-outline btn-sm mt-3" @click="load">تلاش دوباره</button>
       </div>
-      <p v-else-if="!filtered.length" class="p-8 text-center text-sm text-ink-2">{{ emptyText }}</p>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[640px] text-sm">
-          <thead class="bg-canvas text-xs text-ink-2">
-            <tr>
-              <th v-for="col in columns" :key="col.key" scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">{{ col.label }}</th>
-              <th v-if="hasActions" scope="col" class="px-4 py-3 text-center font-medium">عملیات</th>
-            </tr>
-          </thead>
-          <tbody v-auto-animate="{ animations: { add: false } }">
-            <tr v-for="item in filtered" :key="keyOf(item)" class="border-t border-line align-middle">
-              <td v-for="col in columns" :key="col.key" class="px-4 py-3 text-center align-middle text-ink" :class="col.class">
-                <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>
-              </td>
-              <td v-if="hasActions" class="whitespace-nowrap px-4 py-3 text-center align-middle">
-                <div class="inline-flex items-center justify-center gap-1">
-                  <slot name="actions" :item="item" />
-                  <template v-if="iconOnlyActions">
-                    <Hint v-if="update && fields.length" content="ویرایش" :delay="150">
-                      <button
-                        type="button"
-                        class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
-                        aria-label="ویرایش"
-                        @click="openEdit(item)"
-                      >
-                        <Pencil :size="17" :stroke-width="1.75" aria-hidden="true" />
+      <p v-else-if="!rows.length" class="p-8 text-center text-sm text-ink-2">
+        {{ items.length ? 'موردی با این جست‌وجو پیدا نشد.' : emptyText }}
+      </p>
+      <div v-else class="relative">
+        <div ref="scrollEl" class="max-h-[70vh] overflow-auto" @scroll.passive="updateScroll">
+          <table class="w-full min-w-[640px] text-sm">
+            <thead class="sticky top-0 z-10 bg-canvas text-xs text-ink-2 shadow-[inset_0_-1px_0_var(--color-line)]">
+              <tr>
+                <th
+                  v-for="header in headers"
+                  :key="header.id"
+                  scope="col"
+                  class="whitespace-nowrap px-4 py-3 text-center font-medium"
+                  :aria-sort="ariaSort(header)"
+                >
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:text-ink"
+                    @click="header.column.getToggleSortingHandler()?.($event)"
+                  >
+                    {{ header.column.columnDef.header }}
+                    <ArrowUp
+                      v-if="header.column.getIsSorted() === 'asc'"
+                      :size="14"
+                      :stroke-width="2"
+                      class="text-brand"
+                      aria-hidden="true"
+                    />
+                    <ArrowDown
+                      v-else-if="header.column.getIsSorted() === 'desc'"
+                      :size="14"
+                      :stroke-width="2"
+                      class="text-brand"
+                      aria-hidden="true"
+                    />
+                    <ChevronsUpDown v-else :size="14" :stroke-width="1.75" class="text-ink-3" aria-hidden="true" />
+                  </button>
+                </th>
+                <th v-if="hasActions" scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">عملیات</th>
+              </tr>
+            </thead>
+            <tbody v-auto-animate="{ animations: { add: false } }">
+              <tr v-for="row in rows" :key="row.id" class="border-t border-line align-middle transition-colors hover:bg-canvas/60">
+                <td
+                  v-for="cell in row.getVisibleCells()"
+                  :key="cell.id"
+                  class="px-4 py-3 text-center align-middle text-ink"
+                  :class="columnClass(cell)"
+                >
+                  <slot :name="`cell-${cell.column.id}`" :item="row.original">{{ displayText(row.original, cell.column.id) }}</slot>
+                </td>
+                <td v-if="hasActions" class="whitespace-nowrap px-4 py-3 text-center align-middle">
+                  <div class="inline-flex items-center justify-center gap-1">
+                    <slot name="actions" :item="row.original" />
+                    <template v-if="iconOnlyActions">
+                      <Hint v-if="update && fields.length" content="ویرایش" :delay="150">
+                        <button
+                          type="button"
+                          class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+                          aria-label="ویرایش"
+                          @click="openEdit(row.original)"
+                        >
+                          <Pencil :size="17" :stroke-width="1.75" aria-hidden="true" />
+                        </button>
+                      </Hint>
+                      <Hint v-if="remove" :content="removeLabel" :delay="150">
+                        <button
+                          type="button"
+                          class="btn btn-danger-ghost grid h-9 w-9 place-items-center p-0"
+                          :aria-label="removeLabel"
+                          @click="askDelete(row.original)"
+                        >
+                          <Trash2 :size="17" :stroke-width="1.75" aria-hidden="true" />
+                        </button>
+                      </Hint>
+                    </template>
+                    <template v-else>
+                      <button v-if="update && fields.length" type="button" class="btn btn-ghost btn-sm" @click="openEdit(row.original)">
+                        <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
+                        ویرایش
                       </button>
-                    </Hint>
-                    <Hint v-if="remove" :content="removeLabel" :delay="150">
-                      <button
-                        type="button"
-                        class="btn btn-danger-ghost grid h-9 w-9 place-items-center p-0"
-                        :aria-label="removeLabel"
-                        @click="askDelete(item)"
-                      >
-                        <Trash2 :size="17" :stroke-width="1.75" aria-hidden="true" />
+                      <button v-if="remove" type="button" class="btn btn-danger-ghost btn-sm" @click="askDelete(row.original)">
+                        <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
+                        {{ removeLabel }}
                       </button>
-                    </Hint>
-                  </template>
-                  <template v-else>
-                    <button v-if="update && fields.length" type="button" class="btn btn-ghost btn-sm" @click="openEdit(item)">
-                      <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
-                      ویرایش
-                    </button>
-                    <button v-if="remove" type="button" class="btn btn-danger-ghost btn-sm" @click="askDelete(item)">
-                      <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
-                      {{ removeLabel }}
-                    </button>
-                  </template>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+                    </template>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div
+          v-if="!atStart"
+          class="pointer-events-none absolute inset-y-0 start-0 z-20 w-6 bg-gradient-to-l from-brand-dark/10 to-transparent"
+          aria-hidden="true"
+        />
+        <div
+          v-if="!atEnd"
+          class="pointer-events-none absolute inset-y-0 end-0 z-20 w-6 bg-gradient-to-r from-brand-dark/10 to-transparent"
+          aria-hidden="true"
+        />
       </div>
     </div>
 

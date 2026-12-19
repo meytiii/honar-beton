@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Loader2, CheckCircle2, ClipboardList, SearchCheck, FileText, Handshake, Phone, MapPin } from 'lucide-vue-next'
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
 import type { TeamServiceLead } from '~/types/api'
 import { site } from '~/config/site'
 import * as api from '~/services/api'
 import { errorMessage } from '~/services/errors'
+import { apiFieldErrors, focusFirstInvalid, projectRequestSchema } from '~/utils/validation'
 
 usePageSeo({
   title: 'ثبت درخواست پروژه و اجرای نما',
@@ -18,28 +21,31 @@ const auth = useAuthStore()
 
 const { data: services } = await useAsyncData('lead-services', () => api.getTeamServices(), { default: () => [] })
 
-const form = reactive({
-  service_type: '',
-  project_city: '',
-  area_sqm: '',
-  description: '',
-})
 const { scrollTo } = useSmoothScroll()
-const errors = reactive<Record<string, string>>({})
 const submitting = ref(false)
 const submitError = ref('')
 const submitted = ref<TeamServiceLead | null>(null)
 
+const { errors, defineField, handleSubmit, setErrors, setFieldValue, resetForm } = useForm({
+  validationSchema: toTypedSchema(projectRequestSchema),
+  initialValues: { service_type: '', project_city: '', area_sqm: '', description: '' },
+})
+const [serviceType] = defineField('service_type')
+const [projectCity] = defineField('project_city')
+const [areaSqm] = defineField('area_sqm')
+const [description] = defineField('description')
+
 onMounted(() => {
   const q = route.query
-  if (typeof q.service_type === 'string' && q.service_type) form.service_type = q.service_type
-  if (typeof q.area === 'string' && q.area) form.area_sqm = q.area
-  if (typeof q.description === 'string' && q.description) form.description = q.description.slice(0, 1500)
+  if (typeof q.service_type === 'string' && q.service_type) setFieldValue('service_type', q.service_type)
+  if (typeof q.area === 'string' && q.area) setFieldValue('area_sqm', q.area)
+  if (typeof q.description === 'string' && q.description) setFieldValue('description', q.description.slice(0, 1500))
 })
 
+const form = computed(() => ({ service_type: serviceType.value ?? '' }))
 const serviceOptions = computed(() => {
   const list = (services.value ?? []).map((s) => s.title)
-  if (form.service_type && !list.includes(form.service_type)) list.push(form.service_type)
+  if (form.value.service_type && !list.includes(form.value.service_type)) list.push(form.value.service_type)
   return list
 })
 
@@ -53,50 +59,46 @@ const nextSteps = [
   { icon: Handshake, title: 'هماهنگی اجرا', description: 'پس از توافق، مراحل اجرا آغاز می‌شود.' },
 ]
 
-async function submit() {
-  submitError.value = ''
-  for (const k of Object.keys(errors)) delete errors[k]
-  if (!form.service_type) errors.service_type = 'نوع خدمت را انتخاب کنید.'
-  if (!form.project_city) errors.project_city = 'شهر پروژه را انتخاب کنید.'
-  const area = parseNumberInput(form.area_sqm)
-  if (!Number.isFinite(area) || area <= 0) errors.area_sqm = 'متراژ پروژه را به مترمربع وارد کنید.'
+const submit = handleSubmit(
+  async (values) => {
+    submitError.value = ''
+    if (!auth.isAuthenticated) {
+      ui.openAuth(() => {
+        void submit()
+      })
+      return
+    }
+    const area = parseNumberInput(values.area_sqm)
+    submitting.value = true
+    try {
+      submitted.value = await ui.toastPromise(
+        api.submitLead({
+          service_type: values.service_type,
+          project_city: values.project_city,
+          area_sqm: String(area),
+          description: values.description.trim() || undefined,
+        }),
+        { loading: 'در حال ثبت درخواست…', success: 'درخواست پروژه ثبت شد.', error: false },
+      )
+    } catch (e) {
+      const fieldErrors = apiFieldErrors(e)
+      if (Object.keys(fieldErrors).length) {
+        setErrors(fieldErrors)
+        void focusFirstInvalid(scrollTo, document.querySelector('#project-request-form'))
+      } else {
+        submitError.value = errorMessage(e, 'ثبت درخواست ناموفق بود. لطفاً دوباره تلاش کنید.')
+      }
+    } finally {
+      submitting.value = false
+    }
+  },
+  () => void focusFirstInvalid(scrollTo, document.querySelector('#project-request-form')),
+)
 
-  if (Object.keys(errors).length) {
-    // aria-invalid is rendered on the next tick, so look the field up after the DOM patch.
-    await nextTick()
-    const firstInvalid = document.querySelector<HTMLElement>('#project-request-form [aria-invalid="true"]')
-    firstInvalid?.focus({ preventScroll: true })
-    if (firstInvalid) scrollTo(firstInvalid)
-    return
-  }
-  if (!auth.isAuthenticated) {
-    ui.openAuth(() => submit())
-    return
-  }
-
-  submitting.value = true
-  try {
-    submitted.value = await ui.toastPromise(
-      api.submitLead({
-        service_type: form.service_type,
-        project_city: form.project_city,
-        area_sqm: String(area),
-        description: form.description.trim() || undefined,
-      }),
-      { loading: 'در حال ثبت درخواست…', success: 'درخواست پروژه ثبت شد.', error: false },
-    )
-  } catch (e) {
-    submitError.value = errorMessage(e, 'ثبت درخواست ناموفق بود. لطفاً دوباره تلاش کنید.')
-  } finally {
-    submitting.value = false
-  }
-}
-
-function resetForm() {
+function resetFormSubmit() {
   submitted.value = null
-  form.description = ''
-  form.area_sqm = ''
   submitError.value = ''
+  resetForm({ values: { service_type: '', project_city: '', area_sqm: '', description: '' } })
 }
 </script>
 
@@ -127,7 +129,7 @@ function resetForm() {
           </p>
           <div class="mt-5 flex flex-wrap justify-center gap-3">
             <NuxtLink to="/portfolio" class="btn btn-primary">مشاهده نمونه‌کارها</NuxtLink>
-            <button type="button" class="btn btn-outline" @click="resetForm">ثبت درخواست جدید</button>
+            <button type="button" class="btn btn-outline" @click="resetFormSubmit">ثبت درخواست جدید</button>
           </div>
         </section>
 
@@ -143,7 +145,7 @@ function resetForm() {
               <label for="pr-service" class="label">نوع خدمت</label>
               <AnimatedDropdown
                 id="pr-service"
-                v-model="form.service_type"
+                v-model="serviceType"
                 :options="serviceDropdownOptions"
                 label="نوع خدمت"
                 placeholder="انتخاب کنید"
@@ -157,7 +159,7 @@ function resetForm() {
               <label for="pr-city" class="label">شهر پروژه</label>
               <AnimatedDropdown
                 id="pr-city"
-                v-model="form.project_city"
+                v-model="projectCity"
                 :options="cityDropdownOptions"
                 label="شهر پروژه"
                 placeholder="انتخاب کنید"
@@ -169,14 +171,14 @@ function resetForm() {
             </div>
             <div>
               <label for="pr-area" class="label">متراژ تقریبی (مترمربع)</label>
-              <input id="pr-area" v-model="form.area_sqm" type="text" inputmode="decimal" dir="ltr" class="input input-ltr tabular" :aria-invalid="errors.area_sqm ? 'true' : undefined" aria-describedby="pr-area-error" />
+              <input id="pr-area" v-model="areaSqm" type="text" inputmode="decimal" dir="ltr" class="input input-ltr tabular" :aria-invalid="errors.area_sqm ? 'true' : undefined" aria-describedby="pr-area-error" />
               <p v-if="errors.area_sqm" id="pr-area-error" class="field-error" role="alert">{{ errors.area_sqm }}</p>
             </div>
           </div>
 
           <div class="mt-4">
             <label for="pr-desc" class="label">توضیحات پروژه <span class="font-normal text-ink-3">(اختیاری)</span></label>
-            <textarea id="pr-desc" v-model="form.description" rows="4" placeholder="مثلاً نوع نما، وضعیت فعلی ساختمان، زمان‌بندی مورد نظر یا بودجه تقریبی" class="input" />
+            <textarea id="pr-desc" v-model="description" rows="4" placeholder="مثلاً نوع نما، وضعیت فعلی ساختمان، زمان‌بندی مورد نظر یا بودجه تقریبی" class="input" />
           </div>
 
           <div v-if="submitError" class="mt-4 rounded-lg border border-danger-line bg-danger-bg px-3.5 py-3 text-[13px] leading-6 text-danger" role="alert">

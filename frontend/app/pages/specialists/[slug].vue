@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { BadgeCheck, MapPin, Loader2, Upload, X, FileText, CheckCircle2, Info } from 'lucide-vue-next'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
 import type { ProjectRequest, PublicSpecialistDetail } from '~/types/api'
 import * as api from '~/services/api'
 import { queryKeys } from '~/services/queryKeys'
 import { errorMessage, isApiError } from '~/services/errors'
+import { apiFieldErrors, focusFirstInvalid, specialistRequestSchema } from '~/utils/validation'
 import { site } from '~/config/site'
 
 const route = useRoute()
@@ -90,14 +93,15 @@ interface AttachmentItem {
   error?: string
 }
 
-const form = reactive({
-  project_city: '',
-  property_type: '',
-  operation_type: '',
-  area_sqm: '',
-  description: '',
+const { errors, defineField, handleSubmit, setErrors, resetForm } = useForm({
+  validationSchema: toTypedSchema(specialistRequestSchema),
+  initialValues: { project_city: '', property_type: '', operation_type: '', area_sqm: '', description: '' },
 })
-const errors = reactive<Record<string, string>>({})
+const [projectCity] = defineField('project_city')
+const [propertyType] = defineField('property_type')
+const [operationType] = defineField('operation_type')
+const [areaSqm] = defineField('area_sqm')
+const [description] = defineField('description')
 const attachments = ref<AttachmentItem[]>([])
 const submitting = ref(false)
 const submitError = ref('')
@@ -144,67 +148,62 @@ function removeAttachment(index: number) {
   attachments.value.splice(index, 1)
 }
 
-async function submit() {
-  submitError.value = ''
-  for (const k of Object.keys(errors)) delete errors[k]
+const submit = handleSubmit(
+  async (values) => {
+    submitError.value = ''
+    if (attachments.value.some((a) => a.uploading)) {
+      submitError.value = 'تا پایان بارگذاری فایل‌ها صبر کنید.'
+      return
+    }
+    if (!auth.isAuthenticated) {
+      ui.openAuth(() => {
+        void submit()
+      })
+      return
+    }
+    const current = specialist.value
+    if (!current) return
+    const area = parseNumberInput(values.area_sqm)
+    submitting.value = true
+    try {
+      const res = await ui.toastPromise(
+        api.submitProjectRequest({
+          specialist_id: current.id,
+          project_city: values.project_city,
+          property_type: values.property_type,
+          operation_type: values.operation_type,
+          area_sqm: String(area),
+          description: values.description.trim() || undefined,
+          attachments: attachments.value.filter((a) => a.key).map((a) => a.key as string),
+        }),
+        { loading: 'در حال ثبت درخواست…', success: 'درخواست همکاری ثبت شد.', error: false },
+      )
+      submitted.value = (Array.isArray(res) ? res[0] : res) ?? null
+      void queryClient.invalidateQueries({ queryKey: queryKeys.account.requests() })
+      void checkExisting()
+    } catch (e) {
+      const fieldErrors = apiFieldErrors(e)
+      if (Object.keys(fieldErrors).length) {
+        setErrors(fieldErrors)
+        void focusFirstInvalid(scrollTo, document.querySelector('#specialist-request-form'))
+      } else if (isApiError(e) && (e.code === 'CONFLICT' || e.code === 'RATE_LIMITED')) {
+        submitError.value = e.message
+      } else {
+        submitError.value = errorMessage(e, 'ثبت درخواست ناموفق بود.')
+      }
+      if (isApiError(e) && e.code === 'CONFLICT') void checkExisting()
+    } finally {
+      submitting.value = false
+    }
+  },
+  () => void focusFirstInvalid(scrollTo, document.querySelector('#specialist-request-form')),
+)
 
-  if (!form.project_city) errors.project_city = 'شهر پروژه را انتخاب کنید.'
-  if (!form.property_type) errors.property_type = 'نوع ملک را انتخاب کنید.'
-  if (!form.operation_type) errors.operation_type = 'نوع عملیات را انتخاب کنید.'
-  const area = parseNumberInput(form.area_sqm)
-  if (!Number.isFinite(area) || area <= 0) errors.area_sqm = 'متراژ پروژه را به مترمربع وارد کنید.'
-
-  if (attachments.value.some((a) => a.uploading)) {
-    submitError.value = 'تا پایان بارگذاری فایل‌ها صبر کنید.'
-    return
-  }
-  if (Object.keys(errors).length) {
-    // aria-invalid is rendered on the next tick, so look the field up after the DOM patch.
-    await nextTick()
-    const firstInvalid = document.querySelector<HTMLElement>('#request-form [aria-invalid="true"]')
-    firstInvalid?.focus({ preventScroll: true })
-    if (firstInvalid) scrollTo(firstInvalid)
-    return
-  }
-  if (!auth.isAuthenticated) {
-    ui.openAuth(() => submit())
-    return
-  }
-
-  const current = specialist.value
-  if (!current) return
-  submitting.value = true
-  try {
-    const res = await ui.toastPromise(
-      api.submitProjectRequest({
-        specialist_id: current.id,
-        project_city: form.project_city,
-        property_type: form.property_type,
-        operation_type: form.operation_type,
-        area_sqm: String(area),
-        description: form.description.trim() || undefined,
-        attachments: attachments.value.filter((a) => a.key).map((a) => a.key as string),
-      }),
-      { loading: 'در حال ثبت درخواست…', success: 'درخواست همکاری ثبت شد.', error: false },
-    )
-    submitted.value = (Array.isArray(res) ? res[0] : res) ?? null
-    void queryClient.invalidateQueries({ queryKey: queryKeys.account.requests() })
-    void checkExisting()
-  } catch (e) {
-    if (isApiError(e) && (e.code === 'CONFLICT' || e.code === 'RATE_LIMITED')) submitError.value = e.message
-    else submitError.value = errorMessage(e, 'ثبت درخواست ناموفق بود.')
-    if (isApiError(e) && e.code === 'CONFLICT') void checkExisting()
-  } finally {
-    submitting.value = false
-  }
-}
-
-function resetForm() {
+function resetFormSubmit() {
   submitted.value = null
-  form.description = ''
-  form.area_sqm = ''
   attachments.value = []
   submitError.value = ''
+  resetForm({ values: { project_city: '', property_type: '', operation_type: '', area_sqm: '', description: '' } })
 }
 
 function followUp() {
@@ -351,7 +350,7 @@ const breadcrumbItems = computed(() => {
               </p>
               <div class="mt-5 flex flex-wrap justify-center gap-3">
                 <button type="button" class="btn btn-primary" @click="followUp">پیگیری درخواست</button>
-                <button type="button" class="btn btn-outline" @click="resetForm">ثبت درخواست جدید</button>
+                <button type="button" class="btn btn-outline" @click="resetFormSubmit">ثبت درخواست جدید</button>
               </div>
             </div>
           </template>
@@ -370,13 +369,13 @@ const breadcrumbItems = computed(() => {
               مشخصات پروژه را وارد کنید. کارشناسان هنربتن درخواست را با متخصص بررسی و پیشنهاد او را در حساب کاربری اعلام می‌کنند.
             </p>
 
-            <form class="mt-4 space-y-4" novalidate @submit.prevent="submit">
+            <form id="specialist-request-form" class="mt-4 space-y-4" novalidate @submit.prevent="submit">
               <div class="grid gap-4 sm:grid-cols-2">
                 <div>
                   <label for="req-city" class="label">شهر پروژه</label>
                   <AnimatedDropdown
                     id="req-city"
-                    v-model="form.project_city"
+                    v-model="projectCity"
                     :options="cityDropdownOptions"
                     label="شهر پروژه"
                     placeholder="انتخاب کنید"
@@ -390,7 +389,7 @@ const breadcrumbItems = computed(() => {
                   <label for="req-property" class="label">نوع ملک</label>
                   <AnimatedDropdown
                     id="req-property"
-                    v-model="form.property_type"
+                    v-model="propertyType"
                     :options="propertyDropdownOptions"
                     label="نوع ملک"
                     placeholder="انتخاب کنید"
@@ -404,7 +403,7 @@ const breadcrumbItems = computed(() => {
                   <label for="req-operation" class="label">نوع عملیات</label>
                   <AnimatedDropdown
                     id="req-operation"
-                    v-model="form.operation_type"
+                    v-model="operationType"
                     :options="operationDropdownOptions"
                     label="نوع عملیات"
                     placeholder="انتخاب کنید"
@@ -416,14 +415,14 @@ const breadcrumbItems = computed(() => {
                 </div>
                 <div>
                   <label for="req-area" class="label">متراژ (مترمربع)</label>
-                  <input id="req-area" v-model="form.area_sqm" type="text" inputmode="decimal" dir="ltr" class="input input-ltr tabular" :aria-invalid="errors.area_sqm ? 'true' : undefined" aria-describedby="req-area-error" />
+                  <input id="req-area" v-model="areaSqm" type="text" inputmode="decimal" dir="ltr" class="input input-ltr tabular" :aria-invalid="errors.area_sqm ? 'true' : undefined" aria-describedby="req-area-error" />
                   <p v-if="errors.area_sqm" id="req-area-error" class="field-error" role="alert">{{ errors.area_sqm }}</p>
                 </div>
               </div>
 
               <div>
                 <label for="req-desc" class="label">توضیحات پروژه <span class="font-normal text-ink-3">(اختیاری)</span></label>
-                <textarea id="req-desc" v-model="form.description" rows="3" placeholder="شرح کوتاه وضعیت فعلی پروژه و انتظار شما از مجری" class="input" />
+                <textarea id="req-desc" v-model="description" rows="3" placeholder="شرح کوتاه وضعیت فعلی پروژه و انتظار شما از مجری" class="input" />
               </div>
 
               <div>

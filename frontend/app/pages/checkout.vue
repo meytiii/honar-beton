@@ -1,10 +1,14 @@
 <script setup lang="ts">
 import { Loader2, Warehouse, Truck, AlertCircle, ShieldCheck, UserRound } from 'lucide-vue-next'
 import { useQueryClient } from '@tanstack/vue-query'
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
+import { z } from 'zod'
 import type { PriceUpdate, ShippingMethod } from '~/types/api'
 import * as api from '~/services/api'
 import { queryKeys } from '~/services/queryKeys'
 import { errorMessage, isApiError } from '~/services/errors'
+import { apiFieldErrors, checkoutAddressSchema, focusFirstInvalid } from '~/utils/validation'
 
 usePageSeo({
   title: 'تکمیل و ثبت سفارش',
@@ -18,20 +22,35 @@ const cart = useCartStore()
 const ui = useUiStore()
 const queryClient = useQueryClient()
 
+const { scrollTo } = useSmoothScroll()
 const shippingMethod = ref<ShippingMethod>('CUSTOMER_PICKUP')
-const address = reactive({
-  province: '',
-  city: '',
-  street: '',
-  postal_code: '',
-  receiver_name: '',
-  receiver_phone: '',
-})
-
-const errors = reactive<Record<string, string>>({})
 const submitting = ref(false)
 const serverError = ref('')
 const priceChanges = ref<PriceUpdate[] | null>(null)
+
+const emptyAddress = { province: '', city: '', street: '', postal_code: '', receiver_name: '', receiver_phone: '' }
+const pickupAddressSchema = z.object({
+  province: z.string(),
+  city: z.string(),
+  street: z.string(),
+  postal_code: z.string(),
+  receiver_name: z.string(),
+  receiver_phone: z.string(),
+})
+
+// Address fields are only validated when delivery is selected.
+const { errors, defineField, handleSubmit, setErrors } = useForm({
+  validationSchema: computed(() =>
+    toTypedSchema(shippingMethod.value === 'COMPANY_DELIVERY' ? checkoutAddressSchema : pickupAddressSchema),
+  ),
+  initialValues: emptyAddress,
+})
+const [province] = defineField('province')
+const [city] = defineField('city')
+const [street] = defineField('street')
+const [postalCode] = defineField('postal_code')
+const [receiverName] = defineField('receiver_name')
+const [receiverPhone] = defineField('receiver_phone')
 
 watch(
   () => auth.isAuthenticated,
@@ -44,65 +63,52 @@ onMounted(() => {
   if (auth.isAuthenticated) void cart.fetchCart()
 })
 
-function clearErrors() {
-  for (const k of Object.keys(errors)) delete errors[k]
-}
-
-function validate(): boolean {
-  clearErrors()
-  if (shippingMethod.value === 'COMPANY_DELIVERY') {
-    if (!address.province.trim()) errors.province = 'استان را وارد کنید.'
-    if (!address.city.trim()) errors.city = 'شهر را وارد کنید.'
-    if (address.street.trim().length < 5) errors.street = 'نشانی کامل (خیابان، کوچه، پلاک) را وارد کنید.'
-    if (!/^\d{10}$/.test(toEnDigits(address.postal_code).trim())) errors.postal_code = 'کد پستی باید ۱۰ رقم باشد.'
-    if (address.receiver_name.trim().length < 3) errors.receiver_name = 'نام گیرنده را وارد کنید.'
-    if (!isValidIranMobile(address.receiver_phone)) errors.receiver_phone = 'شماره موبایل گیرنده معتبر نیست.'
-  }
-  return Object.keys(errors).length === 0
-}
-
-async function submitOrder() {
-  serverError.value = ''
-  if (!validate()) {
-    const first = document.querySelector<HTMLElement>('[aria-invalid="true"]')
-    first?.focus()
-    return
-  }
-  submitting.value = true
-  try {
-    const shipping_address =
-      shippingMethod.value === 'COMPANY_DELIVERY'
-        ? {
-            Province: address.province.trim(),
-            City: address.city.trim(),
-            Street: address.street.trim(),
-            PostalCode: toEnDigits(address.postal_code).trim(),
-            ReceiverName: address.receiver_name.trim(),
-            ReceiverPhone: normalizePhoneInput(address.receiver_phone),
-          }
-        : null
-    const order = await ui.toastPromise(
-      api.createOrder({ shipping_method: shippingMethod.value, shipping_address }),
-      { loading: 'در حال ثبت سفارش…', success: 'سفارش با موفقیت ثبت شد.', error: false },
-    )
-    priceChanges.value = null
-    cart.clear()
-    void queryClient.invalidateQueries({ queryKey: queryKeys.account.orders() })
-    await navigateTo(`/account/orders/${order.order_number}`)
-  } catch (e) {
-    if (isApiError(e) && e.code === 'PRICE_CHANGED') {
-      priceChanges.value = (e.details.updated_items as PriceUpdate[]) ?? []
-      await cart.fetchCart()
-    } else if (isApiError(e) && e.code === 'CHECKOUT_LOCKED') {
-      serverError.value = e.message
-      await cart.fetchCart()
-    } else {
-      serverError.value = errorMessage(e, 'ثبت سفارش ناموفق بود. لطفاً دوباره تلاش کنید.')
+const submitOrder = handleSubmit(
+  async (values) => {
+    serverError.value = ''
+    submitting.value = true
+    try {
+      const shipping_address =
+        shippingMethod.value === 'COMPANY_DELIVERY'
+          ? {
+              Province: String(values.province ?? '').trim(),
+              City: String(values.city ?? '').trim(),
+              Street: String(values.street ?? '').trim(),
+              PostalCode: toEnDigits(String(values.postal_code ?? '')).trim(),
+              ReceiverName: String(values.receiver_name ?? '').trim(),
+              ReceiverPhone: normalizePhoneInput(String(values.receiver_phone ?? '')),
+            }
+          : null
+      const order = await ui.toastPromise(
+        api.createOrder({ shipping_method: shippingMethod.value, shipping_address }),
+        { loading: 'در حال ثبت سفارش…', success: 'سفارش با موفقیت ثبت شد.', error: false },
+      )
+      priceChanges.value = null
+      cart.clear()
+      void queryClient.invalidateQueries({ queryKey: queryKeys.account.orders() })
+      await navigateTo(`/account/orders/${order.order_number}`)
+    } catch (e) {
+      if (isApiError(e) && e.code === 'PRICE_CHANGED') {
+        priceChanges.value = (e.details.updated_items as PriceUpdate[]) ?? []
+        await cart.fetchCart()
+      } else if (isApiError(e) && e.code === 'CHECKOUT_LOCKED') {
+        serverError.value = e.message
+        await cart.fetchCart()
+      } else {
+        const fieldErrors = apiFieldErrors(e)
+        if (Object.keys(fieldErrors).length) {
+          setErrors(fieldErrors)
+          void focusFirstInvalid(scrollTo, document.querySelector('#checkout-form'))
+        } else {
+          serverError.value = errorMessage(e, 'ثبت سفارش ناموفق بود. لطفاً دوباره تلاش کنید.')
+        }
+      }
+    } finally {
+      submitting.value = false
     }
-  } finally {
-    submitting.value = false
-  }
-}
+  },
+  () => void focusFirstInvalid(scrollTo, document.querySelector('#checkout-form')),
+)
 
 async function confirmPriceChanges() {
   priceChanges.value = null
@@ -189,7 +195,7 @@ const profileIncomplete = computed(() => !auth.user?.full_name)
       </div>
     </div>
 
-    <form v-else class="mt-6 grid gap-6 lg:grid-cols-12" novalidate @submit.prevent="submitOrder">
+    <form v-else id="checkout-form" class="mt-6 grid gap-6 lg:grid-cols-12" novalidate @submit.prevent="submitOrder">
       <div class="space-y-6 lg:col-span-7">
         <!-- Shipping method -->
         <section class="card p-5">
@@ -226,34 +232,34 @@ const profileIncomplete = computed(() => !auth.user?.full_name)
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <div>
               <label for="ship-province" class="label">استان</label>
-              <input id="ship-province" v-model="address.province" type="text" class="input" :aria-invalid="errors.province ? 'true' : undefined" aria-describedby="ship-province-error" />
+              <input id="ship-province" v-model="province" type="text" class="input" :aria-invalid="errors.province ? 'true' : undefined" aria-describedby="ship-province-error" />
               <p v-if="errors.province" id="ship-province-error" class="field-error" role="alert">{{ errors.province }}</p>
             </div>
             <div>
               <label for="ship-city" class="label">شهر</label>
-              <input id="ship-city" v-model="address.city" type="text" class="input" :aria-invalid="errors.city ? 'true' : undefined" aria-describedby="ship-city-error" />
+              <input id="ship-city" v-model="city" type="text" class="input" :aria-invalid="errors.city ? 'true' : undefined" aria-describedby="ship-city-error" />
               <p v-if="errors.city" id="ship-city-error" class="field-error" role="alert">{{ errors.city }}</p>
             </div>
             <div class="sm:col-span-2">
               <label for="ship-street" class="label">نشانی کامل</label>
-              <textarea id="ship-street" v-model="address.street" rows="2" placeholder="خیابان، کوچه، پلاک و واحد" class="input" :aria-invalid="errors.street ? 'true' : undefined" aria-describedby="ship-street-error" />
+              <textarea id="ship-street" v-model="street" rows="2" placeholder="خیابان، کوچه، پلاک و واحد" class="input" :aria-invalid="errors.street ? 'true' : undefined" aria-describedby="ship-street-error" />
               <p v-if="errors.street" id="ship-street-error" class="field-error" role="alert">{{ errors.street }}</p>
             </div>
             <div>
               <label for="ship-postal" class="label">کد پستی</label>
-              <input id="ship-postal" v-model="address.postal_code" type="text" inputmode="numeric" dir="ltr" maxlength="10" class="input input-ltr tabular" :aria-invalid="errors.postal_code ? 'true' : undefined" aria-describedby="ship-postal-error" />
+              <input id="ship-postal" v-model="postalCode" type="text" inputmode="numeric" dir="ltr" maxlength="10" class="input input-ltr tabular" :aria-invalid="errors.postal_code ? 'true' : undefined" aria-describedby="ship-postal-error" />
               <p v-if="errors.postal_code" id="ship-postal-error" class="field-error" role="alert">{{ errors.postal_code }}</p>
             </div>
             <div>
               <label for="ship-receiver" class="label">نام گیرنده</label>
-              <input id="ship-receiver" v-model="address.receiver_name" type="text" autocomplete="name" class="input" :aria-invalid="errors.receiver_name ? 'true' : undefined" aria-describedby="ship-receiver-error" />
+              <input id="ship-receiver" v-model="receiverName" type="text" autocomplete="name" class="input" :aria-invalid="errors.receiver_name ? 'true' : undefined" aria-describedby="ship-receiver-error" />
               <p v-if="errors.receiver_name" id="ship-receiver-error" class="field-error" role="alert">{{ errors.receiver_name }}</p>
             </div>
             <div class="sm:col-span-2">
               <label for="ship-phone" class="label">شماره موبایل گیرنده</label>
               <input
                 id="ship-phone"
-                v-model="address.receiver_phone"
+                v-model="receiverPhone"
                 type="tel"
                 inputmode="tel"
                 autocomplete="tel"

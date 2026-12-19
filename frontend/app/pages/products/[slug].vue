@@ -1,12 +1,17 @@
 <script setup lang="ts">
 import { Minus, Plus, ShoppingCart, Loader2, Info, CheckCircle2, ShieldCheck } from 'lucide-vue-next'
 import { useQuery, useQueryClient } from '@tanstack/vue-query'
+import { useForm } from 'vee-validate'
+import { toTypedSchema } from '@vee-validate/zod'
+import { z } from 'zod'
 import type { CategoryFilter, PublicProduct, QuoteRequest } from '~/types/api'
 import * as api from '~/services/api'
 import { queryKeys } from '~/services/queryKeys'
 import { errorMessage, isApiError } from '~/services/errors'
+import { apiFieldErrors, focusFirstInvalid, quantityStringSchema } from '~/utils/validation'
 
 const route = useRoute()
+const { scrollTo } = useSmoothScroll()
 const ui = useUiStore()
 const auth = useAuthStore()
 const cart = useCartStore()
@@ -134,18 +139,35 @@ const isQuote = computed(() => variant.value?.pricing_type === 'QUOTE')
 const step = computed(() => Number(variant.value?.package_step) || 1)
 const moq = computed(() => (variant.value?.min_order_quantity ? Number(variant.value.min_order_quantity) : null))
 
-const qty = ref('')
-function initQty() {
+function initialQty(): string {
   const v = variant.value
-  if (!v) return
+  if (!v) return ''
   const base = v.min_order_quantity ? Number(v.min_order_quantity) : Number(v.package_step) || 1
-  qty.value = String(base)
+  return String(base)
 }
-initQty()
+
+const quoteFormSchema = computed(() =>
+  z.object({
+    quantity: quantityStringSchema({
+      allowDecimal: !!variant.value?.allow_decimal_quantity,
+      unit: variant.value?.sales_unit ?? '',
+    }),
+    customer_note: z.string(),
+  }),
+)
+const { errors, defineField, handleSubmit, validateField, setErrors, setFieldValue } = useForm({
+  validationSchema: computed(() => toTypedSchema(quoteFormSchema.value)),
+  initialValues: { quantity: initialQty(), customer_note: '' },
+})
+const [qty] = defineField('quantity')
+const [quoteNote] = defineField('customer_note')
+
+function initQty() {
+  setFieldValue('quantity', initialQty())
+}
 
 watch(selectedVariantId, () => {
   initQty()
-  qtyError.value = ''
   quoteError.value = ''
   quoteResult.value = null
 })
@@ -165,17 +187,10 @@ const stockNumber = computed(() => {
 })
 const inStock = computed(() => stockNumber.value === null || stockNumber.value > 0)
 
-const qtyError = ref('')
-function validateQty(): number | null {
-  qtyError.value = ''
-  const v = variant.value
-  if (!v) return null
-  if (!Number.isFinite(requested.value) || requested.value <= 0) {
-    qtyError.value = 'مقدار مورد نیاز را وارد کنید.'
-    return null
-  }
-  if (!v.allow_decimal_quantity && !Number.isInteger(requested.value)) {
-    qtyError.value = `سفارش این محصول فقط به‌صورت عدد صحیح (${v.sales_unit}) امکان‌پذیر است.`
+async function ensureValidQty(): Promise<number | null> {
+  const { valid } = await validateField('quantity')
+  if (!valid) {
+    void focusFirstInvalid(scrollTo, document.querySelector('#product-purchase'))
     return null
   }
   return requested.value
@@ -192,7 +207,7 @@ const adding = ref(false)
 async function doAddToCart() {
   const v = variant.value
   if (!v) return
-  const q = validateQty()
+  const q = await ensureValidQty()
   if (q === null) return
   adding.value = true
   try {
@@ -211,14 +226,14 @@ async function doAddToCart() {
   }
 }
 
-function onAddToCart() {
+async function onAddToCart() {
   const v = variant.value
   if (!v) return
   if (!inStock.value) {
     ui.toast('این محصول در حال حاضر موجود نیست.', 'error')
     return
   }
-  if (validateQty() === null) return
+  if ((await ensureValidQty()) === null) return
   if (!auth.isAuthenticated) {
     ui.openAuth(() => doAddToCart())
     return
@@ -227,39 +242,47 @@ function onAddToCart() {
 }
 
 // --- Quote request (sign-in required) ---
-const quoteNote = ref('')
 const quoteLoading = ref(false)
 const quoteError = ref('')
 const quoteResult = ref<QuoteRequest | null>(null)
 
-async function submitQuoteRequest() {
-  quoteError.value = ''
-  const v = variant.value
-  if (!v) return
-  const q = validateQty()
-  if (q === null) return
-  if (!auth.isAuthenticated) {
-    ui.openAuth(() => submitQuoteRequest())
-    return
-  }
-  quoteLoading.value = true
-  try {
-    const res = await ui.toastPromise(
-      api.submitQuote({
-        items: [{ variant_id: v.id, quantity: String(effectiveQty.value) }],
-        customer_note: quoteNote.value.trim() || undefined,
-      }),
-      { loading: 'در حال ثبت استعلام…', success: 'درخواست استعلام ثبت شد.', error: false },
-    )
-    quoteResult.value = res
-    quoteNote.value = ''
-    void queryClient.invalidateQueries({ queryKey: queryKeys.account.quotes() })
-  } catch (e) {
-    quoteError.value = errorMessage(e, 'ثبت درخواست استعلام ناموفق بود.')
-  } finally {
-    quoteLoading.value = false
-  }
-}
+const submitQuoteRequest = handleSubmit(
+  async (values) => {
+    quoteError.value = ''
+    const v = variant.value
+    if (!v) return
+    if (!auth.isAuthenticated) {
+      ui.openAuth(() => {
+        void submitQuoteRequest()
+      })
+      return
+    }
+    quoteLoading.value = true
+    try {
+      const res = await ui.toastPromise(
+        api.submitQuote({
+          items: [{ variant_id: v.id, quantity: String(effectiveQty.value) }],
+          customer_note: values.customer_note.trim() || undefined,
+        }),
+        { loading: 'در حال ثبت استعلام…', success: 'درخواست استعلام ثبت شد.', error: false },
+      )
+      quoteResult.value = res
+      setFieldValue('customer_note', '')
+      void queryClient.invalidateQueries({ queryKey: queryKeys.account.quotes() })
+    } catch (e) {
+      const fieldErrors = apiFieldErrors(e)
+      if (Object.keys(fieldErrors).length) {
+        setErrors(fieldErrors)
+        void focusFirstInvalid(scrollTo, document.querySelector('#quote-form'))
+      } else {
+        quoteError.value = errorMessage(e, 'ثبت درخواست استعلام ناموفق بود.')
+      }
+    } finally {
+      quoteLoading.value = false
+    }
+  },
+  () => void focusFirstInvalid(scrollTo, document.querySelector('#product-purchase')),
+)
 
 function followUpQuote() {
   const id = quoteResult.value?.id
@@ -310,7 +333,7 @@ const breadcrumbItems = computed(() => {
       </div>
 
       <!-- Info & purchase -->
-      <div class="lg:col-span-7">
+      <div id="product-purchase" class="lg:col-span-7">
         <NuxtLink
           :to="{ path: '/products', query: { category: product.category.slug } }"
           class="text-[13px] font-medium text-brand transition-colors hover:text-brand-hover"
@@ -381,7 +404,7 @@ const breadcrumbItems = computed(() => {
                 inputmode="decimal"
                 dir="ltr"
                 class="tabular h-11 w-24 border-x border-line bg-transparent text-center text-[15px] font-medium text-ink focus:outline-none"
-                :aria-invalid="qtyError ? 'true' : undefined"
+                :aria-invalid="errors.quantity ? 'true' : undefined"
                 aria-describedby="qty-hint qty-error"
               />
               <button
@@ -395,7 +418,7 @@ const breadcrumbItems = computed(() => {
             </div>
             <span class="text-sm text-ink-2">واحد: {{ variant?.sales_unit }}</span>
           </div>
-          <p v-if="qtyError" id="qty-error" class="field-error" role="alert">{{ qtyError }}</p>
+          <p v-if="errors.quantity" id="qty-error" class="field-error" role="alert">{{ errors.quantity }}</p>
           <p id="qty-hint" class="field-hint">
             <template v-if="moq">حداقل سفارش: <span class="tabular font-medium">{{ formatQty(moq) }} {{ variant?.sales_unit }}</span> — </template>
             گام بسته‌بندی: <span class="tabular font-medium">{{ formatQty(step) }} {{ variant?.sales_unit }}</span>
@@ -456,7 +479,7 @@ const breadcrumbItems = computed(() => {
             </div>
           </div>
 
-          <form v-else class="mt-5 rounded-xl border border-line bg-canvas/70 p-4 sm:p-5" novalidate @submit.prevent="submitQuoteRequest">
+          <form id="quote-form" v-else class="mt-5 rounded-xl border border-line bg-canvas/70 p-4 sm:p-5" novalidate @submit.prevent="submitQuoteRequest">
             <h2 class="text-base font-bold text-ink">ثبت درخواست استعلام قیمت</h2>
             <div class="mt-4 grid gap-4 sm:grid-cols-2">
               <div class="sm:col-span-2">
