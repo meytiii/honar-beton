@@ -24,6 +24,7 @@ const props = withDefaults(
     rowKey?: string
     removeLabel?: string
     deletePrompt?: string
+    iconOnlyActions?: boolean
   }>(),
   {
     description: undefined,
@@ -37,6 +38,7 @@ const props = withDefaults(
     rowKey: 'id',
     removeLabel: 'حذف',
     deletePrompt: 'آیا از حذف این مورد مطمئن هستید؟ این عملیات قابل بازگشت نیست.',
+    iconOnlyActions: false,
   },
 )
 
@@ -256,14 +258,38 @@ async function confirmDelete() {
               <td v-if="hasActions" class="whitespace-nowrap px-4 py-3 text-end">
                 <div class="inline-flex items-center gap-1">
                   <slot name="actions" :item="item" />
-                  <button v-if="update && fields.length" type="button" class="btn btn-ghost btn-sm" @click="openEdit(item)">
-                    <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
-                    ویرایش
-                  </button>
-                  <button v-if="remove" type="button" class="btn btn-danger-ghost btn-sm" @click="askDelete(item)">
-                    <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
-                    {{ removeLabel }}
-                  </button>
+                  <template v-if="iconOnlyActions">
+                    <Hint v-if="update && fields.length" content="ویرایش" :delay="150">
+                      <button
+                        type="button"
+                        class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+                        aria-label="ویرایش"
+                        @click="openEdit(item)"
+                      >
+                        <Pencil :size="17" :stroke-width="1.75" aria-hidden="true" />
+                      </button>
+                    </Hint>
+                    <Hint v-if="remove" :content="removeLabel" :delay="150">
+                      <button
+                        type="button"
+                        class="btn btn-danger-ghost grid h-9 w-9 place-items-center p-0"
+                        :aria-label="removeLabel"
+                        @click="askDelete(item)"
+                      >
+                        <Trash2 :size="17" :stroke-width="1.75" aria-hidden="true" />
+                      </button>
+                    </Hint>
+                  </template>
+                  <template v-else>
+                    <button v-if="update && fields.length" type="button" class="btn btn-ghost btn-sm" @click="openEdit(item)">
+                      <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
+                      ویرایش
+                    </button>
+                    <button v-if="remove" type="button" class="btn btn-danger-ghost btn-sm" @click="askDelete(item)">
+                      <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
+                      {{ removeLabel }}
+                    </button>
+                  </template>
                 </div>
               </td>
             </tr>

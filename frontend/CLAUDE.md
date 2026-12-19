@@ -22,7 +22,8 @@ frontend/
     components/             # auto-imported: AppHeader (desktop navbar + mobile menu, both use HeaderSearch), HeaderSearch (product suggestions), SearchPill (shared expanding «جستجو» pill; also used by /products, /specialists, /portfolio), SearchSuggestions (shared live-suggestion dropdown), AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
                             # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
                             # ProcessSteps, Breadcrumbs, CountdownTimer,
-                            # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal)
+                            # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal),
+                            # ui/Hint (tooltip component for hover/focus hints; replaces native title)
     composables/useSeo.ts   # usePageSeo({ title, description, path?, image?, type?, noindex? })
     composables/useListingSearch.ts # live suggestions + combobox keyboard state for the listing-page searches
     composables/useAdmin.ts # admin RBAC helper: can(code) mirrors backend HasAdminPermission (active staff + "*" or permission code)
@@ -90,7 +91,7 @@ Guests can browse only. Quote requests (`POST /quotes/`), specialist project req
 - **Tokens only:** use theme classes (`bg-brand-dark`, `text-ink`, `text-ink-2`, `border-line`, `bg-mint`, `bg-brand-tint`, tone classes from `app/utils/status.ts`). Don't introduce new hex colors outside `main.css`.
 - **Persian UI:** digits ۰–۹ everywhere via utils, Persian punctuation `، ؛ ؟ «»`, no exclamation marks, no trailing periods on short labels/buttons. Buttons are `white-space: nowrap` (`.btn`).
 - **Typography:** IRANYekan weights 400/500/700/800 only; body line-height 1.75+; minimum text 13px; no letter-spacing on Persian.
-- **Accessibility:** visible `:focus-visible` outline, labels + `aria-invalid` + `.field-error` for every field, `aria-label` on icon-only buttons, `alt` on images, `Escape` closes modals/drawers, skip link in header.
+- **Accessibility:** visible `:focus-visible` outline, labels + `aria-invalid` + `.field-error` for every field, `aria-label` on icon-only buttons, `alt` on images, `Escape` closes modals/drawers, skip link in header. Whenever a tooltip/hint is needed, always use `<Hint>` (`app/components/ui/Hint.vue`) instead of the native `title` attribute.
 - **Motion:** one curve `--ease-brand`; transitions on colors/opacity/transform only; no looping/shimmer animations; respect `prefers-reduced-motion`. GSAP/Lenis/motion-v usage is limited to the entries listed under §1 Stack (see DESIGN_SYSTEM.md §Motion stack).
 - **SEO:** every page calls `usePageSeo` with a unique title + description + canonical. Keep JSON-LD on product/portfolio pages. Update `server/routes/sitemap.xml.ts` if routes change.
 

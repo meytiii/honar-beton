@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Download, FileSpreadsheet, Upload } from 'lucide-vue-next'
+import { Download, FileSpreadsheet, SlidersHorizontal, Upload } from 'lucide-vue-next'
 import type { AdminCategory } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { isMockMode } from '~/services/http'
@@ -128,6 +128,7 @@ function attrToForm(item: Record<string, any>) {
       :fields="fields"
       :to-form="toForm"
       searchable
+      icon-only-actions
       create-label="افزودن دسته"
       edit-label="ویرایش دسته"
       remove-label="حذف دسته"
@@ -156,18 +157,38 @@ function attrToForm(item: Record<string, any>) {
         <span class="badge" :class="item.is_active ? TONE_CLASS.success : TONE_CLASS.neutral">{{ item.is_active ? 'فعال' : 'غیرفعال' }}</span>
       </template>
       <template #actions="{ item }">
-        <button type="button" class="btn btn-ghost btn-sm" @click="attrTarget = item as AdminCategory">
-          <FileSpreadsheet :size="15" :stroke-width="1.75" aria-hidden="true" />
-          ویژگی‌ها
-        </button>
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="downloading === `${item.id}-template`" @click="downloadTemplate(item as AdminCategory)">
-          <Download :size="15" :stroke-width="1.75" aria-hidden="true" />
-          قالب
-        </button>
-        <button type="button" class="btn btn-ghost btn-sm" :disabled="downloading === `${item.id}-export`" @click="downloadExport(item as AdminCategory)">
-          <Download :size="15" :stroke-width="1.75" aria-hidden="true" />
-          خروجی
-        </button>
+        <Hint content="ویژگی‌ها" :delay="150">
+          <button
+            type="button"
+            class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+            aria-label="ویژگی‌ها"
+            @click="attrTarget = item as AdminCategory"
+          >
+            <SlidersHorizontal :size="17" :stroke-width="1.75" aria-hidden="true" />
+          </button>
+        </Hint>
+        <Hint content="قالب" :delay="150">
+          <button
+            type="button"
+            class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+            aria-label="قالب"
+            :disabled="downloading === `${item.id}-template`"
+            @click="downloadTemplate(item as AdminCategory)"
+          >
+            <FileSpreadsheet :size="17" :stroke-width="1.75" aria-hidden="true" />
+          </button>
+        </Hint>
+        <Hint content="خروجی" :delay="150">
+          <button
+            type="button"
+            class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+            aria-label="خروجی"
+            :disabled="downloading === `${item.id}-export`"
+            @click="downloadExport(item as AdminCategory)"
+          >
+            <Download :size="17" :stroke-width="1.75" aria-hidden="true" />
+          </button>
+        </Hint>
       </template>
     </AdminCrud>
 
