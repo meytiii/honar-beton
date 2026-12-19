@@ -331,7 +331,7 @@ async function trackHeader() {
             <button type="button" class="btn btn-block" :class="auth.isAuthenticated ? 'btn-outline' : 'btn-primary'" @click="openMobileAccount">
               <LayoutDashboard v-if="auth.isAuthenticated" :size="18" :stroke-width="1.75" aria-hidden="true" />
               <UserRound v-else :size="18" :stroke-width="1.75" aria-hidden="true" />
-              {{ auth.isAuthenticated ? 'حساب کاربری من' : 'ورود / ثبت‌نام با پیامک' }}
+              {{ auth.isAuthenticated ? 'حساب کاربری من' : 'ورود / ثبت‌نام' }}
             </button>
             <button
               v-if="auth.isAuthenticated"
