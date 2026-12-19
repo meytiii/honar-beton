@@ -20,7 +20,7 @@ const indicatorVisible = ref(false)
 
 const activeNavIndex = computed(() => site.nav.findIndex((item) => isActive(item.to)))
 
-// Icons for the mobile menu, keyed by nav route.
+// Icons for the desktop navbar and mobile menu, keyed by nav route.
 const navIcons: Record<string, Component> = {
   '/': House,
   '/products': Package,
@@ -174,11 +174,20 @@ async function trackHeader() {
           :key="item.to"
           :to="item.to"
           data-nav-link
-          class="relative rounded-md px-2 py-2 text-sm font-medium transition-colors xl:px-3"
+          class="group relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm"
           :class="isActive(item.to) ? 'text-white' : 'text-white/75 hover:text-white'"
           :aria-current="isActive(item.to) ? 'page' : undefined"
         >
-          {{ item.label }}
+          <component
+            :is="navIcons[item.to]"
+            :size="15"
+            :stroke-width="1.75"
+            class="shrink-0 transition-colors"
+            :class="isActive(item.to) ? 'text-mint' : 'text-white/70 group-hover:text-white'"
+            aria-hidden="true"
+          />
+          <ShimmeringText v-if="isActive(item.to)" :text="item.label" :duration="1.5" />
+          <span v-else>{{ item.label }}</span>
         </NuxtLink>
         <span
           v-if="indicatorReady"
