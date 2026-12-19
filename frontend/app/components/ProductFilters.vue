@@ -38,6 +38,17 @@ function attrOptions(f: CategoryFilter): { value: string; label: string }[] {
   })
 }
 
+function flattenCategories(nodes: CategoryTree[], depth = 0): { id: string; slug: string; name: string; depth: number }[] {
+  const out: { id: string; slug: string; name: string; depth: number }[] = []
+  for (const node of nodes) {
+    out.push({ id: node.id, slug: node.slug, name: node.name, depth })
+    if (node.children?.length) out.push(...flattenCategories(node.children, depth + 1))
+  }
+  return out
+}
+
+const flatCategories = computed(() => flattenCategories(props.categories))
+
 const hasActiveFilters = computed(() => {
   const q = props.query
   return Boolean(q.category || q.pricing_type || Object.keys(q).some((k) => k.startsWith('attr_')))
@@ -68,30 +79,21 @@ const hasActiveFilters = computed(() => {
             همه محصولات
           </button>
         </li>
-        <template v-for="cat in categories" :key="cat.id">
-          <li>
-            <button
-              type="button"
-              class="w-full rounded-md px-2.5 py-1.5 text-start text-sm transition-colors"
-              :class="query.category === cat.slug ? 'bg-brand-tint font-medium text-brand' : 'text-ink-2 hover:bg-muted hover:text-ink'"
-              :aria-pressed="query.category === cat.slug"
-              @click="selectCategory(cat.slug)"
-            >
-              {{ cat.name }}
-            </button>
-          </li>
-          <li v-for="child in cat.children" :key="child.id">
-            <button
-              type="button"
-              class="w-full rounded-md py-1.5 pe-2.5 ps-5 text-start text-[13px] transition-colors"
-              :class="query.category === child.slug ? 'bg-brand-tint font-medium text-brand' : 'text-ink-2 hover:bg-muted hover:text-ink'"
-              :aria-pressed="query.category === child.slug"
-              @click="selectCategory(child.slug)"
-            >
-              {{ child.name }}
-            </button>
-          </li>
-        </template>
+        <li v-for="cat in flatCategories" :key="cat.id">
+          <button
+            type="button"
+            class="w-full rounded-md py-1.5 pe-2.5 text-start transition-colors"
+            :class="[
+              cat.depth === 0 ? 'ps-2.5 text-sm' : 'text-[13px]',
+              query.category === cat.slug ? 'bg-brand-tint font-medium text-brand' : 'text-ink-2 hover:bg-muted hover:text-ink',
+            ]"
+            :style="cat.depth > 0 ? { paddingInlineStart: `${0.625 + cat.depth * 0.75}rem` } : undefined"
+            :aria-pressed="query.category === cat.slug"
+            @click="selectCategory(cat.slug)"
+          >
+            {{ cat.name }}
+          </button>
+        </li>
       </ul>
     </fieldset>
 

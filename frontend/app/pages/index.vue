@@ -25,7 +25,11 @@ usePageSeo({
 const { data, pending } = await useAsyncData(
   'home-data',
   async () => {
-    const [categories, portfolio, products] = await Promise.all([api.getCategories(), api.getPortfolio(), api.getProducts()])
+    const [categories, portfolio, products] = await Promise.all([
+      api.getCategories(),
+      api.getPortfolio(),
+      api.getProducts({ page_size: 100 }),
+    ])
     return { categories, portfolio, products }
   },
   { lazy: import.meta.client },

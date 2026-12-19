@@ -15,6 +15,7 @@ import type {
   OTPRequestResponse,
   OTPVerifyResponse,
   PaymentHistory,
+  PaymentReceiptUrl,
   Paginated,
   ProjectRequest,
   PublicProduct,
@@ -37,7 +38,16 @@ export type ProductQuery = {
   category?: string
   pricing_type?: 'FIXED' | 'QUOTE' | ''
   search?: string
-  [key: string]: string | undefined
+  page?: string | number
+  page_size?: string | number
+  [key: string]: string | number | undefined
+}
+
+function toPaginated<T>(res: T[] | Paginated<T>): Paginated<T> {
+  if (Array.isArray(res)) {
+    return { count: res.length, next: null, previous: null, results: res }
+  }
+  return res
 }
 
 export async function getCategories(): Promise<CategoryTree[]> {
@@ -48,9 +58,14 @@ export async function getCategoryFilters(slug: string): Promise<CategoryFilter[]
   return apiRequest('GET', `/catalog/categories/${encodeURIComponent(slug)}/filters/`)
 }
 
-export async function getProducts(query: ProductQuery = {}): Promise<PublicProduct[]> {
+export async function getProductsPage(query: ProductQuery = {}): Promise<Paginated<PublicProduct>> {
   const res = await apiRequest<PublicProduct[] | Paginated<PublicProduct>>('GET', '/catalog/products/', { query })
-  return Array.isArray(res) ? res : res.results
+  return toPaginated(res)
+}
+
+export async function getProducts(query: ProductQuery = {}): Promise<PublicProduct[]> {
+  const res = await getProductsPage(query)
+  return res.results
 }
 
 export async function getProduct(slug: string): Promise<PublicProduct> {
@@ -157,6 +172,10 @@ export async function getOrderPayments(orderNumber: string): Promise<PaymentHist
   return apiRequest('GET', `/orders/${encodeURIComponent(orderNumber)}/payments/`)
 }
 
+export async function getPaymentReceiptUrl(paymentId: string): Promise<PaymentReceiptUrl> {
+  return apiRequest('GET', `/payments/${encodeURIComponent(paymentId)}/receipt-url/`)
+}
+
 /** Mock-only: simulate the admin setting the freight cost. */
 export async function mockSetShipping(orderNumber: string, shipping_cost: number, shipping_note: string): Promise<OrderDetail> {
   return apiRequest('POST', `/mock/orders/${encodeURIComponent(orderNumber)}/set-shipping/`, {
@@ -178,15 +197,22 @@ export type SpecialistQuery = {
   category?: string
   city?: string
   search?: string
+  page?: string | number
+  page_size?: string | number
 }
 
 export async function getSpecialistCategories(): Promise<SpecialistCategoryTree[]> {
   return apiRequest('GET', '/specialists/categories/')
 }
 
-export async function getSpecialists(query: SpecialistQuery = {}): Promise<PublicSpecialistList[]> {
+export async function getSpecialistsPage(query: SpecialistQuery = {}): Promise<Paginated<PublicSpecialistList>> {
   const res = await apiRequest<PublicSpecialistList[] | Paginated<PublicSpecialistList>>('GET', '/specialists/', { query })
-  return Array.isArray(res) ? res : res.results
+  return toPaginated(res)
+}
+
+export async function getSpecialists(query: SpecialistQuery = {}): Promise<PublicSpecialistList[]> {
+  const res = await getSpecialistsPage(query)
+  return res.results
 }
 
 export async function getSpecialist(slug: string): Promise<PublicSpecialistDetail> {

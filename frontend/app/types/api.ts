@@ -222,6 +222,12 @@ export interface PaymentRecord {
   has_attachment: boolean
 }
 
+export interface PaymentReceiptUrl {
+  payment_id: string
+  url: string
+  expires_in: number
+}
+
 export interface OrderDetail {
   id: string
   order_number: string
@@ -389,6 +395,7 @@ export interface TeamServiceLead {
   description: string
   status: 'NEW' | 'CONTACTED' | 'ARCHIVED'
   created_at: string
+  updated_at?: string
 }
 
 export interface RoleBrief {

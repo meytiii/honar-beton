@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Search, Loader2, Users, X } from 'lucide-vue-next'
-import type { SpecialistCategoryTree } from '~/types/api'
+import { Search, Users, X, ChevronRight, ChevronLeft } from 'lucide-vue-next'
+import type { Paginated, PublicSpecialistList, SpecialistCategoryTree } from '~/types/api'
 import { site } from '~/config/site'
 import * as api from '~/services/api'
 
@@ -27,11 +27,20 @@ const flatQuery = computed<Record<string, string>>(() => {
   return out
 })
 
+const PAGE_SIZE = 20
+
+const currentPage = computed(() => {
+  const n = Number(flatQuery.value.page)
+  return Number.isInteger(n) && n > 0 ? n : 1
+})
+
 const specialistQuery = computed<api.SpecialistQuery>(() => ({
   type: flatQuery.value.type === 'ENGINEER' || flatQuery.value.type === 'CONTRACTOR' ? flatQuery.value.type : undefined,
   category: flatQuery.value.category,
   city: flatQuery.value.city,
   search: flatQuery.value.search,
+  page: currentPage.value,
+  page_size: PAGE_SIZE,
 }))
 
 const { data: categories } = await useAsyncData('specialist-categories', () => api.getSpecialistCategories(), {
@@ -39,11 +48,21 @@ const { data: categories } = await useAsyncData('specialist-categories', () => a
   lazy: import.meta.client,
 })
 
-const { data: specialists, pending } = await useAsyncData('specialists-list', () => api.getSpecialists(specialistQuery.value), {
+const { data: specialistPage, pending } = await useAsyncData('specialists-list', () => api.getSpecialistsPage(specialistQuery.value), {
   watch: [specialistQuery],
-  default: () => [],
+  default: () => ({ count: 0, next: null, previous: null, results: [] } as Paginated<PublicSpecialistList>),
   lazy: import.meta.client,
 })
+
+const specialists = computed(() => specialistPage.value?.results ?? [])
+const totalCount = computed(() => specialistPage.value?.count ?? specialists.value.length)
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / PAGE_SIZE)))
+
+function goToPage(page: number) {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) return
+  updateQuery({ page: page === 1 ? undefined : String(page) })
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 const searchInput = ref(flatQuery.value.search ?? '')
 watch(
@@ -55,6 +74,7 @@ watch(
 
 function updateQuery(patch: Record<string, string | undefined>) {
   const next: Record<string, string> = { ...flatQuery.value }
+  if (!('page' in patch)) delete next.page
   for (const [k, v] of Object.entries(patch)) {
     if (v === undefined || v === '') delete next[k]
     else next[k] = v
@@ -79,14 +99,16 @@ function clearFilters() {
   void router.replace({ query: {} })
 }
 
-const categoryOptions = computed(() => {
+function flattenSpecialistCategories(nodes: SpecialistCategoryTree[], depth = 0): { value: string; label: string }[] {
   const out: { value: string; label: string }[] = []
-  for (const parent of categories.value ?? []) {
-    out.push({ value: parent.slug, label: parent.name })
-    for (const child of parent.children ?? []) out.push({ value: child.slug, label: `— ${child.name}` })
+  for (const node of nodes) {
+    out.push({ value: node.slug, label: depth > 0 ? `${'— '.repeat(depth)}${node.name}` : node.name })
+    if (node.children?.length) out.push(...flattenSpecialistCategories(node.children, depth + 1))
   }
   return out
-})
+}
+
+const categoryOptions = computed(() => flattenSpecialistCategories(categories.value ?? []))
 
 const categoryDropdownOptions = computed(() => [
   { value: '', label: 'همه تخصص‌ها' },
@@ -159,7 +181,7 @@ const cityDropdownOptions = [
 
       <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-ink-2">
         <p>
-          <span class="tabular font-bold text-ink">{{ toFaDigits(specialists?.length ?? 0) }}</span> متخصص
+          <span class="tabular font-bold text-ink">{{ toFaDigits(totalCount) }}</span> متخصص
         </p>
         <button v-if="hasFilters" type="button" class="inline-flex items-center gap-1 font-medium text-brand transition-colors hover:text-brand-hover" @click="clearFilters">
           <X :size="14" :stroke-width="2" aria-hidden="true" />
@@ -198,5 +220,33 @@ const cityDropdownOptions = [
     <div v-else v-batch class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       <SpecialistCard v-for="s in specialists" :key="s.id" :specialist="s" />
     </div>
+
+    <nav
+      v-if="totalPages > 1"
+      class="mt-8 flex items-center justify-center gap-3"
+      aria-label="صفحه‌بندی متخصصان"
+    >
+      <button
+        type="button"
+        class="btn btn-outline btn-sm"
+        :disabled="currentPage <= 1"
+        @click="goToPage(currentPage - 1)"
+      >
+        <ChevronRight :size="16" :stroke-width="1.75" aria-hidden="true" />
+        صفحه قبل
+      </button>
+      <span class="tabular text-sm text-ink-2">
+        صفحه <strong class="text-ink">{{ toFaDigits(currentPage) }}</strong> از {{ toFaDigits(totalPages) }}
+      </span>
+      <button
+        type="button"
+        class="btn btn-outline btn-sm"
+        :disabled="currentPage >= totalPages"
+        @click="goToPage(currentPage + 1)"
+      >
+        صفحه بعد
+        <ChevronLeft :size="16" :stroke-width="1.75" aria-hidden="true" />
+      </button>
+    </nav>
   </div>
 </template>

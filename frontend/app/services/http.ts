@@ -62,7 +62,41 @@ function toApiError(err: any): ApiError {
   return new ApiError(status || 500, 'SERVER_ERROR', 'خطایی در سرور رخ داد. لطفاً دوباره تلاش کنید.')
 }
 
-async function realRequest<T>(method: string, path: string, opts: RequestOptions, retried = false): Promise<T> {
+let refreshPromise: Promise<string | null> | null = null
+
+async function refreshAccessToken(): Promise<string | null> {
+  if (typeof localStorage === 'undefined') return null
+  const refresh = localStorage.getItem(REFRESH_KEY)
+  if (!refresh) return null
+  if (!refreshPromise) {
+    const config = useRuntimeConfig()
+    refreshPromise = $fetch<{ access: string }>('/auth/token/refresh/', {
+      baseURL: String(config.public.apiBase || '').replace(/\/$/, ''),
+      method: 'POST',
+      body: { refresh },
+    })
+      .then((res) => {
+        setTokens(res.access)
+        return res.access
+      })
+      .catch(() => {
+        clearTokens()
+        return null
+      })
+      .finally(() => {
+        refreshPromise = null
+      })
+  }
+  return refreshPromise
+}
+
+async function realRequest<T>(
+  method: string,
+  path: string,
+  opts: RequestOptions,
+  retried = false,
+  idempotencyKey?: string,
+): Promise<T> {
   const config = useRuntimeConfig()
   const headers: Record<string, string> = { Accept: 'application/json', ...opts.headers }
   const token = getAccessToken()
@@ -70,7 +104,8 @@ async function realRequest<T>(method: string, path: string, opts: RequestOptions
   const hasBody = opts.body !== undefined
   const isFormData = typeof FormData !== 'undefined' && opts.body instanceof FormData
   if (hasBody && !isFormData) headers['Content-Type'] = 'application/json'
-  if (opts.idempotency) headers['Idempotency-Key'] = uuid()
+  const idemKey = opts.idempotency ? (idempotencyKey ?? uuid()) : undefined
+  if (idemKey) headers['Idempotency-Key'] = idemKey
 
   try {
     return await $fetch<T>(path, {
@@ -82,19 +117,10 @@ async function realRequest<T>(method: string, path: string, opts: RequestOptions
     })
   } catch (err: any) {
     const status: number = err?.status ?? err?.response?.status ?? 0
-    const refresh = typeof localStorage !== 'undefined' ? localStorage.getItem(REFRESH_KEY) : null
-    if (status === 401 && refresh && !retried && !path.startsWith('/auth/')) {
-      try {
-        const config = useRuntimeConfig()
-        const res = await $fetch<{ access: string }>('/auth/token/refresh/', {
-          baseURL: String(config.public.apiBase || '').replace(/\/$/, ''),
-          method: 'POST',
-          body: { refresh },
-        })
-        setTokens(res.access)
-        return realRequest<T>(method, path, opts, true)
-      } catch {
-        clearTokens()
+    if (status === 401 && !retried && !path.startsWith('/auth/')) {
+      const nextAccess = await refreshAccessToken()
+      if (nextAccess) {
+        return realRequest<T>(method, path, opts, true, idemKey)
       }
     }
     throw toApiError(err)

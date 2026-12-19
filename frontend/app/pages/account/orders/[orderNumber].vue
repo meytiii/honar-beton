@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Loader2, AlertCircle, FileSignature, CreditCard, Check, Download, Truck, UserRound, History } from 'lucide-vue-next'
-import type { OrderDetail, OrderItem } from '~/types/api'
+import { Loader2, AlertCircle, FileSignature, CreditCard, Check, Download, Truck, UserRound, History, ExternalLink } from 'lucide-vue-next'
+import type { OrderDetail, OrderItem, PaymentRecord } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage, isApiError } from '~/services/errors'
 import { site } from '~/config/site'
@@ -81,6 +81,8 @@ function isQuoteExpired(item: OrderItem) {
   return item.pricing_source === 'QUOTE' && !!item.quote_expires_at && new Date(item.quote_expires_at).getTime() <= Date.now()
 }
 const hasExpiredItems = computed(() => (order.value?.items ?? []).some(isQuoteExpired))
+const quoteWarnings = computed(() => order.value?.quote_expiration_warnings ?? [])
+const depositLocked = computed(() => Boolean(order.value?.quote_locked_for_deposit) || hasExpiredItems.value)
 const canRemoveExpired = computed(
   () => !!order.value && ['AWAITING_SHIPPING_QUOTE', 'AWAITING_CONTRACT_ACCEPTANCE'].includes(order.value.status),
 )
@@ -110,6 +112,11 @@ const contractError = ref('')
 const accepted = ref(false)
 const accepting = ref(false)
 
+function extractContractBody(html: string): string {
+  const match = html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)
+  return match ? match[1] ?? html : html
+}
+
 async function openContractPreview() {
   contractError.value = ''
   accepted.value = false
@@ -119,7 +126,7 @@ async function openContractPreview() {
   contractLoading.value = true
   try {
     const res = await api.getContractPreview(orderNumber.value)
-    contractHtml.value = res.html
+    contractHtml.value = extractContractBody(res.html)
   } catch (e) {
     contractError.value = errorMessage(e, 'دریافت پیش‌نمایش قرارداد ناموفق بود.')
   } finally {
@@ -135,7 +142,7 @@ async function openAcceptedContract() {
   contractLoading.value = true
   try {
     const res = await api.getContract(orderNumber.value)
-    contractHtml.value = res.contract.rendered_content_html
+    contractHtml.value = extractContractBody(res.contract.rendered_content_html)
   } catch (e) {
     contractError.value = errorMessage(e)
   } finally {
@@ -176,6 +183,20 @@ async function downloadContract() {
     }
   } catch (e) {
     ui.toast(errorMessage(e, 'دریافت نسخه قرارداد ناموفق بود.'), 'error')
+  }
+}
+
+// --- Payment receipt (ephemeral signed URL) ---
+const loadingReceiptId = ref('')
+async function openReceipt(payment: PaymentRecord) {
+  loadingReceiptId.value = payment.id
+  try {
+    const res = await api.getPaymentReceiptUrl(payment.id)
+    if (res.url) window.open(res.url, '_blank', 'noopener,noreferrer')
+  } catch (e) {
+    ui.toast(errorMessage(e, 'دریافت لینک رسید پرداخت ناموفق بود.'), 'error')
+  } finally {
+    loadingReceiptId.value = ''
   }
 }
 
@@ -338,7 +359,16 @@ const isMock = computed(() => isMockMode())
               مبلغ نهایی شامل اقلام و هزینه حمل مشخص شد. متن قرارداد را بررسی کنید؛ با تأیید آن، نسخه ثابت قرارداد ثبت و مرحله پرداخت بیعانه ۵٪ فعال می‌شود.
             </p>
 
-            <div v-if="hasExpiredItems" class="mt-3 flex items-start gap-2 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning" role="alert">
+            <div v-if="quoteWarnings.length" class="mt-3 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning" role="alert">
+              <p class="flex items-center gap-2 font-bold">
+                <AlertCircle :size="17" :stroke-width="1.75" class="shrink-0" aria-hidden="true" />
+                موارد نیازمند بررسی پیش از تأیید قرارداد
+              </p>
+              <ul class="mt-1.5 list-disc space-y-1 ps-5">
+                <li v-for="(w, i) in quoteWarnings" :key="i">{{ w }}</li>
+              </ul>
+            </div>
+            <div v-else-if="hasExpiredItems" class="mt-3 flex items-start gap-2 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning" role="alert">
               <AlertCircle :size="17" :stroke-width="1.75" class="mt-0.5 shrink-0" aria-hidden="true" />
               <p>اعتبار قیمت برخی اقلام استعلامی به پایان رسیده است. ابتدا آن‌ها را از فهرست اقلام حذف کنید تا امکان تأیید قرارداد فراهم شود.</p>
             </div>
@@ -351,7 +381,7 @@ const isMock = computed(() => isMockMode())
               <NuxtLink to="/account" class="btn btn-outline btn-sm shrink-0">تکمیل پروفایل</NuxtLink>
             </div>
 
-            <button type="button" class="btn btn-primary mt-4" :disabled="hasExpiredItems || profileIncomplete" @click="openContractPreview">
+            <button type="button" class="btn btn-primary mt-4" :disabled="depositLocked || profileIncomplete" @click="openContractPreview">
               مشاهده و تأیید قرارداد
             </button>
           </section>
@@ -369,12 +399,17 @@ const isMock = computed(() => isMockMode())
                 <p class="text-xs text-ink-3">مبلغ قابل پرداخت (۵٪ مبلغ قرارداد)</p>
                 <p class="tabular mt-1 text-2xl font-extrabold text-ink">{{ formatToman(order.deposit_amount) }}</p>
               </div>
-              <button type="button" class="btn btn-primary btn-lg" :disabled="paying || hasExpiredItems" @click="payDeposit">
+              <button type="button" class="btn btn-primary btn-lg" :disabled="paying || depositLocked" @click="payDeposit">
                 <Loader2 v-if="paying" :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
                 پرداخت آنلاین بیعانه
               </button>
             </div>
-            <div v-if="hasExpiredItems" class="mt-3 flex items-start gap-2 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning" role="alert">
+            <div v-if="quoteWarnings.length" class="mt-3 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning" role="alert">
+              <ul class="list-disc space-y-1 ps-5">
+                <li v-for="(w, i) in quoteWarnings" :key="i">{{ w }}</li>
+              </ul>
+            </div>
+            <div v-else-if="hasExpiredItems" class="mt-3 flex items-start gap-2 rounded-lg border border-warning-line bg-warning-bg px-3.5 py-3 text-[13px] leading-6 text-warning" role="alert">
               <AlertCircle :size="17" :stroke-width="1.75" class="mt-0.5 shrink-0" aria-hidden="true" />
               <p>اعتبار قیمت برخی اقلام استعلامی پیش از پرداخت به پایان رسیده است. برای ادامه با پشتیبانی هنربتن تماس بگیرید.</p>
             </div>
@@ -434,7 +469,18 @@ const isMock = computed(() => isMockMode())
                     <template v-if="p.reference_number"> — کد پیگیری: <bdi class="tabular">{{ p.reference_number }}</bdi></template>
                   </p>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center gap-3">
+                  <button
+                    v-if="p.has_attachment"
+                    type="button"
+                    class="btn btn-outline btn-sm"
+                    :disabled="loadingReceiptId === p.id"
+                    @click="openReceipt(p)"
+                  >
+                    <Loader2 v-if="loadingReceiptId === p.id" :size="14" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
+                    <ExternalLink v-else :size="14" :stroke-width="1.75" aria-hidden="true" />
+                    مشاهده رسید
+                  </button>
                   <span class="tabular font-bold text-ink">{{ formatToman(p.amount) }}</span>
                   <span class="badge" :class="TONE_CLASS[PAYMENT_STATUS[p.status].tone]">{{ PAYMENT_STATUS[p.status].label }}</span>
                 </div>

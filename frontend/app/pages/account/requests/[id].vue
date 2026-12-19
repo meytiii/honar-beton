@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Loader2, Check, X, AlertCircle, BadgeCheck, MapPin, Clock3, FileText, MessageSquareText } from 'lucide-vue-next'
+import { Loader2, Check, X, AlertCircle, BadgeCheck, MapPin, Clock3, FileText, MessageSquareText, ExternalLink, RefreshCw } from 'lucide-vue-next'
 import type { ProjectRequest } from '~/types/api'
 import * as api from '~/services/api'
 import { errorMessage } from '~/services/errors'
@@ -48,7 +48,15 @@ async function decide(decision: 'SELECT' | 'REJECT') {
   }
 }
 
+const specialistAvatar = computed(() =>
+  request.value?.specialist.avatar_key ? mediaUrl(request.value.specialist.avatar_key, '') : '',
+)
 const isMock = computed(() => isMockMode())
+
+function fileLabel(fileKey: string, index: number): string {
+  const part = fileKey.split('/').pop()
+  return part && part.trim() ? part : `فایل پیوست ${toFaDigits(index + 1)}`
+}
 const canMockProposal = computed(
   () => isMock.value && !!request.value && ['SUBMITTED', 'UNDER_REVIEW', 'PROPOSAL_RECEIVED'].includes(request.value.status),
 )
@@ -144,7 +152,30 @@ async function submitMockProposal() {
               <p class="text-xs text-ink-3">توضیحات</p>
               <p class="mt-1 text-sm leading-7 text-ink-2">{{ request.description }}</p>
             </div>
-            <p v-if="request.attachments.length" class="mt-3 flex items-center gap-1.5 text-[13px] text-ink-2">
+            <div v-if="request.attachment_urls?.length" class="mt-4 border-t border-line pt-4">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <p class="text-xs text-ink-3">فایل‌های پیوست (لینک موقت ۱۵ دقیقه‌ای)</p>
+                <button type="button" class="inline-flex items-center gap-1 text-xs font-medium text-brand hover:text-brand-hover" @click="load(true)">
+                  <RefreshCw :size="13" :stroke-width="1.75" aria-hidden="true" />
+                  تازه‌سازی لینک‌ها
+                </button>
+              </div>
+              <ul class="mt-2 space-y-1.5">
+                <li v-for="(att, idx) in request.attachment_urls" :key="att.file_key">
+                  <a
+                    :href="att.url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-2 rounded-lg border border-line bg-canvas px-3 py-1.5 text-[13px] font-medium text-brand transition-colors hover:border-brand hover:bg-brand-tint/50"
+                  >
+                    <FileText :size="15" :stroke-width="1.75" aria-hidden="true" />
+                    <span class="truncate">{{ fileLabel(att.file_key, idx) }}</span>
+                    <ExternalLink :size="13" :stroke-width="1.75" class="shrink-0" aria-hidden="true" />
+                  </a>
+                </li>
+              </ul>
+            </div>
+            <p v-else-if="request.attachments.length" class="mt-3 flex items-center gap-1.5 text-[13px] text-ink-2">
               <FileText :size="16" :stroke-width="1.75" class="text-ink-3" aria-hidden="true" />
               {{ toFaDigits(request.attachments.length) }} فایل پیوست شده است
             </p>
@@ -270,7 +301,18 @@ async function submitMockProposal() {
           <div class="card p-5 lg:sticky lg:top-24">
             <h2 class="text-base font-bold text-ink">متخصص انتخاب‌شده</h2>
             <div class="mt-4 flex items-start gap-3">
-              <span class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-tint text-base font-bold text-brand" aria-hidden="true">
+              <span v-if="specialistAvatar" class="block h-12 w-12 shrink-0 overflow-hidden rounded-full border border-line bg-canvas">
+                <SmartImage
+                  :src="specialistAvatar"
+                  :alt="request.specialist.full_name"
+                  :width="800"
+                  :height="800"
+                  loading="lazy"
+                  :fallback-src="specialistAvatar"
+                  img-class="h-full w-full object-cover"
+                />
+              </span>
+              <span v-else class="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-brand-tint text-base font-bold text-brand" aria-hidden="true">
                 {{ specialistInitials(request.specialist.full_name) }}
               </span>
               <div class="min-w-0">

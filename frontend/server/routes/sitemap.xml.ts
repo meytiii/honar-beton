@@ -9,9 +9,20 @@ export default defineEventHandler(async (event) => {
 
   async function collect(url: string, add: (items: any[]) => void) {
     try {
-      const res = await $fetch<unknown>(`${apiBase}${url}`)
-      const items = Array.isArray(res) ? res : Array.isArray((res as any)?.results) ? (res as any).results : []
-      add(items)
+      const separator = url.includes('?') ? '&' : '?'
+      let nextUrl: string | null = `${apiBase}${url}${separator}page_size=100`
+      let pages = 0
+      while (nextUrl && pages < 50) {
+        pages += 1
+        const res = await $fetch<unknown>(nextUrl)
+        if (Array.isArray(res)) {
+          add(res)
+          break
+        }
+        const page = res as { results?: any[]; next?: string | null }
+        add(Array.isArray(page?.results) ? page.results : [])
+        nextUrl = typeof page?.next === 'string' && page.next ? page.next : null
+      }
     } catch {
       // Backend not reachable (mock mode) — keep the static routes only.
     }

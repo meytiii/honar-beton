@@ -23,6 +23,7 @@ watch([pending, error, specialistData], ([p, e, d]) => {
 })
 
 const specialist = computed(() => specialistData.value as PublicSpecialistDetail | undefined)
+const specialistAvatar = computed(() => (specialist.value?.avatar_key ? mediaUrl(specialist.value.avatar_key, '') : ''))
 
 usePageSeo({
   title: () =>
@@ -217,14 +218,14 @@ const breadcrumbItems = computed(() => {
       <div class="space-y-6 lg:col-span-7">
         <section class="card p-5 sm:p-6">
           <div class="flex flex-wrap items-start gap-4">
-            <span v-if="specialist.avatar_key" class="block h-16 w-16 shrink-0 overflow-hidden rounded-full border border-line bg-canvas">
+            <span v-if="specialistAvatar" class="block h-16 w-16 shrink-0 overflow-hidden rounded-full border border-line bg-canvas">
               <SmartImage
-                :src="mediaUrl(specialist.avatar_key, '')"
+                :src="specialistAvatar"
                 :alt="specialist.full_name"
                 :width="800"
                 :height="800"
                 loading="eager"
-                :fallback-src="mediaUrl(specialist.avatar_key, '')"
+                :fallback-src="specialistAvatar"
                 img-class="h-full w-full object-cover"
               />
             </span>

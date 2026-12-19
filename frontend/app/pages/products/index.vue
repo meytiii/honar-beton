@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { Search, X, SlidersHorizontal } from 'lucide-vue-next'
-import type { CategoryTree } from '~/types/api'
+import { Search, X, SlidersHorizontal, ChevronRight, ChevronLeft } from 'lucide-vue-next'
+import type { CategoryTree, Paginated, PublicProduct } from '~/types/api'
 import * as api from '~/services/api'
 
 usePageSeo({
@@ -28,8 +28,15 @@ const flatQuery = computed<Record<string, string>>(() => {
   return out
 })
 
+const PAGE_SIZE = 20
+
+const currentPage = computed(() => {
+  const n = Number(flatQuery.value.page)
+  return Number.isInteger(n) && n > 0 ? n : 1
+})
+
 const productQuery = computed<api.ProductQuery>(() => {
-  const out: api.ProductQuery = {}
+  const out: api.ProductQuery = { page: currentPage.value, page_size: PAGE_SIZE }
   for (const [k, v] of Object.entries(flatQuery.value)) {
     if (['category', 'pricing_type', 'search'].includes(k) || k.startsWith('attr_')) out[k] = v
   }
@@ -47,21 +54,36 @@ const { data: filters } = await useAsyncData(
   { watch: [() => flatQuery.value.category], default: () => [], lazy: import.meta.client },
 )
 
-const { data: products, pending } = await useAsyncData(
+const { data: productPage, pending } = await useAsyncData(
   'products-list',
   async () => {
     const query = productQuery.value
-    const list = await api.getProducts(query)
+    const page = await api.getProductsPage(query)
     const q = query.search?.trim()
-    if (!q || list.length) return list
+    if (!q || page.results.length) return page
     // Server search is substring-based; fall back to fuzzy matching over the filtered catalog.
-    const rest = { ...query }
+    const rest: api.ProductQuery = { ...query, page: 1, page_size: 100 }
     delete rest.search
     const pool = await api.getProducts(rest)
-    return fuzzySearch(pool, q, productSearchFields, pool.length)
+    const matches = fuzzySearch(pool, q, productSearchFields, pool.length)
+    return { count: matches.length, next: null, previous: null, results: matches }
   },
-  { watch: [productQuery], default: () => [], lazy: import.meta.client },
+  {
+    watch: [productQuery],
+    default: () => ({ count: 0, next: null, previous: null, results: [] } as Paginated<PublicProduct>),
+    lazy: import.meta.client,
+  },
 )
+
+const products = computed(() => productPage.value?.results ?? [])
+const totalCount = computed(() => productPage.value?.count ?? products.value.length)
+const totalPages = computed(() => Math.max(1, Math.ceil(totalCount.value / PAGE_SIZE)))
+
+function goToPage(page: number) {
+  if (page < 1 || page > totalPages.value || page === currentPage.value) return
+  updateQuery({ page: page === 1 ? undefined : String(page) })
+  if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' })
+}
 
 const searchInput = ref(flatQuery.value.search ?? '')
 watch(
@@ -73,6 +95,7 @@ watch(
 
 function updateQuery(patch: Record<string, string | undefined>) {
   const next: Record<string, string> = { ...flatQuery.value }
+  if (!('page' in patch)) delete next.page
   if ('category' in patch && patch.category !== next.category) {
     for (const key of Object.keys(next)) {
       if (key.startsWith('attr_')) delete next[key]
@@ -131,9 +154,12 @@ const sorted = computed(() => {
   return list
 })
 
+function flattenCategoryTree(nodes: CategoryTree[]): CategoryTree[] {
+  return nodes.flatMap((node) => [node, ...(node.children?.length ? flattenCategoryTree(node.children) : [])])
+}
+
 function categoryName(slug: string): string {
-  const all = (categories.value ?? []).flatMap((c) => [c, ...c.children])
-  return all.find((c) => c.slug === slug)?.name ?? slug
+  return flattenCategoryTree(categories.value ?? []).find((c) => c.slug === slug)?.name ?? slug
 }
 
 function attrLabel(code: string): string {
@@ -225,7 +251,7 @@ watch(
       <div class="min-w-0">
         <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p class="text-sm text-ink-2">
-            <span class="tabular font-bold text-ink">{{ toFaDigits(sorted.length) }}</span> محصول
+            <span class="tabular font-bold text-ink">{{ toFaDigits(totalCount) }}</span> محصول
             <template v-if="flatQuery.search"> برای «<span class="font-medium text-ink">{{ flatQuery.search }}</span>»</template>
           </p>
 
@@ -318,6 +344,34 @@ watch(
         <div v-else ref="grid" class="relative mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
           <ProductCard v-for="product in sorted" :key="product.id" :product="product" />
         </div>
+
+        <nav
+          v-if="totalPages > 1"
+          class="mt-8 flex items-center justify-center gap-3"
+          aria-label="صفحه‌بندی محصولات"
+        >
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="currentPage <= 1"
+            @click="goToPage(currentPage - 1)"
+          >
+            <ChevronRight :size="16" :stroke-width="1.75" aria-hidden="true" />
+            صفحه قبل
+          </button>
+          <span class="tabular text-sm text-ink-2">
+            صفحه <strong class="text-ink">{{ toFaDigits(currentPage) }}</strong> از {{ toFaDigits(totalPages) }}
+          </span>
+          <button
+            type="button"
+            class="btn btn-outline btn-sm"
+            :disabled="currentPage >= totalPages"
+            @click="goToPage(currentPage + 1)"
+          >
+            صفحه بعد
+            <ChevronLeft :size="16" :stroke-width="1.75" aria-hidden="true" />
+          </button>
+        </nav>
       </div>
     </div>
   </div>
