@@ -1,5 +1,14 @@
 <script setup lang="ts">
 import { X } from 'lucide-vue-next'
+import {
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogOverlay,
+  DialogPortal,
+  DialogRoot,
+  DialogTitle,
+} from 'reka-ui'
 
 const props = withDefaults(
   defineProps<{
@@ -12,9 +21,6 @@ const props = withDefaults(
 )
 
 const emit = defineEmits<{ close: [] }>()
-
-const panel = ref<HTMLElement | null>(null)
-const titleId = useId()
 
 const sizeClass = computed(() => {
   switch (props.size) {
@@ -31,86 +37,90 @@ const sizeClass = computed(() => {
   }
 })
 
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && props.open) emit('close')
+function onOpenChange(open: boolean) {
+  if (!open) emit('close')
 }
 
-watch(
-  () => props.open,
-  (open) => {
-    if (typeof document === 'undefined') return
-    document.body.style.overflow = open ? 'hidden' : ''
-    if (open) {
-      nextTick(() => {
-        const el = panel.value?.querySelector<HTMLElement>('input, select, textarea, button:not([aria-label="بستن"])')
-        el?.focus()
-      })
-    }
-  },
-  { immediate: true },
-)
-
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  if (typeof document !== 'undefined') document.body.style.overflow = ''
-})
+// Keep the old behaviour: focus the first field (not the close button) when a modal opens.
+function onOpenAutoFocus(e: Event) {
+  const root = e.target as HTMLElement | null
+  const el = root?.querySelector<HTMLElement>(`input, select, textarea, button:not([aria-label="${props.closeLabel}"])`)
+  if (!el) return
+  e.preventDefault()
+  el.focus()
+}
 </script>
 
 <template>
-  <Teleport to="body">
-    <Transition name="modal">
-      <div v-if="open" class="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-6" role="presentation">
-        <div class="absolute inset-0 bg-brand-dark/55" aria-hidden="true" @click="emit('close')" />
-        <div
-          ref="panel"
-          role="dialog"
-          aria-modal="true"
-          :aria-labelledby="title ? titleId : undefined"
-          class="relative z-10 flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-[0_24px_60px_-12px_rgba(15,41,58,0.35)] sm:rounded-2xl"
-          :class="sizeClass"
-        >
-          <div v-if="title || $slots.header" class="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
-            <slot name="header">
-              <h2 :id="titleId" class="text-lg font-bold text-ink">{{ title }}</h2>
-            </slot>
+  <DialogRoot :open="open" @update:open="onOpenChange">
+    <DialogPortal>
+      <DialogOverlay class="modal-overlay fixed inset-0 z-[70] bg-brand-dark/55" />
+      <DialogContent
+        aria-modal="true"
+        class="modal-content fixed bottom-0 left-1/2 z-[70] flex max-h-[94svh] w-full -translate-x-1/2 flex-col overflow-hidden rounded-t-2xl bg-surface shadow-[0_24px_60px_-12px_rgba(15,41,58,0.35)] focus:outline-none sm:bottom-auto sm:top-1/2 sm:w-[calc(100%-3rem)] sm:-translate-y-1/2 sm:rounded-2xl"
+        :class="sizeClass"
+        @open-auto-focus="onOpenAutoFocus"
+      >
+        <div v-if="title || $slots.header" class="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
+          <slot name="header">
+            <DialogTitle as="h2" class="text-lg font-bold text-ink">{{ title }}</DialogTitle>
+          </slot>
+          <DialogClose as-child>
             <button
               type="button"
               class="grid h-9 w-9 shrink-0 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted hover:text-ink"
               :aria-label="closeLabel"
-              @click="emit('close')"
             >
               <X :size="20" :stroke-width="1.75" aria-hidden="true" />
             </button>
-          </div>
-          <div class="overflow-y-auto px-5 py-4">
-            <slot />
-          </div>
-          <div v-if="$slots.footer" class="border-t border-line bg-canvas/60 px-5 py-3">
-            <slot name="footer" />
-          </div>
+          </DialogClose>
         </div>
-      </div>
-    </Transition>
-  </Teleport>
+        <DialogTitle v-else class="sr-only">{{ closeLabel }}</DialogTitle>
+        <DialogDescription class="sr-only" />
+        <div class="overflow-y-auto px-5 py-4">
+          <slot />
+        </div>
+        <div v-if="$slots.footer" class="border-t border-line bg-canvas/60 px-5 py-3">
+          <slot name="footer" />
+        </div>
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
 </template>
 
 <style scoped>
-.modal-enter-active,
-.modal-leave-active {
-  transition: opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+.modal-overlay[data-state='open'] {
+  animation: modal-overlay-in 180ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.modal-enter-active > div:last-child,
-.modal-leave-active > div:last-child {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms cubic-bezier(0.22, 1, 0.36, 1);
+.modal-overlay[data-state='closed'] {
+  animation: modal-overlay-out 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
-.modal-enter-from,
-.modal-leave-to {
-  opacity: 0;
+.modal-content[data-state='open'] {
+  animation: modal-content-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
-.modal-enter-from > div:last-child,
-.modal-leave-to > div:last-child {
-  transform: translateY(8px);
-  opacity: 0;
+.modal-content[data-state='closed'] {
+  animation: modal-content-out 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes modal-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes modal-overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes modal-content-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes modal-content-out {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
 }
 </style>

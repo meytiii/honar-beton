@@ -89,6 +89,7 @@ const handleError = () => {
       :loading="loading"
       :decoding="decoding"
       :fetchpriority="fetchpriority"
+      draggable="false"
       :class="[
         imgClass,
         roundedClass,

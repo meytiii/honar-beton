@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { ConfigProvider, TooltipProvider } from 'reka-ui'
+
 const auth = useAuthStore()
 const cart = useCartStore()
 const ui = useUiStore()
@@ -17,12 +19,16 @@ onMounted(async () => {
 </script>
 
 <template>
-  <NuxtLoadingIndicator color="var(--color-mint)" :height="3" :throttle="150" />
-  <PageBackdrop />
-  <NuxtLayout>
-    <NuxtPage />
-  </NuxtLayout>
-  <LazyToastHost />
-  <LazyAuthOtpModal />
-  <LazyCartDrawer />
+  <ConfigProvider dir="rtl" locale="fa" :scroll-body="false">
+    <TooltipProvider :delay-duration="500" :skip-delay-duration="300">
+      <NuxtLoadingIndicator color="var(--color-mint)" :height="3" :throttle="150" />
+      <PageBackdrop />
+      <NuxtLayout>
+        <NuxtPage />
+      </NuxtLayout>
+      <LazyToastHost />
+      <LazyAuthOtpModal />
+      <LazyCartDrawer />
+    </TooltipProvider>
+  </ConfigProvider>
 </template>

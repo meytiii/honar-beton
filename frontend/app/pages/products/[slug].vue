@@ -90,6 +90,15 @@ const heroImage = computed(() =>
   ),
 )
 
+const galleryMedia = computed(() => {
+  const p = product.value
+  if (!p) return []
+  const list = [...p.media]
+    .sort((a, b) => Number(a.is_primary === b.is_primary ? a.sort_order - b.sort_order : a.is_primary ? -1 : 1))
+    .map((m) => ({ src: mediaUrl(m.file_key, '/images/product_placeholder.webp'), alt: p.name, width: 1600, height: 1200 }))
+  return list.length ? list : [{ src: '/images/product_placeholder.webp', alt: p.name, width: 1600, height: 1200 }]
+})
+
 const jsonLd = computed(() => {
   const p = product.value
   if (!p) return ''
@@ -295,18 +304,7 @@ const breadcrumbItems = computed(() => {
       <!-- Gallery -->
       <div class="lg:col-span-5">
         <div class="card overflow-hidden">
-          <div class="relative aspect-[4/3] bg-canvas">
-            <SmartImage
-              :src="heroImage"
-              :alt="product.name"
-              :width="1600"
-              :height="1200"
-              loading="eager"
-              fetchpriority="high"
-              fallback-src="/images/product_placeholder.webp"
-              img-class="h-full w-full object-cover"
-            />
-          </div>
+          <MediaGallery :media="galleryMedia" :label="`تصاویر ${product.name}`" ratio="product" eager />
         </div>
         <p class="mt-2.5 text-xs leading-5 text-ink-3">تصویر نمایشی؛ تصاویر واقعی محصول پس از تأمین محتوا جایگزین می‌شود.</p>
       </div>

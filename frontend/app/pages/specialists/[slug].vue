@@ -304,7 +304,14 @@ const breadcrumbItems = computed(() => {
           <h2 id="sp-portfolio-title" class="text-xl font-bold text-ink">نمونه‌کارهای متخصص</h2>
           <div class="mt-4 grid gap-4 sm:grid-cols-2">
             <article v-for="item in specialist.portfolio_items" :key="item.id" v-reveal="{ variant: 'card' }" class="card overflow-hidden">
-              <div class="aspect-[16/10] w-full border-b border-line bg-canvas">
+              <MediaGallery
+                v-if="item.media_keys.length > 1"
+                class="border-b border-line"
+                :media="item.media_keys.map((k) => ({ src: portfolioImage(k), alt: item.title, width: 1600, height: 1000 }))"
+                :label="`تصاویر ${item.title}`"
+                ratio="wide"
+              />
+              <div v-else class="aspect-[16/10] w-full border-b border-line bg-canvas">
                 <SmartImage
                   :src="portfolioImage(item.media_keys[0])"
                   :alt="item.title"

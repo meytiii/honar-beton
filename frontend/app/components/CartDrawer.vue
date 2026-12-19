@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { X, Trash2, Minus, Plus, AlertCircle, Info, Loader2, ChevronLeft } from 'lucide-vue-next'
 import { AnimatePresence, Motion } from 'motion-v'
+import { DialogClose, DialogContent, DialogDescription, DialogOverlay, DialogPortal, DialogRoot, DialogTitle } from 'reka-ui'
 import type { CartItem } from '~/types/api'
 import { errorMessage } from '~/services/errors'
 
@@ -23,15 +24,9 @@ watch(
   { immediate: true, deep: true },
 )
 
-function lockScroll(lock: boolean) {
-  if (typeof document === 'undefined') return
-  document.body.style.overflow = lock ? 'hidden' : ''
-}
-
 watch(
   () => ui.cartOpen,
   (open) => {
-    lockScroll(open)
     if (open) void cart.fetchCart()
   },
 )
@@ -42,16 +37,6 @@ watch(
     if (ui.cartOpen) ui.closeCart()
   },
 )
-
-function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape' && ui.cartOpen) ui.closeCart()
-}
-
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onBeforeUnmount(() => {
-  window.removeEventListener('keydown', onKeydown)
-  lockScroll(false)
-})
 
 function resetDraft(item: CartItem) {
   // Optimistic rollback swaps the cart snapshot, so the row passed in may be stale.
@@ -124,50 +109,35 @@ function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x
 </script>
 
 <template>
-  <Teleport to="body">
-    <AnimatePresence>
-      <template v-if="ui.cartOpen">
+  <DialogRoot :open="ui.cartOpen" @update:open="(open) => !open && ui.closeCart()">
+    <DialogPortal>
+      <DialogOverlay class="cart-overlay fixed inset-0 z-[65] bg-brand-dark/55" />
+      <DialogContent as-child aria-modal="true">
         <Motion
-          key="cart-backdrop"
-          class="fixed inset-0 z-[65] bg-brand-dark/55"
-          aria-hidden="true"
-          :initial="{ opacity: 0 }"
-          :animate="{ opacity: 1 }"
-          :exit="{ opacity: 0 }"
-          :transition="{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }"
-          @click="ui.closeCart()"
-        />
-        <Motion
-          key="cart-panel"
           as="aside"
-          class="fixed inset-y-0 end-0 z-[65] flex w-full max-w-md flex-col bg-surface shadow-sheet"
-          role="dialog"
-          aria-modal="true"
-          aria-label="سبد خرید"
+          class="cart-panel fixed inset-y-0 end-0 z-[65] flex w-full max-w-md flex-col bg-surface shadow-sheet focus:outline-none"
           drag="x"
           drag-direction-lock
           :drag-momentum="false"
           :drag-constraints="{ left: 0, right: 0 }"
           :drag-elastic="0.15"
-          :initial="{ x: '-100%' }"
-          :animate="{ x: 0 }"
-          :exit="{ x: '-100%' }"
-          :transition="{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }"
           @drag-end="onDragEnd"
         >
           <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-            <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
+            <DialogTitle as="h2" class="flex items-center gap-2 text-lg font-bold text-ink">
               سبد خرید
               <span v-if="cart.count" class="tabular badge bg-brand-tint text-brand"><CountUp :value="cart.count" :format="formatCount" /> قلم</span>
-            </h2>
-            <button
-              type="button"
-              class="grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted hover:text-ink"
-              aria-label="بستن سبد خرید"
-              @click="ui.closeCart()"
-            >
-              <X :size="20" :stroke-width="1.75" />
-            </button>
+            </DialogTitle>
+            <DialogDescription class="sr-only">اقلام سبد خرید شما و جمع تقریبی آن‌ها</DialogDescription>
+            <DialogClose as-child>
+              <button
+                type="button"
+                class="grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted hover:text-ink"
+                aria-label="بستن سبد خرید"
+              >
+                <X :size="20" :stroke-width="1.75" />
+              </button>
+            </DialogClose>
           </div>
 
           <div class="flex-1 overflow-y-auto px-5 py-5">
@@ -372,7 +342,43 @@ function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x
             <button type="button" class="btn btn-ghost btn-block mt-1.5" @click="ui.closeCart()">ادامه خرید</button>
           </div>
         </Motion>
-      </template>
-    </AnimatePresence>
-  </Teleport>
+      </DialogContent>
+    </DialogPortal>
+  </DialogRoot>
 </template>
+
+<style scoped>
+.cart-overlay[data-state='open'] {
+  animation: cart-overlay-in 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cart-overlay[data-state='closed'] {
+  animation: cart-overlay-out 200ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+/* RTL drawer sits on the inline-end edge (left); it slides in from that edge. */
+.cart-panel[data-state='open'] {
+  animation: cart-panel-in 260ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cart-panel[data-state='closed'] {
+  animation: cart-panel-out 220ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+@keyframes cart-overlay-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cart-overlay-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cart-panel-in {
+  from {
+    transform: translateX(-100%);
+  }
+}
+@keyframes cart-panel-out {
+  to {
+    transform: translateX(-100%);
+  }
+}
+</style>

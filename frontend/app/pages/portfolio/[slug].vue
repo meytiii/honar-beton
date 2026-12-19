@@ -32,6 +32,13 @@ watch(
 
 const project = computed(() => projectData.value as PublicTeamPortfolio | undefined)
 
+const galleryMedia = computed(() => {
+  const p = project.value
+  if (!p) return []
+  const keys = p.media_keys.length ? p.media_keys : [null]
+  return keys.map((k) => ({ src: portfolioImage(k), alt: p.title, width: 1152, height: 864 }))
+})
+
 const allKey = queryKeys.portfolio.list({})
 const { data: allData } = useQuery({ queryKey: allKey, queryFn: () => api.getPortfolio() })
 if (import.meta.server) await queryClient.prefetchQuery({ queryKey: allKey, queryFn: () => api.getPortfolio() })
@@ -112,17 +119,8 @@ const requestLink = computed(() => ({
 
     <div class="mt-5 grid gap-6 lg:grid-cols-12">
       <div class="lg:col-span-8">
-        <div class="card aspect-[16/10] overflow-hidden bg-canvas">
-          <SmartImage
-            :src="portfolioImage(project.media_keys[0])"
-            :alt="project.title"
-            :width="1152"
-            :height="864"
-            loading="eager"
-            fetchpriority="high"
-            fallback-src="/images/project_placeholder.webp"
-            img-class="h-full w-full object-cover"
-          />
+        <div class="card overflow-hidden">
+          <MediaGallery :media="galleryMedia" :label="`تصاویر ${project.title}`" ratio="wide" eager />
         </div>
         <p class="mt-2.5 text-xs leading-5 text-ink-3">تصویر نمایشی؛ تصاویر واقعی پروژه پس از تأمین محتوا جایگزین می‌شود.</p>
 
