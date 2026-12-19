@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { Search, ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, Loader2 } from 'lucide-vue-next'
+import { Search, ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, Loader2, House, Package, Calculator, HardHat, Images, Info, Phone } from 'lucide-vue-next'
+import type { Component } from 'vue'
 import { AnimatePresence, Motion } from 'motion-v'
 import type { PublicProduct } from '~/types/api'
 import * as api from '~/services/api'
@@ -29,6 +30,17 @@ const indicatorReady = ref(false)
 const indicatorVisible = ref(false)
 
 const activeNavIndex = computed(() => site.nav.findIndex((item) => isActive(item.to)))
+
+// Icons for the mobile menu, keyed by nav route.
+const navIcons: Record<string, Component> = {
+  '/': House,
+  '/products': Package,
+  '/estimator': Calculator,
+  '/specialists': HardHat,
+  '/portfolio': Images,
+  '/about': Info,
+  '/contact': Phone,
+}
 
 function measureIndicator() {
   const nav = navRef.value
@@ -510,7 +522,17 @@ async function trackHeader() {
                     :class="isActive(item.to) ? 'text-brand' : 'text-ink hover:text-brand'"
                     :aria-current="isActive(item.to) ? 'page' : undefined"
                   >
-                    {{ item.label }}
+                    <span class="flex items-center gap-3">
+                      <component
+                        :is="navIcons[item.to]"
+                        :size="18"
+                        :stroke-width="1.75"
+                        class="shrink-0"
+                        :class="isActive(item.to) ? 'text-brand' : 'text-ink-3'"
+                        aria-hidden="true"
+                      />
+                      {{ item.label }}
+                    </span>
                     <span v-if="isActive(item.to)" class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true" />
                   </NuxtLink>
                 </li>
