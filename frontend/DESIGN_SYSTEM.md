@@ -37,7 +37,7 @@
 | WhatsApp | **Removed from the flow.** Draft-only. All quotes, orders, contracts and payments go through the in-site flows (backend-defined). No WhatsApp buttons |
 | Nano & Articles | No `/nano` or `/articles` pages in V1 (no backend endpoints). The KTM Nano spotlight exists only as a static homepage section linking to the nano category in the catalog |
 | Static pages | `/about`, `/contact`, `/terms`, `/privacy` are static frontend pages. Legal texts are clearly marked Persian drafts (`پیش‌نویس`) until the client supplies final text |
-| Admin panel | Same app under `/admin`, **phase 2** (not in V1 public build) |
+| Admin panel | Same app under `/admin` (implemented in phase 2): staff-only, RBAC-driven navigation from the user's role permissions; `noindex`, excluded from the sitemap and disallowed in `robots.txt` |
 
 ---
 
@@ -170,6 +170,18 @@
 * **`/account/requests` & `/account/requests/{id}`:** request info, specialist card (verified badge, tags, cities, profile link, privacy note), proposal card (price, duration, terms, admin notes) with explicit final decision confirmation (انتخاب/رد) when `PROPOSAL_RECEIVED`; selected/rejected states; mock-only panel to simulate an admin proposal.
 * **`/account/notifications`:** unread list, mark one/all read.
 
+### Admin panel (`/admin/*`, `layouts/admin.vue`)
+* **Access:** login gate (OTP modal) → staff check (`user.is_staff && is_active`); non-staff users see a «دسترسی به پنل مدیریت ندارید» card. Sidebar groups are filtered by permission codes (`useAdmin().can(code)` mirrors backend `HasAdminPermission`), and every page also re-checks its permission and shows the backend `PERMISSION_DENIED` message if called directly. Staff also get a «پنل مدیریت» link in the account sidebar. All admin pages are `noindex`.
+* **Dashboard (`/admin`):** billing overview cards (active orders, contract totals, verified/pending/bounced/failed payments, by-type table — `orders.view`) plus queue counters for pending quotes, orders awaiting shipping, project requests awaiting review and new service leads, each linking to its list.
+* **Quotes (`/admin/quotes`, `/admin/quotes/{id}`):** list with status filter + search; detail shows customer note and items; each `PENDING` item has «اعلام قیمت» modal (unit price in Toman required, validity hours optional → system default, admin note) → `PATCH /admin/quotes/{id}/items/{item_id}/`. Other statuses show quoted price, expiry countdown and admin note read-only.
+* **Orders (`/admin/orders`, `/admin/orders/{order_number}`):** list with status filter + search. Detail shows status badge, quote-expiry warnings, items, contract totals, delivery address, payment ledger and revision history. Permission-gated actions: «اعلام هزینه حمل» form when `AWAITING_SHIPPING_QUOTE` (`orders.set_shipping`); «تکمیل سفارش» (enabled only when `DEPOSIT_PAID_IN_PROGRESS` and `remaining_balance <= 0`) / «لغو سفارش» with confirmation (`orders.change_status`); manual payment form — type, amount, initial status (auto/PENDING/VERIFIED), paid-at, reference, check due date (required for `MANUAL_CHECK`), notes, optional attachment ≤ 5 MB — only in `DEPOSIT_PAID_IN_PROGRESS` (`payments.record_manual`); per-row status select for manual payments (`payments.update_status`); post-deposit «ویرایش اقلام» (change quantities, remove items, add active FIXED variants, required reason) with revision history (`orders.edit_post_deposit`). Receipt link for payments with attachments is shown in real mode only.
+* **Catalog (`/admin/catalog/products`, `/categories`, `/imports`):** generic `AdminCrud` tables (`AdminCrud.vue` + `AdminFormFields.vue` + `AdminModalCrud.vue`): products (category, name, slug, description, JSON specifications, media keys, active) with a nested variants modal (SKU, pricing type, fixed price, sales unit, package step, MOQ, stock, active/default); categories (parent, name, slug, order, active) with nested attributes modal, CSV/XLSX template and export downloads; bulk import page (pick category → download template → upload CSV/XLSX → preview counts, row errors, valid rows → commit). In mock mode downloads are CSV and only CSV uploads are parsed.
+* **Specialists (`/admin/specialists`, `/specialists/requests`, `/specialists/categories`):** specialists CRUD with multi-select categories, cities/tags as lines, internal phone (never public), active flag, and a nested portfolio-items modal; specialist categories CRUD; project requests list (status filter + search) and detail with employer/specialist info, signed attachment links, «شروع بررسی»/«لغو درخواست» for `SUBMITTED`, and a proposal form (price, duration, terms, admin notes) that stays editable until the customer decides.
+* **CMS (`/admin/cms/portfolio`, `/services`, `/leads`):** portfolio and service CRUD (title, slug, labels, lines for features/media keys, sort order, active); service leads list with status filter and per-row status select (جدید / پیگیری‌شده / بایگانی‌شده).
+* **Access (`/admin/access/roles`, `/staff`):** role CRUD with permission checkboxes (including `*`); staff list with role/active editing, add by phone, and «غیرفعال‌سازی» (DELETE deactivates).
+* **Audit logs (`/admin/audit-logs`):** client-filtered table (time, actor, action, entity) with a details modal showing the change payload JSON.
+* **Settings (`/admin/settings`):** default quote validity hours, deposit percentage, max active specialist requests per user and contract HTML template.
+
 ### Specialists (`/specialists`, `/specialists/{slug}`)
 * Directory: filters (search, category tree select, city, type segmented: همه/مهندس/پیمانکار) synced to URL; cards with initials avatar, name, type, years of experience, verified badge, bio excerpt, specialty tags, operating cities, CTA «درخواست همکاری» → detail with `?request=1`.
 * Detail: profile card (avatar initials, verified, categories, tags, bio, cities, resume summary, privacy note that phone is never shown), specialist portfolio grid (placeholder images), sticky request form: project city, property type, operation type, area (sqm), description, attachments (up to 10 files, max 5MB each, uploaded via `upload-attachment`; guests → OTP modal on file pick or submit, then the action continues), validation, 409 duplicate / 429 cap messages shown from API, success card with tracking code, «پیگیری درخواست», «ثبت درخواست جدید». If the logged-in user already has an active request for this specialist, the form is replaced by a notice + link to the request.
@@ -269,7 +281,7 @@ Rules: never reference `frontend/` root assets directly; never add remote stock 
 2. Final legal texts for `/terms` and `/privacy`.
 3. Real product/project photos via the backend media bucket (S3/MinIO) and `NUXT_PUBLIC_MEDIA_BASE`.
 4. Estimator coefficients for cement/stone powder/nano (and a facade-execution rate table, if facade estimation is wanted) + whether the «اجرا با مهندس صبوری» package should show a discount/price (waiting for business input).
-5. Admin panel (`/admin`) — phase 2, same app, RBAC-driven navigation.
+5. Admin panel (`/admin`) is implemented against the backend admin API and the mock admin endpoints; it has not been exercised against a running real backend yet. Media fields take object keys/URLs because the backend exposes no media-upload endpoint yet.
 6. Real API integration switch (`npm run dev` with `.env`).
 
 ---

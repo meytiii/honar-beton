@@ -21,22 +21,27 @@ frontend/
     assets/css/main.css     # Tailwind 4 @theme tokens, fonts, base + component classes (.btn, .input, .card, .badge…)
     components/             # auto-imported: AppHeader (desktop navbar + mobile menu, both use HeaderSearch), HeaderSearch (product suggestions), SearchPill (shared expanding «جستجو» pill; also used by /products, /specialists, /portfolio), SearchSuggestions (shared live-suggestion dropdown), AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
                             # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
-                            # ProcessSteps, Breadcrumbs, CountdownTimer
+                            # ProcessSteps, Breadcrumbs, CountdownTimer,
+                            # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal)
     composables/useSeo.ts   # usePageSeo({ title, description, path?, image?, type?, noindex? })
     composables/useListingSearch.ts # live suggestions + combobox keyboard state for the listing-page searches
+    composables/useAdmin.ts # admin RBAC helper: can(code) mirrors backend HasAdminPermission (active staff + "*" or permission code)
     config/site.ts          # brand, nav, pathways, process, contact placeholders, cities, form option lists
     config/estimator.ts     # 1405 construction rates, factors, phases, material brackets, sources
     layouts/default.vue     # Header + main#main + Footer
-    layouts/account.vue     # account shell with sidebar / login gate
-    mocks/data.ts           # mock catalog, category attributes, specialists, portfolio, services
-    mocks/handlers.ts       # mock API router + state machine (localStorage key: hb.mock.db.v1)
+    layouts/account.vue     # account shell with sidebar / login gate (adds a «پنل مدیریت» link for active staff)
+    layouts/admin.vue       # admin shell: staff-only gate + RBAC-filtered sidebar groups
+    mocks/data.ts           # mock catalog, category attributes, specialists, portfolio, services (seed data)
+    mocks/admin.ts          # admin-managed mock state (seeded from data.ts) + projections back to public shapes + demo staff accounts
+    mocks/handlers.ts       # mock API router + state machine (localStorage key: hb.mock.db.v1), including every /admin/** route
     pages/                  # file-based routes (see below)
     services/api.ts         # typed API functions (catalog, cart, quotes, orders, specialists, team, auth)
+    services/admin.ts       # typed admin API functions mirroring /api/v1/admin/** (roles, staff, catalog, quotes, orders, specialists, CMS, settings)
     services/http.ts        # apiRequest(): mock vs real switch, bearer token, refresh, Idempotency-Key, error envelope
     services/errors.ts      # ApiError, isApiError, errorMessage
     stores/auth.ts|cart.ts|ui.ts
     types/api.ts            # API interfaces mirroring backend/docs/openapi.yaml
-    utils/                  # format.ts (Persian digits, Toman, dates, phone), quantity.ts, estimator.ts, media.ts, status.ts
+    utils/                  # format.ts (Persian digits, Toman, dates, phone), quantity.ts, estimator.ts, media.ts, status.ts, admin.ts (permission labels, admin status labels, AdminColumn/AdminField types, downloadBlob)
   public/                   # fonts, favicons, images (header/placeholders/logo/og), robots.txt, llms.txt, site.webmanifest
   server/routes/sitemap.xml.ts
   DESIGN_SYSTEM.md          # canonical design & product decisions
@@ -59,14 +64,16 @@ Nuxt auto-imports `components/`, `composables/`, `utils/`, `stores/`. **Not auto
 | `/about`, `/contact`, `/terms`, `/privacy` | Static pages (legal texts are marked drafts) |
 | `/account` and children: `orders`, `orders/{orderNumber}`, `quotes`, `quotes/{id}`, `requests`, `requests/{id}`, `notifications` | Account area (layout: `account`, nested under `pages/account.vue`); OTP gate |
 | `/mock-gateway` | Mock-only payment simulator (redirects home in real mode) |
+| `/admin` + children: `quotes`, `quotes/{id}`, `orders`, `orders/{order_number}`, `catalog/products`, `catalog/categories`, `catalog/imports`, `specialists`, `specialists/requests`, `specialists/requests/{id}`, `specialists/categories`, `cms/portfolio`, `cms/services`, `cms/leads`, `access/roles`, `access/staff`, `audit-logs`, `settings` | Staff-only admin panel (layout `admin`, RBAC from `useAdmin().can(code)`); `noindex` + disallowed in `robots.txt`; every page matches the backend `/api/v1/admin/**` endpoints |
 
-**Out of scope for V1:** `/nano`, `/articles`, and the `/admin` panel (admin is phase 2, same app).
+**Out of scope for V1:** `/nano` and `/articles` (no backend endpoints). The admin panel (`/admin`) is implemented as phase 2 in the same app.
 
 ## 4. API & Data Conventions
 
 - All requests go through `apiRequest()` in `app/services/http.ts`, exposed as typed functions in `app/services/api.ts`. Never call `$fetch` directly from components.
 - **Mock mode:** `mockHandle()` in `app/mocks/handlers.ts` matches backend routes (with trailing slashes) and mirrors `backend/docs/openapi.yaml` shapes and rules: MOQ + `package_step` ceiling rounding, hybrid cart checkout blockers, FIXED price drift (`PRICE_CHANGED`), quote expiry (`EXPIRED` lazily on read), order state machine, contract snapshot HTML, 5% deposit, payments, specialist duplicate guard (409) + global active cap (10 → 429).
-- Mock-only admin-simulation routes (prefixed `/mock/…`) exist so the full flow is testable without an admin panel: quote pricing response, order freight (`set-shipping`), payment callback, project-request proposal. They are rendered in the UI only when `isMockMode()` is true (inside `<details>` or dashed panels marked «فقط حالت نمایشی»). Do not remove them until the admin panel exists.
+- The admin panel is backed in mock mode by `/admin/**` routes in `mocks/handlers.ts` (state in `mocks/admin.ts`) that mirror the backend rules and projections, so admin edits also show up on the public pages. Demo staff phones mirror `seed_demo_data`: `09120000000` SuperAdmin, `09120000001` SalesManager, `09120000002` OrderOperator, `09120000003` ContentManager (OTP code `12345`); any other phone signs in as a regular customer. Mock import preview only parses CSV (XLSX jobs fail with a message) and template/export downloads return CSV.
+- Older mock-only admin-simulation routes (prefixed `/mock/…`: quote pricing response, order freight, payment callback, project-request proposal) are still present and rendered in the account pages only when `isMockMode()` is true (inside `<details>` or dashed panels marked «فقط حالت نمایشی»), kept as a shortcut for customer-flow testing alongside the real admin panel.
 - **Reset mock data:** clear localStorage key `hb.mock.db.v1` (or call `resetMockDb()` from `app/mocks/handlers.ts`). Mock OTP code is always `12345`; any valid Iranian mobile works.
 - **Real API:** error envelope `{ error: { code, message, details } }` → `ApiError`. Branch on `code` (`CHECKOUT_LOCKED`, `PRICE_CHANGED`, `CONFLICT`, `RATE_LIMITED`, `INVALID_STATE_TRANSITION`, `VALIDATION_ERROR`, `INVALID_OTP`). `POST /orders/`, `POST /quotes/`, `POST /orders/{n}/pay-deposit/`, `POST /orders/{n}/accept-contract/` are sent with a fresh `Idempotency-Key` (handled in `apiRequest` via `idempotency: true`).
 - Money is **Toman integers** (never divide by 10). Decimals (quantities, areas) are strings in API payloads. Display digits are always Persian via `app/utils/format.ts`; inputs stay `dir="ltr"`.
@@ -110,10 +117,10 @@ Guests can browse only. Quote requests (`POST /quotes/`), specialist project req
 
 ## 7. Current Known Gaps / Next Steps
 
-- **No admin panel yet** (`/admin`, phase 2) — the mock-only `/mock/*` panels simulate admin actions in the meantime.
+- **Admin panel** (`/admin`) is implemented and tested in mock mode only; it has not been exercised against a running real backend yet. Catalog/CMS media are entered as storage keys/URLs (no upload endpoint exists in the backend yet), and CSV/XLSX import preview in mock mode only parses CSV.
 - **Legal pages** are drafts with placeholder Persian text; **real product/project images** and **real contact details** are pending from the client.
 - **Estimator:** base rates/factors/sources are 1405 approximations in `app/config/estimator.ts`. Missing business inputs: cement/stone-powder/nano coefficients, a possible facade rate table, and whether the Eng. Sabouri package shows a price/discount (currently it intentionally shows none). If rates become admin-editable, move the config behind a backend endpoint.
-- **Real API mode** has not been exercised against a running backend yet; verify auth refresh, multipart upload (`upload-attachment`) and `quote_expiration_warnings` string handling when connecting.
+- **Real API mode** has not been exercised against a running backend yet; verify auth refresh, multipart upload (`upload-attachment`, admin manual-payment attachment, import preview), admin list shapes (the UI tolerates both plain arrays and paginated results) and `quote_expiration_warnings` string handling when connecting.
 - Keep `DESIGN_SYSTEM.md` and this file in sync whenever decisions change.
 
 ## 8. Git Workflow (mandatory)

@@ -1,17 +1,23 @@
 <script setup lang="ts">
-import { UserRound, ReceiptText, ClipboardList, ClipboardCheck, Bell, LogOut, Loader2 } from 'lucide-vue-next'
+import { UserRound, ReceiptText, ClipboardList, ClipboardCheck, Bell, LogOut, Loader2, ShieldCheck } from 'lucide-vue-next'
 
 const auth = useAuthStore()
 const ui = useUiStore()
 const route = useRoute()
 
-const nav = [
-  { to: '/account', label: 'پروفایل', icon: UserRound, exact: true },
-  { to: '/account/orders', label: 'سفارش‌ها', icon: ReceiptText },
-  { to: '/account/quotes', label: 'استعلام‌ها', icon: ClipboardList },
-  { to: '/account/requests', label: 'درخواست‌های پروژه', icon: ClipboardCheck },
-  { to: '/account/notifications', label: 'اعلان‌ها', icon: Bell },
-]
+const nav = computed(() => {
+  const items = [
+    { to: '/account', label: 'پروفایل', icon: UserRound, exact: true },
+    { to: '/account/orders', label: 'سفارش‌ها', icon: ReceiptText },
+    { to: '/account/quotes', label: 'استعلام‌ها', icon: ClipboardList },
+    { to: '/account/requests', label: 'درخواست‌های پروژه', icon: ClipboardCheck },
+    { to: '/account/notifications', label: 'اعلان‌ها', icon: Bell },
+  ]
+  if (auth.user?.is_staff && auth.user?.is_active) {
+    items.push({ to: '/admin', label: 'پنل مدیریت', icon: ShieldCheck })
+  }
+  return items
+})
 
 onMounted(() => {
   if (!auth.loaded) void auth.fetchMe()

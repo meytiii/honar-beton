@@ -3,5 +3,6 @@ Allow: /
 Disallow: /account
 Disallow: /checkout
 Disallow: /mock-gateway
+Disallow: /admin
 
 Sitemap: https://honarbeton.ir/sitemap.xml

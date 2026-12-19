@@ -137,3 +137,28 @@ export async function apiRequest<T>(method: string, path: string, opts: RequestO
   }
   return realRequest<T>(method, path, opts)
 }
+
+/** Downloads a binary file (XLSX export/template) through the same mock/real switch as apiRequest. */
+export async function apiDownload(path: string, query?: RequestOptions['query']): Promise<Blob> {
+  if (isMockMode()) {
+    return mockHandle<Blob>('GET', path, { query: cleanQuery(query) })
+  }
+  const config = useRuntimeConfig()
+  const baseURL = String(config.public.apiBase || '').replace(/\/$/, '')
+  const load = async () => {
+    const headers: Record<string, string> = { Accept: '*/*' }
+    const token = getAccessToken()
+    if (token) headers.Authorization = `Bearer ${token}`
+    return $fetch<Blob>(path, { baseURL, method: 'GET', query: cleanQuery(query), headers, responseType: 'blob' })
+  }
+  try {
+    return await load()
+  } catch (err: any) {
+    const status: number = err?.status ?? err?.response?.status ?? 0
+    if (status === 401) {
+      const nextAccess = await refreshAccessToken()
+      if (nextAccess) return load()
+    }
+    throw toApiError(err)
+  }
+}

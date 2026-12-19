@@ -456,3 +456,261 @@ export interface Paginated<T> {
   previous: string | null
   results: T[]
 }
+
+// ---------------------------------------------------------------------------
+// Admin panel (mirrors the /api/v1/admin/** endpoints)
+// ---------------------------------------------------------------------------
+
+export interface AdminUserBrief {
+  id: string
+  phone_number: string
+  full_name: string
+}
+
+export interface AdminRole {
+  id: string
+  name: string
+  permissions: string[]
+}
+
+export interface StaffMember {
+  id: string
+  phone_number: string
+  full_name: string | null
+  role: RoleBrief | null
+  role_name: string | null
+  is_active: boolean
+  is_staff: boolean
+  date_joined: string
+}
+
+export interface AuditLog {
+  id: string
+  actor_id: string
+  actor_phone: string
+  action: string
+  entity_type: string
+  entity_id: string
+  changes: unknown
+  ip_address: string | null
+  created_at: string
+}
+
+export interface AdminCategory {
+  id: string
+  parent: string | null
+  name: string
+  slug: string
+  path: string
+  sort_order: number
+  is_active: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminCategoryAttribute {
+  id: string
+  category: string
+  name: string
+  code: string
+  data_type: DataType
+  options: string[] | null
+  unit_label: string | null
+  is_required: boolean
+  is_filterable: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminProductVariant {
+  id: string
+  product: string
+  sku: string
+  variant_name: string
+  pricing_type: PricingType
+  fixed_price: number | null
+  sales_unit: string
+  allow_decimal_quantity: boolean
+  package_step: string
+  min_order_quantity: string | null
+  stock_quantity: string | null
+  is_active: boolean
+  is_default: boolean
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminProduct {
+  id: string
+  category: CategoryBrief
+  name: string
+  slug: string
+  description: string
+  specifications: Record<string, unknown>
+  is_active: boolean
+  media: ProductMedia[]
+  variants: AdminProductVariant[]
+  created_at: string
+  updated_at: string
+}
+
+export type ImportJobStatus = 'PENDING' | 'VALIDATING' | 'PREVIEW_READY' | 'PROCESSING' | 'COMPLETED' | 'FAILED'
+
+export interface ImportJobSummary {
+  total_rows?: number
+  valid_count?: number
+  error_count?: number
+  valid_rows?: Record<string, unknown>[]
+  row_errors?: { row: number; errors: Record<string, string> }[]
+  committed?: { created: number; updated: number; total: number }
+  error?: string
+}
+
+export interface ImportJob {
+  id: string
+  category: CategoryBrief
+  uploaded_by: string
+  file_key: string
+  status: ImportJobStatus
+  summary: ImportJobSummary
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminQuoteRequest extends QuoteRequest {
+  user: AdminQuoteUser
+}
+
+export interface AdminQuoteUser {
+  id: string
+  phone_number: string
+  full_name: string | null
+}
+
+export interface FinancialOverview {
+  orders: {
+    count: number
+    cancelled_count: number
+    total_contract_amount: number
+    total_paid_amount: number
+    total_remaining_balance: number
+  }
+  payments: {
+    verified_total: number
+    pending_total: number
+    bounced_total: number
+    failed_total: number
+    by_type: { payment_type: PaymentType; count: number; total_amount: number; verified_amount: number }[]
+    by_status: { status: PaymentStatus; count: number; total_amount: number }[]
+  }
+}
+
+export interface AdminSpecialistCategory {
+  id: string
+  parent: string | null
+  name: string
+  slug: string
+  path: string
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminSpecialistBrief {
+  id: string
+  full_name: string
+  slug: string
+  specialist_type: SpecialistType
+  categories: SpecialistCategoryBrief[]
+  operating_cities: string[]
+  internal_phone: string | null
+  is_active: boolean
+}
+
+export interface AdminSpecialistProposal {
+  id: string
+  project_request: string
+  proposed_price: number
+  estimated_duration: string
+  execution_terms: string
+  admin_notes: string
+  submitted_by: string
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminSpecialist {
+  id: string
+  full_name: string
+  slug: string
+  specialist_type: SpecialistType
+  categories: string[]
+  category_details: SpecialistCategoryBrief[]
+  operating_cities: string[]
+  bio: string
+  specialty_tags: string[]
+  experience_years: number
+  resume_summary: string
+  avatar_key: string | null
+  internal_phone: string | null
+  is_active: boolean
+  portfolio_items: SpecialistPortfolioItem[]
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminProjectRequest {
+  id: string
+  tracking_code: string
+  status: ProjectRequestStatus
+  employer: AdminUserBrief
+  specialist: AdminSpecialistBrief
+  project_city: string
+  property_type: string
+  area_sqm: string
+  operation_type: string
+  description: string
+  attachments: string[]
+  attachment_urls: { file_key: string; url: string; expires_in: number }[]
+  proposal: AdminSpecialistProposal | null
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminTeamPortfolio extends PublicTeamPortfolio {
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface AdminTeamService extends PublicTeamService {
+  is_active: boolean
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export type TeamLeadStatus = 'NEW' | 'CONTACTED' | 'ARCHIVED'
+
+export interface AdminTeamServiceLead {
+  id: string
+  tracking_code: string
+  user: AdminUserBrief
+  service_type: string
+  project_city: string
+  area_sqm: string
+  description: string
+  status: TeamLeadStatus
+  created_at: string
+  updated_at: string
+}
+
+export interface SystemSetting {
+  id: string
+  default_quote_validity_hours: number
+  deposit_percentage: string
+  max_active_specialist_requests_per_user: number
+  contract_template_html: string
+  updated_at: string
+}
