@@ -107,14 +107,13 @@ function clearFilters() {
           v-model:query="searchInput"
           id-prefix="portfolio-search"
           variant="light"
-          fill
           placeholder="جست‌وجوی عنوان یا توضیح پروژه"
           label="جست‌وجو در نمونه‌کارها"
-          class="min-w-0 flex-1"
+          class="min-w-0 max-w-full"
           @submit="applySearch"
           @close="searchInput = flatQuery.search ?? ''"
         />
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 lg:ms-auto">
           <div>
             <label for="portfolio-category" class="sr-only">دسته‌بندی پروژه</label>
             <AnimatedDropdown

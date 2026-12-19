@@ -139,15 +139,14 @@ const cityDropdownOptions = [
           v-model:query="searchInput"
           id-prefix="specialist-search"
           variant="light"
-          fill
           placeholder="جست‌وجوی نام یا تخصص"
           label="جست‌وجوی متخصص"
-          class="min-w-0 flex-1"
+          class="min-w-0 max-w-full"
           @submit="applySearch"
           @close="searchInput = flatQuery.search ?? ''"
         />
 
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2 xl:ms-auto">
           <div>
             <label for="specialist-category" class="sr-only">دسته تخصص</label>
             <AnimatedDropdown

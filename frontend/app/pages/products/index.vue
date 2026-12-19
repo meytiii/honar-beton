@@ -256,16 +256,15 @@ watch(
             <template v-if="flatQuery.search"> برای «<span class="font-medium text-ink">{{ flatQuery.search }}</span>»</template>
           </p>
 
-          <div class="flex items-center gap-2">
+          <div class="flex items-center justify-between gap-2">
             <SearchPill
               v-model:open="searchOpen"
               v-model:query="searchInput"
               id-prefix="product-search"
               variant="light"
-              fill
               placeholder="جست‌وجو در محصولات"
               label="جست‌وجو در محصولات"
-              class="min-w-0 flex-1 sm:flex-none"
+              class="min-w-0 max-sm:max-w-[calc(100%-9.5rem)]"
               @submit="applySearch"
               @close="searchInput = flatQuery.search ?? ''"
             />
