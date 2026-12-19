@@ -130,7 +130,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
     <div
       class="relative z-10 h-10 overflow-hidden rounded-lg border transition-[width,border-color,background-color] duration-300 ease-[var(--ease-brand)]"
       :class="[
-        open ? 'w-64' : 'w-10',
+        open ? 'w-64' : 'w-[6.5rem]',
         open ? (dark ? 'border-white/40 bg-white/15' : 'border-brand bg-surface') : 'border-transparent bg-transparent',
         !open && (dark ? 'hover:bg-white/10' : 'hover:bg-muted'),
       ]"
@@ -138,14 +138,18 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
       <div class="flex h-full items-center">
         <button
           type="button"
-          class="grid h-10 w-10 shrink-0 place-items-center rounded-lg transition-colors"
-          :class="dark ? 'text-white/80 hover:text-white' : 'text-ink-2 hover:text-ink'"
+          class="flex h-10 shrink-0 items-center rounded-lg transition-colors"
+          :class="[
+            dark ? 'text-white/80 hover:text-white' : 'text-ink-2 hover:text-ink',
+            open ? 'w-10 justify-center' : 'w-full gap-2 px-3',
+          ]"
           :aria-label="open ? 'جست‌وجوی محصولات' : 'باز کردن جست‌وجو'"
           :aria-expanded="open"
           :aria-controls="`${idPrefix}-input`"
           @click="onSearchIconClick"
         >
-          <Search :size="18" :stroke-width="1.75" aria-hidden="true" />
+          <Search :size="18" :stroke-width="1.75" class="shrink-0" aria-hidden="true" />
+          <span v-if="!open" class="whitespace-nowrap text-sm">جستجو</span>
         </button>
         <input
           :id="`${idPrefix}-input`"
