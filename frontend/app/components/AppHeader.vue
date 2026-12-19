@@ -239,7 +239,33 @@ async function trackHeader() {
     class="sticky top-0 z-40 bg-brand-dark text-white transition-transform duration-200 ease-brand focus-within:translate-y-0"
     :class="headerHidden ? '-translate-y-full' : 'translate-y-0'"
   >
-    <div class="container-page flex h-[72px] items-center gap-3">
+    <!-- Decorative end-cap artwork: full 4:1 image fitted to the bar height, anchored to each outer edge -->
+    <img
+      src="/images/navbar_right.webp"
+      alt=""
+      aria-hidden="true"
+      width="1600"
+      height="400"
+      class="pointer-events-none absolute inset-y-0 start-0 hidden h-full w-auto max-w-none select-none lg:block"
+    />
+    <img
+      src="/images/navbar_left.webp"
+      alt=""
+      aria-hidden="true"
+      width="1600"
+      height="400"
+      class="pointer-events-none absolute inset-y-0 end-0 hidden h-full w-auto max-w-none select-none lg:block"
+    />
+    <!-- Below 2xl the nav content underlaps the artwork; these scrims keep it legible -->
+    <div
+      class="pointer-events-none absolute inset-y-0 end-0 hidden w-[288px] bg-gradient-to-r from-brand-dark/85 via-brand-dark/45 to-transparent lg:block min-[1728px]:hidden"
+      aria-hidden="true"
+    />
+    <div
+      class="pointer-events-none absolute inset-y-0 start-0 hidden w-[288px] bg-gradient-to-l from-brand-dark/85 via-brand-dark/45 to-transparent lg:block min-[1728px]:hidden"
+      aria-hidden="true"
+    />
+    <div class="container-page relative z-10 flex h-[72px] items-center gap-3">
       <AppLogo variant="light" />
 
       <nav ref="navRef" aria-label="ناوبری اصلی" class="relative mx-auto hidden items-center gap-0.5 lg:flex xl:gap-1">
