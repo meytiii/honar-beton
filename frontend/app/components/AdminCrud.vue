@@ -246,17 +246,17 @@ async function confirmDelete() {
         <table class="w-full min-w-[640px] text-sm">
           <thead class="bg-canvas text-xs text-ink-2">
             <tr>
-              <th v-for="col in columns" :key="col.key" scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">{{ col.label }}</th>
-              <th v-if="hasActions" scope="col" class="px-4 py-3 text-end font-medium">عملیات</th>
+              <th v-for="col in columns" :key="col.key" scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">{{ col.label }}</th>
+              <th v-if="hasActions" scope="col" class="px-4 py-3 text-center font-medium">عملیات</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in filtered" :key="keyOf(item)" class="border-t border-line align-top">
-              <td v-for="col in columns" :key="col.key" class="px-4 py-3 text-ink" :class="col.class">
+            <tr v-for="item in filtered" :key="keyOf(item)" class="border-t border-line align-middle">
+              <td v-for="col in columns" :key="col.key" class="px-4 py-3 text-center align-middle text-ink" :class="col.class">
                 <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>
               </td>
-              <td v-if="hasActions" class="whitespace-nowrap px-4 py-3 text-end">
-                <div class="inline-flex items-center gap-1">
+              <td v-if="hasActions" class="whitespace-nowrap px-4 py-3 text-center align-middle">
+                <div class="inline-flex items-center justify-center gap-1">
                   <slot name="actions" :item="item" />
                   <template v-if="iconOnlyActions">
                     <Hint v-if="update && fields.length" content="ویرایش" :delay="150">
@@ -298,7 +298,7 @@ async function confirmDelete() {
       </div>
     </div>
 
-    <BaseModal :open="modalOpen" :title="editing ? editLabel : createLabel" size="lg" @close="closeModal">
+    <BaseModal :open="modalOpen" :title="editing ? editLabel : createLabel" size="xl" @close="closeModal">
       <form :id="`${uid}-form`" class="grid gap-4 sm:grid-cols-2" novalidate @submit.prevent="submit">
         <div class="sm:col-span-2">
           <AdminFormFields :fields="fields" :form="form" :uid="uid" :editing="!!editing" />

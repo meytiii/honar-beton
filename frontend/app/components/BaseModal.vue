@@ -67,10 +67,10 @@ onBeforeUnmount(() => {
           role="dialog"
           aria-modal="true"
           :aria-labelledby="title ? titleId : undefined"
-          class="relative z-10 flex max-h-[92svh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-[0_24px_60px_-12px_rgba(15,41,58,0.35)] sm:rounded-2xl"
+          class="relative z-10 flex max-h-[94svh] w-full flex-col overflow-hidden rounded-t-2xl bg-surface shadow-[0_24px_60px_-12px_rgba(15,41,58,0.35)] sm:rounded-2xl"
           :class="sizeClass"
         >
-          <div v-if="title || $slots.header" class="flex items-center justify-between gap-4 border-b border-line px-5 py-4">
+          <div v-if="title || $slots.header" class="flex items-center justify-between gap-4 border-b border-line px-5 py-3.5">
             <slot name="header">
               <h2 :id="titleId" class="text-lg font-bold text-ink">{{ title }}</h2>
             </slot>
@@ -80,13 +80,13 @@ onBeforeUnmount(() => {
               :aria-label="closeLabel"
               @click="emit('close')"
             >
-              <X :size="20" :stroke-width="1.75" />
+              <X :size="20" :stroke-width="1.75" aria-hidden="true" />
             </button>
           </div>
-          <div class="overflow-y-auto px-5 py-5">
+          <div class="overflow-y-auto px-5 py-4">
             <slot />
           </div>
-          <div v-if="$slots.footer" class="border-t border-line bg-canvas/60 px-5 py-4">
+          <div v-if="$slots.footer" class="border-t border-line bg-canvas/60 px-5 py-3">
             <slot name="footer" />
           </div>
         </div>

@@ -204,22 +204,22 @@ async function confirmDelete(item: Row) {
         <table class="w-full min-w-[560px] text-sm">
           <thead class="bg-canvas text-xs text-ink-2">
             <tr>
-              <th v-for="col in columns" :key="col.key" scope="col" class="whitespace-nowrap px-3 py-2.5 text-start font-medium">{{ col.label }}</th>
-              <th scope="col" class="px-3 py-2.5 text-end font-medium">عملیات</th>
+              <th v-for="col in columns" :key="col.key" scope="col" class="whitespace-nowrap px-3 py-2 text-center font-medium">{{ col.label }}</th>
+              <th scope="col" class="px-3 py-2 text-center font-medium">عملیات</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in items" :key="keyOf(item)" class="border-t border-line align-top">
-              <td v-for="col in columns" :key="col.key" class="px-3 py-2.5 text-ink" :class="col.class">
+            <tr v-for="item in items" :key="keyOf(item)" class="border-t border-line align-middle">
+              <td v-for="col in columns" :key="col.key" class="px-3 py-2 text-center align-middle text-ink" :class="col.class">
                 <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>
               </td>
-              <td class="whitespace-nowrap px-3 py-2.5 text-end">
-                <div v-if="pendingDelete === keyOf(item)" class="inline-flex items-center gap-1">
+              <td class="whitespace-nowrap px-3 py-2 text-center align-middle">
+                <div v-if="pendingDelete === keyOf(item)" class="inline-flex items-center justify-center gap-1">
                   <span class="text-xs text-ink-2">مطمئنید؟</span>
                   <button type="button" class="btn btn-danger-ghost btn-sm" :disabled="deleting" @click="confirmDelete(item)">حذف</button>
                   <button type="button" class="btn btn-ghost btn-sm" @click="pendingDelete = null">انصراف</button>
                 </div>
-                <div v-else class="inline-flex items-center gap-1">
+                <div v-else class="inline-flex items-center justify-center gap-1">
                   <button type="button" class="btn btn-ghost btn-sm" @click="startEdit(item)">
                     <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
                     ویرایش

@@ -82,32 +82,32 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         <table class="w-full min-w-[820px] text-sm">
           <thead class="bg-canvas text-xs text-ink-2">
             <tr>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">کد پیگیری</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">متقاضی</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">متخصص</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">پروژه</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">وضعیت</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">تاریخ ثبت</th>
-              <th scope="col" class="px-4 py-3 text-end font-medium">جزئیات</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">کد پیگیری</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">متقاضی</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">متخصص</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">پروژه</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">وضعیت</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">تاریخ ثبت</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">جزئیات</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in items" :key="item.id" class="border-t border-line align-top">
-              <td class="tabular whitespace-nowrap px-4 py-3 font-bold text-ink">{{ item.tracking_code }}</td>
-              <td class="whitespace-nowrap px-4 py-3">
+            <tr v-for="item in items" :key="item.id" class="border-t border-line align-middle">
+              <td class="tabular whitespace-nowrap px-4 py-3 text-center font-bold text-ink">{{ item.tracking_code }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center">
                 <p class="font-medium text-ink">{{ item.employer.full_name || '—' }}</p>
                 <p class="tabular mt-0.5 text-xs text-ink-3" dir="ltr">{{ displayPhone(item.employer.phone_number) }}</p>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-ink">{{ item.specialist.full_name }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-ink">
+              <td class="whitespace-nowrap px-4 py-3 text-center text-ink">{{ item.specialist.full_name }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center text-ink">
                 {{ item.operation_type }}
                 <span class="block text-xs text-ink-3">{{ item.project_city }} — {{ formatQty(item.area_sqm) }} مترمربع</span>
               </td>
-              <td class="whitespace-nowrap px-4 py-3">
+              <td class="whitespace-nowrap px-4 py-3 text-center">
                 <span class="badge" :class="TONE_CLASS[PROJECT_STATUS[item.status].tone]">{{ PROJECT_STATUS[item.status].label }}</span>
               </td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-ink-2">{{ formatDate(item.created_at) }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-end">
+              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDate(item.created_at) }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center">
                 <NuxtLink :to="`/admin/specialists/requests/${item.id}`" class="btn btn-ghost btn-sm">
                   بررسی
                   <ChevronLeft :size="15" :stroke-width="1.75" aria-hidden="true" />

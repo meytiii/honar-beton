@@ -151,18 +151,18 @@ onMounted(() => {
           <table class="w-full min-w-[520px] text-sm">
             <thead class="bg-canvas text-xs text-ink-2">
               <tr>
-                <th scope="col" class="px-4 py-3 text-start font-medium">نوع پرداخت</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">تعداد</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">مبلغ کل</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">مبلغ تأییدشده</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">نوع پرداخت</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">تعداد</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">مبلغ کل</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">مبلغ تأییدشده</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="row in overview.payments.by_type" :key="row.payment_type" class="border-t border-line">
-                <td class="px-4 py-3 text-ink">{{ PAYMENT_TYPE_LABEL[row.payment_type] ?? row.payment_type }}</td>
-                <td class="tabular px-4 py-3 text-ink">{{ toFaDigits(row.count) }}</td>
-                <td class="tabular px-4 py-3 text-ink">{{ formatToman(row.total_amount) }}</td>
-                <td class="tabular px-4 py-3 text-ink">{{ formatToman(row.verified_amount) }}</td>
+              <tr v-for="row in overview.payments.by_type" :key="row.payment_type" class="border-t border-line align-middle">
+                <td class="px-4 py-3 text-center text-ink">{{ PAYMENT_TYPE_LABEL[row.payment_type] ?? row.payment_type }}</td>
+                <td class="tabular px-4 py-3 text-center text-ink">{{ toFaDigits(row.count) }}</td>
+                <td class="tabular px-4 py-3 text-center text-ink">{{ formatToman(row.total_amount) }}</td>
+                <td class="tabular px-4 py-3 text-center text-ink">{{ formatToman(row.verified_amount) }}</td>
               </tr>
             </tbody>
           </table>

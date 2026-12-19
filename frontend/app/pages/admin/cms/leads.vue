@@ -103,33 +103,33 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         <table class="w-full min-w-[860px] text-sm">
           <thead class="bg-canvas text-xs text-ink-2">
             <tr>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">کد پیگیری</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">متقاضی</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">نوع خدمت</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">شهر / متراژ</th>
-              <th scope="col" class="px-4 py-3 text-start font-medium">توضیحات</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">تاریخ ثبت</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">وضعیت</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">کد پیگیری</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">متقاضی</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">نوع خدمت</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">شهر / متراژ</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">توضیحات</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">تاریخ ثبت</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">وضعیت</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in items" :key="item.id" class="border-t border-line align-top">
-              <td class="tabular whitespace-nowrap px-4 py-3 font-bold text-ink">{{ item.tracking_code }}</td>
-              <td class="whitespace-nowrap px-4 py-3">
+            <tr v-for="item in items" :key="item.id" class="border-t border-line align-middle">
+              <td class="tabular whitespace-nowrap px-4 py-3 text-center font-bold text-ink">{{ item.tracking_code }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center">
                 <p class="font-medium text-ink">{{ item.user.full_name || '—' }}</p>
                 <p class="tabular mt-0.5 text-xs text-ink-3" dir="ltr">{{ displayPhone(item.user.phone_number) }}</p>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-ink">{{ item.service_type }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-ink">
+              <td class="whitespace-nowrap px-4 py-3 text-center text-ink">{{ item.service_type }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center text-ink">
                 {{ item.project_city }}
                 <span class="tabular block text-xs text-ink-3">{{ formatQty(item.area_sqm) }} مترمربع</span>
               </td>
-              <td class="max-w-xs px-4 py-3 text-ink-2">
-                <p class="line-clamp-3 leading-6">{{ item.description || '—' }}</p>
+              <td class="max-w-xs px-4 py-3 text-center text-ink-2">
+                <p class="mx-auto line-clamp-3 leading-6">{{ item.description || '—' }}</p>
               </td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-ink-2">{{ formatDate(item.created_at) }}</td>
-              <td class="whitespace-nowrap px-4 py-3">
-                <div class="w-36">
+              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDate(item.created_at) }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center">
+                <div class="mx-auto w-36">
                   <AnimatedDropdown
                     :model-value="item.status"
                     :options="rowStatusOptions"

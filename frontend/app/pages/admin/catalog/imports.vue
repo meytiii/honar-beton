@@ -188,14 +188,14 @@ async function commit(job: ImportJob) {
             <table class="w-full text-sm">
               <thead class="bg-canvas text-xs text-ink-2">
                 <tr>
-                  <th scope="col" class="w-20 px-3 py-2 text-start font-medium">ردیف</th>
-                  <th scope="col" class="px-3 py-2 text-start font-medium">خطا</th>
+                  <th scope="col" class="w-20 px-3 py-2 text-center font-medium">ردیف</th>
+                  <th scope="col" class="px-3 py-2 text-center font-medium">خطا</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="e in activeJob.summary.row_errors" :key="e.row" class="border-t border-line">
-                  <td class="tabular px-3 py-2 text-ink">{{ toFaDigits(e.row) }}</td>
-                  <td class="px-3 py-2 text-danger">{{ Object.values(e.errors).join(' ') }}</td>
+                <tr v-for="e in activeJob.summary.row_errors" :key="e.row" class="border-t border-line align-middle">
+                  <td class="tabular px-3 py-2 text-center text-ink">{{ toFaDigits(e.row) }}</td>
+                  <td class="px-3 py-2 text-center text-danger">{{ Object.values(e.errors).join(' ') }}</td>
                 </tr>
               </tbody>
             </table>
@@ -208,24 +208,24 @@ async function commit(job: ImportJob) {
             <table class="w-full min-w-[640px] text-sm">
               <thead class="bg-canvas text-xs text-ink-2">
                 <tr>
-                  <th scope="col" class="px-3 py-2 text-start font-medium">ردیف</th>
-                  <th scope="col" class="px-3 py-2 text-start font-medium">عملیات</th>
-                  <th scope="col" class="px-3 py-2 text-start font-medium">SKU</th>
-                  <th scope="col" class="px-3 py-2 text-start font-medium">نام محصول</th>
-                  <th scope="col" class="px-3 py-2 text-start font-medium">واریانت</th>
-                  <th scope="col" class="px-3 py-2 text-start font-medium">نوع / قیمت</th>
+                  <th scope="col" class="px-3 py-2 text-center font-medium">ردیف</th>
+                  <th scope="col" class="px-3 py-2 text-center font-medium">عملیات</th>
+                  <th scope="col" class="px-3 py-2 text-center font-medium">SKU</th>
+                  <th scope="col" class="px-3 py-2 text-center font-medium">نام محصول</th>
+                  <th scope="col" class="px-3 py-2 text-center font-medium">واریانت</th>
+                  <th scope="col" class="px-3 py-2 text-center font-medium">نوع / قیمت</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="(row, idx) in activeJob.summary.valid_rows" :key="idx" class="border-t border-line">
-                  <td class="tabular px-3 py-2 text-ink-2">{{ toFaDigits(Number(row.row ?? idx + 2)) }}</td>
-                  <td class="px-3 py-2">
+                <tr v-for="(row, idx) in activeJob.summary.valid_rows" :key="idx" class="border-t border-line align-middle">
+                  <td class="tabular px-3 py-2 text-center text-ink-2">{{ toFaDigits(Number(row.row ?? idx + 2)) }}</td>
+                  <td class="px-3 py-2 text-center">
                     <span class="badge" :class="row.action === 'UPDATE' ? TONE_CLASS.warning : TONE_CLASS.success">{{ row.action === 'UPDATE' ? 'به‌روزرسانی' : 'ایجاد' }}</span>
                   </td>
-                  <td class="tabular px-3 py-2" dir="ltr">{{ row.sku }}</td>
-                  <td class="px-3 py-2 text-ink">{{ row.product_name }}</td>
-                  <td class="px-3 py-2 text-ink-2">{{ row.variant_name }}</td>
-                  <td class="px-3 py-2 text-ink-2">
+                  <td class="tabular px-3 py-2 text-center" dir="ltr">{{ row.sku }}</td>
+                  <td class="px-3 py-2 text-center text-ink">{{ row.product_name }}</td>
+                  <td class="px-3 py-2 text-center text-ink-2">{{ row.variant_name }}</td>
+                  <td class="px-3 py-2 text-center text-ink-2">
                     {{ row.pricing_type === 'FIXED' ? formatToman(Number(row.fixed_price_toman ?? 0)) : 'استعلامی' }}
                   </td>
                 </tr>
@@ -264,21 +264,21 @@ async function commit(job: ImportJob) {
           <table class="w-full min-w-[720px] text-sm">
             <thead class="bg-canvas text-xs text-ink-2">
               <tr>
-                <th scope="col" class="px-4 py-3 text-start font-medium">تاریخ</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">دسته‌بندی</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">وضعیت</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">نتیجه</th>
-                <th scope="col" class="px-4 py-3 text-end font-medium">عملیات</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">تاریخ</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">دسته‌بندی</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">وضعیت</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">نتیجه</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">عملیات</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="job in jobs" :key="job.id" class="border-t border-line align-top">
-                <td class="tabular whitespace-nowrap px-4 py-3 text-ink-2">{{ formatDateTime(job.created_at) }}</td>
-                <td class="px-4 py-3 font-medium text-ink">{{ job.category.name }}</td>
-                <td class="whitespace-nowrap px-4 py-3">
+              <tr v-for="job in jobs" :key="job.id" class="border-t border-line align-middle">
+                <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDateTime(job.created_at) }}</td>
+                <td class="px-4 py-3 text-center font-medium text-ink">{{ job.category.name }}</td>
+                <td class="whitespace-nowrap px-4 py-3 text-center">
                   <span class="badge" :class="TONE_CLASS[IMPORT_JOB_STATUS[job.status].tone]">{{ IMPORT_JOB_STATUS[job.status].label }}</span>
                 </td>
-                <td class="px-4 py-3 text-ink-2">
+                <td class="px-4 py-3 text-center text-ink-2">
                   <template v-if="job.summary.error">{{ job.summary.error }}</template>
                   <template v-else-if="job.summary.committed">
                     {{ toFaDigits(job.summary.committed.created) }} جدید، {{ toFaDigits(job.summary.committed.updated) }} به‌روزرسانی
@@ -287,7 +287,7 @@ async function commit(job: ImportJob) {
                     {{ toFaDigits(job.summary.valid_count ?? 0) }} معتبر، {{ toFaDigits(job.summary.error_count ?? 0) }} خطا
                   </template>
                 </td>
-                <td class="whitespace-nowrap px-4 py-3 text-end">
+                <td class="whitespace-nowrap px-4 py-3 text-center">
                   <button type="button" class="btn btn-ghost btn-sm" @click="activeJob = job">مشاهده</button>
                   <button
                     v-if="job.status === 'PREVIEW_READY'"

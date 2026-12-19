@@ -24,8 +24,8 @@ function toggleMulti(f: AdminField, value: string) {
 </script>
 
 <template>
-  <div class="grid gap-4 sm:grid-cols-2">
-    <div v-for="f in fields" :key="f.key" :class="f.full ? 'sm:col-span-2' : ''">
+  <div class="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+    <div v-for="f in fields" :key="f.key" :class="f.full ? 'sm:col-span-2 lg:col-span-3' : ''">
       <label v-if="f.type === 'checkbox'" class="flex items-center gap-2 pt-1 text-sm font-medium text-ink">
         <input v-model="form[f.key]" type="checkbox" class="h-4 w-4 accent-[var(--color-brand)]" :disabled="editing && f.disabledWhenEditing" />
         {{ f.label }}
@@ -45,7 +45,7 @@ function toggleMulti(f: AdminField, value: string) {
           />
         </div>
 
-        <div v-else-if="f.type === 'multiselect'" class="max-h-40 space-y-1.5 overflow-y-auto rounded-[10px] border border-line bg-surface p-3" role="group" :aria-label="f.label">
+        <div v-else-if="f.type === 'multiselect'" class="grid max-h-56 gap-1.5 overflow-y-auto rounded-[10px] border border-line bg-surface p-3 sm:grid-cols-2 lg:grid-cols-3" role="group" :aria-label="f.label">
           <label v-for="opt in f.options ?? []" :key="opt.value" class="flex cursor-pointer items-center gap-2 text-sm text-ink">
             <input
               type="checkbox"
@@ -56,16 +56,16 @@ function toggleMulti(f: AdminField, value: string) {
             />
             {{ opt.label }}
           </label>
-          <p v-if="!(f.options ?? []).length" class="text-xs text-ink-3">گزینه‌ای وجود ندارد.</p>
+          <p v-if="!(f.options ?? []).length" class="text-xs text-ink-3 sm:col-span-2 lg:col-span-3">گزینه‌ای وجود ندارد.</p>
         </div>
 
         <textarea
           v-else-if="f.type === 'textarea' || f.type === 'lines' || f.type === 'json'"
           :id="`${uid}-${f.key}`"
           v-model="form[f.key]"
-          class="input min-h-24"
+          class="input min-h-20"
           :class="f.type === 'json' ? 'font-mono text-xs' : ''"
-          :rows="f.rows ?? (f.type === 'json' ? 6 : 3)"
+          :rows="f.rows ?? (f.type === 'json' ? 5 : 2)"
           :placeholder="f.placeholder"
           :dir="f.type === 'json' ? 'ltr' : undefined"
           :disabled="editing && f.disabledWhenEditing"

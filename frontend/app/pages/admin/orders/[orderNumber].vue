@@ -371,26 +371,26 @@ function revisionTotal(snapshot: unknown): number | null {
           <table class="w-full min-w-[760px] text-sm">
             <thead class="bg-canvas text-xs text-ink-2">
               <tr>
-                <th scope="col" class="px-4 py-3 text-start font-medium">محصول / واریانت</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">منبع قیمت</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">مقدار</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">قیمت واحد</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">جمع ردیف</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">محصول / واریانت</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">منبع قیمت</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">مقدار</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">قیمت واحد</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">جمع ردیف</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="item in order.items" :key="item.id" class="border-t border-line align-top">
-                <td class="px-4 py-3">
+              <tr v-for="item in order.items" :key="item.id" class="border-t border-line align-middle">
+                <td class="px-4 py-3 text-center">
                   <p class="font-medium text-ink">{{ item.product_name_snapshot }}</p>
                   <p class="text-xs text-ink-2">{{ item.variant_name_snapshot }} — <span class="tabular" dir="ltr">{{ item.sku_snapshot }}</span></p>
                   <p v-if="item.pricing_source === 'QUOTE' && item.quote_expires_at" class="tabular mt-1 text-xs text-ink-3">اعتبار قیمت استعلام: {{ formatDateTime(item.quote_expires_at) }}</p>
                 </td>
-                <td class="whitespace-nowrap px-4 py-3">
+                <td class="whitespace-nowrap px-4 py-3 text-center">
                   <span class="badge" :class="item.pricing_source === 'FIXED' ? TONE_CLASS.brand : TONE_CLASS.info">{{ item.pricing_source === 'FIXED' ? 'قیمت ثابت' : 'استعلامی' }}</span>
                 </td>
-                <td class="tabular whitespace-nowrap px-4 py-3 text-ink">{{ formatQty(item.quantity) }} {{ item.sales_unit_snapshot }}</td>
-                <td class="tabular whitespace-nowrap px-4 py-3 text-ink">{{ formatToman(item.unit_price) }}</td>
-                <td class="tabular whitespace-nowrap px-4 py-3 font-medium text-ink">{{ formatToman(item.line_total) }}</td>
+                <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink">{{ formatQty(item.quantity) }} {{ item.sales_unit_snapshot }}</td>
+                <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink">{{ formatToman(item.unit_price) }}</td>
+                <td class="tabular whitespace-nowrap px-4 py-3 text-center font-medium text-ink">{{ formatToman(item.line_total) }}</td>
               </tr>
             </tbody>
           </table>
@@ -435,28 +435,28 @@ function revisionTotal(snapshot: unknown): number | null {
           <table v-else class="w-full min-w-[820px] text-sm">
             <thead class="bg-canvas text-xs text-ink-2">
               <tr>
-                <th scope="col" class="px-4 py-3 text-start font-medium">نوع پرداخت</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">مبلغ</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">تاریخ پرداخت</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">شماره پیگیری / توضیحات</th>
-                <th scope="col" class="px-4 py-3 text-start font-medium">وضعیت</th>
-                <th scope="col" class="px-4 py-3 text-end font-medium">رسید</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">نوع پرداخت</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">مبلغ</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">تاریخ پرداخت</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">شماره پیگیری / توضیحات</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">وضعیت</th>
+                <th scope="col" class="px-4 py-3 text-center font-medium">رسید</th>
               </tr>
             </thead>
             <tbody>
-              <tr v-for="payment in order.payments" :key="payment.id" class="border-t border-line align-top">
-                <td class="whitespace-nowrap px-4 py-3 font-medium text-ink">{{ PAYMENT_TYPE_LABEL[payment.payment_type] }}</td>
-                <td class="tabular whitespace-nowrap px-4 py-3 text-ink">{{ formatToman(payment.amount) }}</td>
-                <td class="tabular whitespace-nowrap px-4 py-3 text-ink-2">{{ payment.paid_at ? formatDateTime(payment.paid_at) : '—' }}</td>
-                <td class="px-4 py-3 text-ink-2">
+              <tr v-for="payment in order.payments" :key="payment.id" class="border-t border-line align-middle">
+                <td class="whitespace-nowrap px-4 py-3 text-center font-medium text-ink">{{ PAYMENT_TYPE_LABEL[payment.payment_type] }}</td>
+                <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink">{{ formatToman(payment.amount) }}</td>
+                <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ payment.paid_at ? formatDateTime(payment.paid_at) : '—' }}</td>
+                <td class="px-4 py-3 text-center text-ink-2">
                   <span v-if="payment.reference_number" class="tabular block" dir="ltr">{{ payment.reference_number }}</span>
                   <span v-if="payment.check_due_date" class="tabular block text-xs">سررسید چک: {{ formatDate(payment.check_due_date) }}</span>
                   <span v-if="payment.notes" class="block text-xs leading-6">{{ payment.notes }}</span>
                   <span v-if="!payment.reference_number && !payment.check_due_date && !payment.notes" class="text-ink-3">—</span>
                 </td>
-                <td class="whitespace-nowrap px-4 py-3">
+                <td class="whitespace-nowrap px-4 py-3 text-center">
                   <template v-if="can('payments.update_status') && payment.payment_type.startsWith('MANUAL_')">
-                    <div class="w-36">
+                    <div class="mx-auto w-36">
                       <AnimatedDropdown
                         :model-value="payment.status"
                         :options="paymentStatusOptions"
@@ -470,7 +470,7 @@ function revisionTotal(snapshot: unknown): number | null {
                   </template>
                   <span v-else class="badge" :class="TONE_CLASS[PAYMENT_STATUS[payment.status].tone]">{{ PAYMENT_STATUS[payment.status].label }}</span>
                 </td>
-                <td class="whitespace-nowrap px-4 py-3 text-end">
+                <td class="whitespace-nowrap px-4 py-3 text-center">
                   <button v-if="payment.has_attachment && !isMockMode()" type="button" class="btn btn-ghost btn-sm" @click="openReceipt(payment)">دریافت رسید</button>
                   <span v-else class="text-ink-3">—</span>
                 </td>
@@ -540,30 +540,30 @@ function revisionTotal(snapshot: unknown): number | null {
             <table class="w-full min-w-[640px] text-sm">
               <thead class="bg-canvas text-xs text-ink-2">
                 <tr>
-                  <th scope="col" class="px-3 py-2.5 text-start font-medium">قلم</th>
-                  <th scope="col" class="w-40 px-3 py-2.5 text-start font-medium">مقدار</th>
-                  <th scope="col" class="w-28 px-3 py-2.5 text-start font-medium">حذف</th>
+                  <th scope="col" class="px-3 py-2.5 text-center font-medium">قلم</th>
+                  <th scope="col" class="w-40 px-3 py-2.5 text-center font-medium">مقدار</th>
+                  <th scope="col" class="w-28 px-3 py-2.5 text-center font-medium">حذف</th>
                 </tr>
               </thead>
               <tbody>
-                <tr v-for="item in order.items" :key="item.id" class="border-t border-line">
-                  <td class="px-3 py-2.5">
+                <tr v-for="item in order.items" :key="item.id" class="border-t border-line align-middle">
+                  <td class="px-3 py-2.5 text-center">
                     <p class="font-medium" :class="reviseRemove[item.id] ? 'text-ink-3 line-through' : 'text-ink'">{{ item.product_name_snapshot }} — {{ item.variant_name_snapshot }}</p>
                     <p class="text-xs text-ink-3">{{ item.sales_unit_snapshot }} — مقدار فعلی: <span class="tabular">{{ formatQty(item.quantity) }}</span></p>
                   </td>
-                  <td class="px-3 py-2.5">
+                  <td class="px-3 py-2.5 text-center">
                     <label :for="`revise-qty-${item.id}`" class="sr-only">مقدار جدید {{ item.product_name_snapshot }}</label>
                     <input
                       :id="`revise-qty-${item.id}`"
                       v-model="reviseQty[item.id]"
                       type="text"
                       inputmode="decimal"
-                      class="input input-ltr h-9"
+                      class="input input-ltr mx-auto h-9 text-center"
                       :disabled="reviseRemove[item.id]"
                     />
                   </td>
-                  <td class="px-3 py-2.5">
-                    <label class="inline-flex items-center gap-2 text-xs text-ink-2">
+                  <td class="px-3 py-2.5 text-center">
+                    <label class="inline-flex items-center justify-center gap-2 text-xs text-ink-2">
                       <input v-model="reviseRemove[item.id]" type="checkbox" class="h-4 w-4 accent-[var(--color-danger)]" />
                       حذف شود
                     </label>

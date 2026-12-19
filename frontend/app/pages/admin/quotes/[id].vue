@@ -116,41 +116,41 @@ async function submitAnswer() {
         <table class="w-full min-w-[780px] text-sm">
           <thead class="bg-canvas text-xs text-ink-2">
             <tr>
-              <th scope="col" class="px-4 py-3 text-start font-medium">محصول / واریانت</th>
-              <th scope="col" class="px-4 py-3 text-start font-medium">درخواست مشتری</th>
-              <th scope="col" class="px-4 py-3 text-start font-medium">وضعیت</th>
-              <th scope="col" class="px-4 py-3 text-start font-medium">قیمت واحد اعلام‌شده</th>
-              <th scope="col" class="px-4 py-3 text-start font-medium">اعتبار قیمت</th>
-              <th scope="col" class="px-4 py-3 text-end font-medium">عملیات</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">محصول / واریانت</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">درخواست مشتری</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">وضعیت</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">قیمت واحد اعلام‌شده</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">اعتبار قیمت</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">عملیات</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="item in quote.items" :key="item.id" class="border-t border-line align-top">
-              <td class="px-4 py-3">
+            <tr v-for="item in quote.items" :key="item.id" class="border-t border-line align-middle">
+              <td class="px-4 py-3 text-center">
                 <p class="font-medium text-ink">{{ item.product_name }}</p>
                 <p class="text-xs text-ink-2">{{ item.variant_name }} — <span class="tabular" dir="ltr">{{ item.sku }}</span></p>
               </td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-ink">{{ formatQty(item.quantity) }} {{ item.sales_unit }}</td>
-              <td class="whitespace-nowrap px-4 py-3">
+              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink">{{ formatQty(item.quantity) }} {{ item.sales_unit }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center">
                 <span class="badge" :class="TONE_CLASS[QUOTE_ITEM_STATUS[item.status].tone]">{{ QUOTE_ITEM_STATUS[item.status].label }}</span>
               </td>
-              <td class="px-4 py-3">
+              <td class="px-4 py-3 text-center">
                 <template v-if="item.quoted_unit_price != null">
                   <span class="tabular font-bold text-ink">{{ formatToman(item.quoted_unit_price) }}</span>
                   <span class="block text-xs text-ink-3">برای هر {{ item.sales_unit }}</span>
                 </template>
                 <span v-else class="text-ink-3">—</span>
               </td>
-              <td class="px-4 py-3 text-ink-2">
+              <td class="px-4 py-3 text-center text-ink-2">
                 <template v-if="item.expires_at">
                   <span class="tabular">{{ formatDateTime(item.expires_at) }}</span>
                   <CountdownTimer v-if="item.status === 'QUOTED' || item.status === 'ACCEPTED'" :expires-at="item.expires_at" class="mt-1 block text-xs" />
                 </template>
                 <span v-else>—</span>
               </td>
-              <td class="px-4 py-3 text-end">
+              <td class="px-4 py-3 text-center">
                 <button v-if="item.status === 'PENDING'" type="button" class="btn btn-primary btn-sm" @click="openAnswer(item)">اعلام قیمت</button>
-                <div v-else-if="item.admin_note" class="max-w-[14rem] text-start text-xs leading-6 text-ink-2">
+                <div v-else-if="item.admin_note" class="mx-auto max-w-[14rem] text-center text-xs leading-6 text-ink-2">
                   <span class="font-medium text-ink">یادداشت: </span>{{ item.admin_note }}
                 </div>
                 <span v-else class="text-ink-3">—</span>
@@ -160,12 +160,12 @@ async function submitAnswer() {
         </table>
       </div>
 
-      <BaseModal :open="!!answerItem" title="اعلام قیمت قلم استعلام" size="md" @close="answerItem = null">
+      <BaseModal :open="!!answerItem" title="اعلام قیمت قلم استعلام" size="lg" @close="answerItem = null">
         <p v-if="answerItem" class="text-sm text-ink-2">
           {{ answerItem.product_name }} — {{ answerItem.variant_name }}
           <span class="tabular block text-xs text-ink-3">درخواست مشتری: {{ formatQty(answerItem.quantity) }} {{ answerItem.sales_unit }}</span>
         </p>
-        <form id="quote-answer-form" class="mt-4 grid gap-4" novalidate @submit.prevent="submitAnswer">
+        <form id="quote-answer-form" class="mt-4 grid gap-3.5 sm:grid-cols-2" novalidate @submit.prevent="submitAnswer">
           <div>
             <label for="answer-price" class="label">قیمت واحد (تومان) <span aria-hidden="true">*</span></label>
             <input id="answer-price" v-model="answerForm.quoted_unit_price" type="number" min="1" class="input input-ltr" dir="ltr" />
@@ -174,11 +174,11 @@ async function submitAnswer() {
             <label for="answer-hours" class="label">مدت اعتبار قیمت (ساعت)</label>
             <input id="answer-hours" v-model="answerForm.validity_hours" type="number" min="1" max="8760" class="input input-ltr" dir="ltr" placeholder="پیش‌فرض تنظیمات سیستم" />
           </div>
-          <div>
+          <div class="sm:col-span-2">
             <label for="answer-note" class="label">یادداشت برای مشتری</label>
             <textarea id="answer-note" v-model="answerForm.admin_note" class="input" rows="2" />
           </div>
-          <p v-if="answerError" class="text-sm text-danger" role="alert">{{ answerError }}</p>
+          <p v-if="answerError" class="text-sm text-danger sm:col-span-2" role="alert">{{ answerError }}</p>
         </form>
         <template #footer>
           <div class="flex justify-end gap-2">

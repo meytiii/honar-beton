@@ -68,23 +68,23 @@ const filtered = computed(() => {
         <table class="w-full min-w-[760px] text-sm">
           <thead class="bg-canvas text-xs text-ink-2">
             <tr>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">زمان</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">کاربر</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">عملیات</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-start font-medium">موجودیت</th>
-              <th scope="col" class="px-4 py-3 text-end font-medium">جزئیات</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">زمان</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">کاربر</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">عملیات</th>
+              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">موجودیت</th>
+              <th scope="col" class="px-4 py-3 text-center font-medium">جزئیات</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="log in filtered" :key="log.id" class="border-t border-line align-top">
-              <td class="tabular whitespace-nowrap px-4 py-3 text-ink-2">{{ formatDateTime(log.created_at) }}</td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-ink" dir="ltr">{{ displayPhone(log.actor_phone) }}</td>
-              <td class="whitespace-nowrap px-4 py-3 font-medium text-ink" dir="ltr">{{ log.action }}</td>
-              <td class="px-4 py-3 text-ink-2">
+            <tr v-for="log in filtered" :key="log.id" class="border-t border-line align-middle">
+              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDateTime(log.created_at) }}</td>
+              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink" dir="ltr">{{ displayPhone(log.actor_phone) }}</td>
+              <td class="whitespace-nowrap px-4 py-3 text-center font-medium text-ink" dir="ltr">{{ log.action }}</td>
+              <td class="px-4 py-3 text-center text-ink-2">
                 <span dir="ltr">{{ log.entity_type }}</span>
                 <span class="tabular block text-xs text-ink-3" dir="ltr">{{ log.entity_id }}</span>
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-end">
+              <td class="whitespace-nowrap px-4 py-3 text-center">
                 <button type="button" class="btn btn-ghost btn-sm" @click="selected = log">مشاهده تغییرات</button>
               </td>
             </tr>
@@ -93,9 +93,9 @@ const filtered = computed(() => {
       </div>
     </div>
 
-    <BaseModal :open="!!selected" title="جزئیات رخداد" size="lg" @close="selected = null">
+    <BaseModal :open="!!selected" title="جزئیات رخداد" size="xl" @close="selected = null">
       <div v-if="selected" class="space-y-3 text-sm">
-        <dl class="grid gap-2 sm:grid-cols-2">
+        <dl class="grid gap-3 sm:grid-cols-3">
           <div><dt class="text-xs text-ink-2">عملیات</dt><dd class="mt-0.5 font-medium text-ink" dir="ltr">{{ selected.action }}</dd></div>
           <div><dt class="text-xs text-ink-2">زمان</dt><dd class="tabular mt-0.5 text-ink">{{ formatDateTime(selected.created_at) }}</dd></div>
           <div><dt class="text-xs text-ink-2">کاربر</dt><dd class="tabular mt-0.5 text-ink" dir="ltr">{{ displayPhone(selected.actor_phone) }}</dd></div>
@@ -105,7 +105,7 @@ const filtered = computed(() => {
         </dl>
         <div>
           <p class="text-xs text-ink-2">تغییرات ثبت‌شده</p>
-          <pre class="mt-1.5 max-h-80 overflow-auto rounded-xl bg-canvas p-3 text-xs leading-6" dir="ltr">{{ prettyJson(selected.changes) }}</pre>
+          <pre class="mt-1.5 max-h-[55svh] overflow-auto rounded-xl bg-canvas p-3 text-xs leading-6" dir="ltr">{{ prettyJson(selected.changes) }}</pre>
         </div>
       </div>
       <template #footer>
