@@ -345,7 +345,7 @@ watch(
         </details>
 
         <!-- Active chips -->
-        <div v-if="activeChips.length" class="mt-4 flex flex-wrap items-center gap-2">
+        <div v-if="activeChips.length" v-auto-animate class="mt-4 flex flex-wrap items-center gap-2">
           <span
             v-for="chip in activeChips"
             :key="chip.key"

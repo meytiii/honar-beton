@@ -210,7 +210,7 @@ async function confirmDelete(item: Row) {
               <th scope="col" class="px-3 py-2 text-center font-medium">عملیات</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody v-auto-animate="{ animations: { add: false } }">
             <tr v-for="item in items" :key="keyOf(item)" class="border-t border-line align-middle">
               <td v-for="col in columns" :key="col.key" class="px-3 py-2 text-center align-middle text-ink" :class="col.class">
                 <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>

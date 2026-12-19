@@ -297,14 +297,17 @@ const profileIncomplete = computed(() => !auth.user?.full_name)
                   <template v-if="item.variant_name && item.variant_name !== 'پیش‌فرض'"> — {{ item.variant_name }}</template>
                 </p>
               </div>
-              <span class="tabular shrink-0 font-medium text-ink">{{ item.line_total != null ? formatToman(item.line_total) : '—' }}</span>
+              <span class="tabular shrink-0 font-medium text-ink">
+                <CountUp v-if="item.line_total != null" :value="item.line_total" :format="formatToman" />
+                <template v-else>—</template>
+              </span>
             </li>
           </ul>
 
           <dl class="mt-2 space-y-2 border-t border-line pt-4 text-sm">
             <div class="flex items-center justify-between">
               <dt class="text-ink-2">جمع اقلام</dt>
-              <dd class="tabular font-medium text-ink">{{ formatToman(cart.subtotal) }}</dd>
+              <dd class="tabular font-medium text-ink"><CountUp :value="cart.subtotal" :format="formatToman" /></dd>
             </div>
             <div class="flex items-center justify-between">
               <dt class="text-ink-2">هزینه حمل</dt>

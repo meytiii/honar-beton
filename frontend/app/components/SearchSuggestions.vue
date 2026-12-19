@@ -51,7 +51,7 @@ const panelClass = computed(() => {
         در حال جست‌وجو…
       </div>
       <p v-else-if="!items.length" class="px-3.5 py-3 text-sm text-ink-2">نتیجه‌ای برای «{{ query }}» پیدا نشد.</p>
-      <div v-else class="dropdown-stagger" role="presentation">
+      <div v-else v-auto-animate="{ stagger: 18 }" role="presentation">
         <NuxtLink
           v-for="(item, index) in items"
           :id="`${idPrefix}-opt-${index}`"
@@ -60,7 +60,6 @@ const panelClass = computed(() => {
           role="option"
           :aria-selected="index === activeIndex"
           :data-active="index === activeIndex"
-          :style="{ '--i': String(index) }"
           class="flex w-full items-center gap-3 border-b border-line px-3.5 py-2.5 text-start text-sm font-medium text-ink no-underline transition-colors duration-150 last:border-b-0"
           :class="index === activeIndex ? 'bg-brand-tint/70' : 'hover:bg-canvas'"
           @mouseenter="emit('hover', index)"

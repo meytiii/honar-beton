@@ -10,6 +10,7 @@ const route = useRoute()
 
 const drafts = reactive<Record<string, string>>({})
 const busyId = ref<string | null>(null)
+const formatCount = (n: number) => toFaDigits(Math.round(n))
 
 watch(
   () => cart.cart,
@@ -155,7 +156,7 @@ function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x
           <div class="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
             <h2 class="flex items-center gap-2 text-lg font-bold text-ink">
               سبد خرید
-              <span v-if="cart.count" class="tabular badge bg-brand-tint text-brand">{{ toFaDigits(cart.count) }} قلم</span>
+              <span v-if="cart.count" class="tabular badge bg-brand-tint text-brand"><CountUp :value="cart.count" :format="formatCount" /> قلم</span>
             </h2>
             <button
               type="button"
@@ -202,13 +203,13 @@ function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x
                 </ul>
               </div>
 
-              <ul class="flex flex-col gap-3">
+              <!-- Motion handles item enter/exit; auto-animate moves the remaining rows. -->
+              <ul v-auto-animate="{ animations: { add: false, remove: false } }" class="flex flex-col gap-3">
                 <AnimatePresence :initial="false">
                   <Motion
                     v-for="item in cart.items"
                     :key="item.id"
                     as="li"
-                    layout
                     :initial="{ opacity: 0, y: 8 }"
                     :animate="{ opacity: 1, y: 0 }"
                     :exit="{ opacity: 0, scale: 0.97 }"
@@ -277,7 +278,8 @@ function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x
                         <ChevronLeft :size="15" :stroke-width="1.75" aria-hidden="true" />
                       </button>
                       <span v-else class="tabular text-sm font-bold text-ink">
-                        {{ item.line_total != null ? formatToman(item.line_total) : '—' }}
+                        <CountUp v-if="item.line_total != null" :value="item.line_total" :format="formatToman" />
+                        <template v-else>—</template>
                       </span>
                     </div>
                   </template>
@@ -325,7 +327,10 @@ function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x
                         </p>
                       </div>
                       <div class="text-end">
-                        <p class="tabular text-sm font-bold text-ink">{{ item.line_total != null ? formatToman(item.line_total) : '—' }}</p>
+                        <p class="tabular text-sm font-bold text-ink">
+                          <CountUp v-if="item.line_total != null" :value="item.line_total" :format="formatToman" />
+                          <template v-else>—</template>
+                        </p>
                         <p class="tabular mt-0.5 text-xs text-ink-3">
                           {{ item.unit_price_snapshot != null ? `${formatToman(item.unit_price_snapshot)} / ${item.sales_unit}` : '' }}
                         </p>
@@ -356,7 +361,7 @@ function onDragEnd(_event: unknown, info: { offset: { x: number }; velocity: { x
           <div v-if="cart.items.length" class="border-t border-line bg-canvas/60 px-5 py-4">
             <div class="flex items-center justify-between">
               <span class="text-sm text-ink-2">جمع اقلام</span>
-              <span class="tabular text-lg font-extrabold text-ink">{{ formatToman(cart.subtotal) }}</span>
+              <span class="tabular text-lg font-extrabold text-ink"><CountUp :value="cart.subtotal" :format="formatToman" /></span>
             </div>
             <p class="mt-1 text-xs leading-5 text-ink-3">هزینه حمل و پیش‌پرداخت ۵٪ در مرحله بعد محاسبه می‌شود.</p>
             <button type="button" class="btn btn-primary btn-block btn-lg mt-3" :disabled="!cart.canCheckout" @click="goCheckout">

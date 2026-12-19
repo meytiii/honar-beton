@@ -247,7 +247,7 @@ async function confirmDelete() {
               <th v-if="hasActions" scope="col" class="px-4 py-3 text-center font-medium">عملیات</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody v-auto-animate="{ animations: { add: false } }">
             <tr v-for="item in filtered" :key="keyOf(item)" class="border-t border-line align-middle">
               <td v-for="col in columns" :key="col.key" class="px-4 py-3 text-center align-middle text-ink" :class="col.class">
                 <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>

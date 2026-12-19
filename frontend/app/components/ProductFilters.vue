@@ -56,7 +56,7 @@ const hasActiveFilters = computed(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div v-auto-animate class="space-y-6">
     <div class="flex items-center justify-between gap-2">
       <p class="text-sm font-bold text-ink">فیلترها</p>
       <button v-if="hasActiveFilters" type="button" class="text-[13px] font-medium text-brand hover:text-brand-hover" @click="emit('clear')">

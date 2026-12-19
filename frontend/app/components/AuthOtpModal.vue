@@ -196,7 +196,10 @@ onBeforeUnmount(() => {
           :disabled="resendIn > 0 || loading"
           @click="sendCode"
         >
-          {{ resendIn > 0 ? `ارسال مجدد کد تا ${toFaDigits(resendIn)} ثانیه دیگر` : 'ارسال مجدد کد' }}
+          <template v-if="resendIn > 0">
+            ارسال مجدد کد تا <CountUp :value="resendIn" :format="(n) => toFaDigits(Math.round(n))" /> ثانیه دیگر
+          </template>
+          <template v-else>ارسال مجدد کد</template>
         </button>
       </div>
       <button type="submit" class="btn btn-primary btn-block" :disabled="loading">
