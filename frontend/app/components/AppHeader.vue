@@ -1,9 +1,7 @@
 <script setup lang="ts">
-import { Search, ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, Loader2, House, Package, Calculator, HardHat, Images, Info, Phone } from 'lucide-vue-next'
+import { Search, ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, House, Package, Calculator, HardHat, Images, Info, Phone } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import { AnimatePresence, Motion } from 'motion-v'
-import type { PublicProduct } from '~/types/api'
-import * as api from '~/services/api'
 import { site } from '~/config/site'
 
 const route = useRoute()
@@ -11,17 +9,8 @@ const auth = useAuthStore()
 const cart = useCartStore()
 const ui = useUiStore()
 
-const search = ref('')
 const searchOpen = ref(false)
-const searchRoot = ref<HTMLElement | null>(null)
-const searchInput = ref<HTMLInputElement | null>(null)
-const catalog = ref<PublicProduct[]>([])
-const catalogLoading = ref(false)
-const catalogLoaded = ref(false)
-const catalogError = ref(false)
-const activeResult = ref(-1)
 const mobileOpen = ref(false)
-const mobileSearch = ref('')
 const headerHidden = ref(false)
 let hideTrigger: { kill: () => void } | null = null
 const navRef = ref<HTMLElement | null>(null)
@@ -59,100 +48,9 @@ function measureIndicator() {
 
 watch(activeNavIndex, () => nextTick(measureIndicator))
 
-const liveResults = computed(() => fuzzySearch(catalog.value, search.value, productSearchFields, 5))
-
-function resultImage(p: PublicProduct) {
-  const media = p.media.find((m) => m.is_primary) ?? p.media[0]
-  return mediaUrl(media?.file_key, '/images/product_placeholder.webp')
-}
-
-async function ensureCatalog() {
-  if (catalogLoaded.value || catalogLoading.value) return
-  catalogLoading.value = true
-  catalogError.value = false
-  try {
-    catalog.value = await api.getProducts()
-    catalogLoaded.value = true
-  } catch {
-    catalogError.value = true
-  } finally {
-    catalogLoading.value = false
-  }
-}
-
-function openSearch() {
-  searchOpen.value = true
-  void ensureCatalog()
-  nextTick(() => searchInput.value?.focus())
-}
-
-function closeSearch() {
-  searchOpen.value = false
-  activeResult.value = -1
-  search.value = ''
-}
-
-function onSearchIconClick() {
-  if (searchOpen.value) searchInput.value?.focus()
-  else openSearch()
-}
-
-function clearSearch() {
-  search.value = ''
-  activeResult.value = -1
-  nextTick(() => searchInput.value?.focus())
-}
-
-function goToProduct(product: PublicProduct) {
-  closeSearch()
-  navigateTo(`/products/${product.slug}`)
-}
-
-function onSearchKeydown(e: KeyboardEvent) {
-  const count = liveResults.value.length
-  if (e.key === 'ArrowDown') {
-    e.preventDefault()
-    if (!searchOpen.value) openSearch()
-    if (count) activeResult.value = (activeResult.value + 1) % count
-  } else if (e.key === 'ArrowUp') {
-    e.preventDefault()
-    if (count) activeResult.value = activeResult.value <= 0 ? count - 1 : activeResult.value - 1
-  } else if (e.key === 'Enter' && activeResult.value >= 0) {
-    const product = liveResults.value[activeResult.value]
-    if (product) {
-      e.preventDefault()
-      goToProduct(product)
-    }
-  } else if (e.key === 'Escape') {
-    e.preventDefault()
-    closeSearch()
-    searchInput.value?.blur()
-  }
-}
-
-function onDocumentPointerDown(e: MouseEvent) {
-  if (!searchOpen.value) return
-  const target = e.target as Node | null
-  if (target && searchRoot.value?.contains(target)) return
-  closeSearch()
-}
-
 function isActive(to: string) {
   if (to === '/') return route.path === '/'
   return route.path === to || route.path.startsWith(`${to}/`)
-}
-
-function submitSearch() {
-  const q = search.value.trim()
-  closeSearch()
-  navigateTo({ path: '/products', query: q ? { search: q } : {} })
-}
-
-function submitMobileSearch() {
-  const q = mobileSearch.value.trim()
-  mobileOpen.value = false
-  mobileSearch.value = ''
-  navigateTo({ path: '/products', query: q ? { search: q } : {} })
 }
 
 function onCartClick() {
@@ -171,10 +69,7 @@ function openMobileAccount() {
 }
 
 function onKeydown(e: KeyboardEvent) {
-  if (e.key === 'Escape') {
-    mobileOpen.value = false
-    if (searchOpen.value) closeSearch()
-  }
+  if (e.key === 'Escape') mobileOpen.value = false
 }
 
 watch(
@@ -193,11 +88,6 @@ watch([mobileOpen, searchOpen], ([menu, search]) => {
   if (menu || search) headerHidden.value = false
 })
 
-watch(search, () => {
-  activeResult.value = -1
-  if (searchOpen.value && search.value.trim()) void ensureCatalog()
-})
-
 watch(
   () => auth.isAuthenticated,
   (authed) => {
@@ -209,7 +99,6 @@ watch(
 onMounted(() => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('resize', measureIndicator)
-  document.addEventListener('mousedown', onDocumentPointerDown)
   if (auth.isAuthenticated) void cart.fetchCart()
   nextTick(measureIndicator)
   void document.fonts?.ready.then(measureIndicator)
@@ -218,7 +107,6 @@ onMounted(() => {
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKeydown)
   window.removeEventListener('resize', measureIndicator)
-  document.removeEventListener('mousedown', onDocumentPointerDown)
   if (typeof document !== 'undefined') document.body.style.overflow = ''
   hideTrigger?.kill()
 })
@@ -302,110 +190,7 @@ async function trackHeader() {
       </nav>
 
       <div class="ms-auto flex items-center gap-1 sm:gap-2 lg:ms-0">
-        <form
-          ref="searchRoot"
-          class="relative hidden xl:block"
-          role="search"
-          @submit.prevent="submitSearch"
-        >
-          <div
-            class="relative z-10 h-10 overflow-hidden rounded-lg border transition-[width,border-color,background-color] duration-300 ease-[var(--ease-brand)]"
-            :class="
-              searchOpen
-                ? 'w-64 border-white/40 bg-white/15'
-                : 'w-10 border-transparent bg-transparent hover:bg-white/10'
-            "
-          >
-            <div class="flex h-full items-center">
-              <button
-                type="button"
-                class="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white/80 transition-colors hover:text-white"
-                :aria-label="searchOpen ? 'جست‌وجوی محصولات' : 'باز کردن جست‌وجو'"
-                :aria-expanded="searchOpen"
-                aria-controls="header-search-input"
-                @click="onSearchIconClick"
-              >
-                <Search :size="18" :stroke-width="1.75" aria-hidden="true" />
-              </button>
-              <input
-                id="header-search-input"
-                ref="searchInput"
-                v-model="search"
-                type="search"
-                placeholder="جست‌وجوی محصولات"
-                aria-label="جست‌وجوی محصولات"
-                autocomplete="off"
-                role="combobox"
-                aria-controls="header-search-panel"
-                :aria-expanded="searchOpen && !!search.trim()"
-                :aria-activedescendant="activeResult >= 0 ? `header-search-opt-${activeResult}` : undefined"
-                :tabindex="searchOpen ? 0 : -1"
-                class="search-input h-full min-w-0 flex-1 bg-transparent pe-1 text-sm text-white transition-opacity duration-200 placeholder:text-white/60 focus:outline-none"
-                :class="searchOpen ? 'opacity-100' : 'pointer-events-none opacity-0'"
-                @keydown="onSearchKeydown"
-              />
-              <button
-                v-if="search"
-                type="button"
-                class="grid h-10 w-8 shrink-0 place-items-center text-white/60 transition-colors hover:text-white"
-                aria-label="پاک کردن جست‌وجو"
-                :tabindex="searchOpen ? 0 : -1"
-                @click="clearSearch"
-              >
-                <X :size="15" :stroke-width="1.75" aria-hidden="true" />
-              </button>
-            </div>
-          </div>
-
-          <Transition name="t-pop">
-            <div
-              v-if="searchOpen && search.trim()"
-              id="header-search-panel"
-              class="absolute end-0 top-[calc(100%+0.5rem)] z-50 w-[22rem] max-w-[calc(100vw-2rem)] overflow-hidden rounded-xl border border-line bg-surface text-ink shadow-dropdown"
-              role="listbox"
-              aria-label="نتیجه‌های جست‌وجو"
-            >
-              <div v-if="catalogError" class="px-3.5 py-3 text-sm text-ink-2">دریافت محصولات ناموفق بود.</div>
-              <div v-else-if="catalogLoading && !catalogLoaded" class="flex items-center gap-2 px-3.5 py-3 text-sm text-ink-2">
-                <Loader2 :size="16" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-                در حال جست‌وجو…
-              </div>
-              <p v-else-if="!liveResults.length" class="px-3.5 py-3 text-sm text-ink-2">
-                نتیجه‌ای برای «{{ search.trim() }}» پیدا نشد.
-              </p>
-              <div v-else class="dropdown-stagger" role="presentation">
-                <NuxtLink
-                  v-for="(product, index) in liveResults"
-                  :id="`header-search-opt-${index}`"
-                  :key="product.id"
-                  :to="`/products/${product.slug}`"
-                  role="option"
-                  :aria-selected="index === activeResult"
-                  :data-active="index === activeResult"
-                  :style="{ '--i': String(index) }"
-                  class="flex w-full items-center gap-3 border-b border-line px-3.5 py-2.5 text-start text-sm font-medium text-ink no-underline transition-colors duration-150 last:border-b-0"
-                  :class="index === activeResult ? 'bg-brand-tint/70' : 'hover:bg-canvas'"
-                  @mouseenter="activeResult = index"
-                  @click="closeSearch"
-                >
-                  <span class="h-10 w-10 shrink-0 overflow-hidden rounded-lg border border-line bg-canvas">
-                    <SmartImage
-                      :src="resultImage(product)"
-                      alt=""
-                      :width="1600"
-                      :height="1200"
-                      loading="lazy"
-                      fallback-src="/images/product_placeholder.webp"
-                      img-class="h-full w-full object-cover"
-                    />
-                  </span>
-                  <span class="min-w-0 flex-1 truncate">{{ product.name }}</span>
-                  <span class="shrink-0 text-[11px] font-normal text-ink-3">{{ product.category?.name }}</span>
-                </NuxtLink>
-              </div>
-            </div>
-          </Transition>
-        </form>
+        <HeaderSearch v-model:open="searchOpen" class="hidden xl:block" />
 
         <NuxtLink
           to="/products"
@@ -489,29 +274,31 @@ async function trackHeader() {
           :exit="{ x: '100%' }"
           :transition="{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }"
         >
-          <div class="flex items-center justify-between border-b border-line px-5 py-4">
-            <AppLogo variant="dark" />
+          <div class="relative flex h-[72px] shrink-0 items-center gap-2 overflow-hidden border-b border-brand-dark-2 bg-[#112c39] ps-4 pe-2.5 text-white">
+            <AppLogo variant="light" class="relative z-10 shrink-0" />
+            <div class="flex h-full min-w-0 flex-1 items-end justify-end overflow-hidden" aria-hidden="true">
+              <div class="relative aspect-[2.08/1] max-h-full w-full overflow-hidden">
+                <img
+                  src="/images/navbar_left.webp"
+                  alt=""
+                  width="1600"
+                  height="400"
+                  class="pointer-events-none absolute inset-y-0 end-0 h-full w-auto max-w-none select-none"
+                />
+              </div>
+            </div>
             <button
               type="button"
-              class="grid h-9 w-9 place-items-center rounded-lg text-ink-2 transition-colors hover:bg-muted hover:text-ink"
+              class="relative z-10 grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white/85 transition-colors hover:bg-white/10 hover:text-white"
               aria-label="بستن منو"
               @click="mobileOpen = false"
             >
-              <X :size="20" :stroke-width="1.75" />
+              <X :size="20" :stroke-width="1.75" aria-hidden="true" />
             </button>
           </div>
 
           <div class="flex-1 overflow-y-auto px-5 py-5">
-            <form role="search" class="relative" @submit.prevent="submitMobileSearch">
-              <Search :size="18" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-              <input
-                v-model="mobileSearch"
-                type="search"
-                placeholder="جست‌وجوی محصولات"
-                aria-label="جست‌وجوی محصولات"
-                class="input ps-9"
-              />
-            </form>
+            <HeaderSearch id-prefix="mobile-search" variant="light" panel-width="full" @navigate="mobileOpen = false" />
 
             <nav aria-label="ناوبری موبایل" class="mt-4">
               <ul class="divide-y divide-line">
@@ -568,11 +355,6 @@ async function trackHeader() {
 </template>
 
 <style scoped>
-.search-input::-webkit-search-cancel-button,
-.search-input::-webkit-search-decoration {
-  -webkit-appearance: none;
-  appearance: none;
-}
 .nav-indicator {
   transition:
     transform 380ms cubic-bezier(0.65, 0, 0.35, 1),
