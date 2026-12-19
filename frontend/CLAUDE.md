@@ -19,7 +19,7 @@ frontend/
     app.vue                 # NuxtLayout + ToastHost + AuthOtpModal + CartDrawer; fetches /me + cart on mount
     error.vue               # custom 404 / error page
     assets/css/main.css     # Tailwind 4 @theme tokens, fonts, base + component classes (.btn, .input, .card, .badge…)
-    components/             # auto-imported: AppHeader (desktop navbar + mobile menu, both use HeaderSearch), HeaderSearch (product suggestions), SearchPill (shared expanding «جستجو» pill; also used by /products, /specialists, /portfolio), SearchSuggestions (shared live-suggestion dropdown), AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
+    components/             # auto-imported: AppHeader (desktop navbar + mobile menu, both use HeaderSearch), HeaderSearch (product suggestions), SearchPill (shared expanding «جستجو» pill; also used by /products, /specialists, /portfolio), SearchBox (drop-in in-page search: SearchPill light + v-model query, no suggestions; used by every admin list search), SearchSuggestions (shared live-suggestion dropdown), AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
                             # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
                             # ProcessSteps, Breadcrumbs, CountdownTimer,
                             # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal),

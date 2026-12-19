@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Pencil, Plus, Search, Trash2 } from 'lucide-vue-next'
+import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import type { AdminColumn, AdminField } from '~/utils/admin'
 import { errorMessage } from '~/services/errors'
 
@@ -227,11 +227,7 @@ async function confirmDelete() {
 
     <slot name="notice" />
 
-    <div v-if="searchable" class="relative mt-4 max-w-sm">
-      <label :for="`${uid}-search`" class="sr-only">جست‌وجو در فهرست</label>
-      <Search :size="16" :stroke-width="1.75" class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-      <input :id="`${uid}-search`" v-model="search" type="search" class="input pe-9" placeholder="جست‌وجو…" />
-    </div>
+    <SearchBox v-if="searchable" v-model="search" :id-prefix="`${uid}-search`" label="جست‌وجو در فهرست" class="mt-4" />
 
     <div class="card mt-4 overflow-hidden">
       <div v-if="loading" class="space-y-3 p-5" aria-hidden="true">

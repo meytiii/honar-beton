@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Search } from 'lucide-vue-next'
 import type { AuditLog } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { errorMessage } from '~/services/errors'
@@ -49,11 +48,7 @@ const filtered = computed(() => {
     <h1 class="text-xl font-bold text-ink sm:text-2xl">گزارش رخدادها</h1>
     <p class="mt-1.5 max-w-2xl text-sm leading-7 text-ink-2">تاریخچه تغییرات ثبت‌شده توسط کارکنان در بخش‌های مختلف پنل مدیریت.</p>
 
-    <div class="relative mt-4 max-w-sm">
-      <label for="audit-search" class="sr-only">جست‌وجو در رخدادها</label>
-      <Search :size="16" :stroke-width="1.75" class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-      <input id="audit-search" v-model="search" type="search" class="input pe-9" placeholder="عملیات، نوع موجودیت یا شماره کاربر…" />
-    </div>
+    <SearchBox v-model="search" id-prefix="audit-search" label="جست‌وجو در رخدادها" placeholder="عملیات، نوع موجودیت یا شماره کاربر…" class="mt-4" />
 
     <div class="card mt-4 overflow-hidden">
       <div v-if="loading" class="space-y-3 p-5" aria-hidden="true">

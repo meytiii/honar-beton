@@ -171,6 +171,7 @@
 * **`/account/notifications`:** unread list, mark one/all read.
 
 ### Admin panel (`/admin/*`, `layouts/admin.vue`)
+* **Search:** every admin list search uses `SearchBox` — the same light `SearchPill` as the listing pages (collapsed «جستجو» pill expanding to the input with clear button, no suggestions), bound to the live filter query.
 * **Access:** login gate (OTP modal) → staff check (`user.is_staff && is_active`); non-staff users see a «دسترسی به پنل مدیریت ندارید» card. Sidebar groups are filtered by permission codes (`useAdmin().can(code)` mirrors backend `HasAdminPermission`), and every page also re-checks its permission and shows the backend `PERMISSION_DENIED` message if called directly. Staff also get a «پنل مدیریت» link in the account sidebar. All admin pages are `noindex`.
 * **Dashboard (`/admin`):** billing overview cards (active orders, contract totals, verified/pending/bounced/failed payments, by-type table — `orders.view`) plus queue counters for pending quotes, orders awaiting shipping, project requests awaiting review and new service leads, each linking to its list.
 * **Quotes (`/admin/quotes`, `/admin/quotes/{id}`):** list with status filter + search; detail shows customer note and items; each `PENDING` item has «اعلام قیمت» modal (unit price in Toman required, validity hours optional → system default, admin note) → `PATCH /admin/quotes/{id}/items/{item_id}/`. Other statuses show quoted price, expiry countdown and admin note read-only.

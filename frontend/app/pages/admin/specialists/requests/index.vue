@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft, Search } from 'lucide-vue-next'
+import { ChevronLeft } from 'lucide-vue-next'
 import type { AdminProjectRequest, ProjectRequestStatus } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { errorMessage } from '~/services/errors'
@@ -58,11 +58,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     </p>
 
     <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div class="relative w-full max-w-sm">
-        <label for="request-search" class="sr-only">جست‌وجو در درخواست‌ها</label>
-        <Search :size="16" :stroke-width="1.75" class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-        <input id="request-search" v-model="search" type="search" class="input pe-9" placeholder="کد پیگیری، شهر، متقاضی یا متخصص…" />
-      </div>
+      <SearchBox v-model="search" id-prefix="request-search" label="جست‌وجو در درخواست‌ها" placeholder="کد پیگیری، شهر، متقاضی یا متخصص…" />
       <div class="w-full sm:w-52">
         <label for="request-status" class="sr-only">وضعیت درخواست</label>
         <AnimatedDropdown id="request-status" v-model="statusFilter" :options="statusOptions" block />

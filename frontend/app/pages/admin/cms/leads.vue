@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Search } from 'lucide-vue-next'
 import type { AdminTeamServiceLead, TeamLeadStatus } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { errorMessage } from '~/services/errors'
@@ -79,11 +78,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
     <p class="mt-1.5 max-w-2xl text-sm leading-7 text-ink-2">سرنخ‌هایی که از فرم «ثبت درخواست پروژه» در صفحه‌های خدمات، درباره ما و صفحه اصلی ثبت شده‌اند.</p>
 
     <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
-      <div class="relative w-full max-w-sm">
-        <label for="lead-search" class="sr-only">جست‌وجو در درخواست‌ها</label>
-        <Search :size="16" :stroke-width="1.75" class="pointer-events-none absolute end-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-        <input id="lead-search" v-model="search" type="search" class="input pe-9" placeholder="جست‌وجوی نام، شهر، شماره یا توضیحات…" />
-      </div>
+      <SearchBox v-model="search" id-prefix="lead-search" label="جست‌وجو در درخواست‌ها" placeholder="جست‌وجوی نام، شهر، شماره یا توضیحات…" />
       <div class="w-full sm:w-48">
         <label for="lead-status" class="sr-only">وضعیت درخواست</label>
         <AnimatedDropdown id="lead-status" v-model="statusFilter" :options="statusOptions" block />
