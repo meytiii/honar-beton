@@ -1,7 +1,17 @@
 <script setup lang="ts">
+import { useQueryClient } from '@tanstack/vue-query'
+import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 import type { PublicProduct } from '~/types/api'
 
 const props = defineProps<{ product: PublicProduct }>()
+const queryClient = useQueryClient()
+const prefetch = () => {
+  void queryClient.prefetchQuery({
+    queryKey: queryKeys.products.detail(props.product.slug),
+    queryFn: () => api.getProduct(props.product.slug),
+  })
+}
 
 const variant = computed(() => props.product.variants.find((v) => v.is_default) ?? props.product.variants[0])
 const primaryMedia = computed(() => props.product.media.find((m) => m.is_primary) ?? props.product.media[0])
@@ -20,7 +30,7 @@ const hasPriceRange = computed(() => {
 </script>
 
 <template>
-  <article class="card card-link flex h-full flex-col overflow-hidden">
+  <article class="card card-link flex h-full flex-col overflow-hidden" @mouseenter="prefetch" @focusin="prefetch">
     <NuxtLink
       :to="`/products/${product.slug}`"
       class="relative block aspect-[4/3] overflow-hidden border-b border-line bg-canvas"

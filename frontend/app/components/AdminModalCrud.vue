@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { Pencil, Plus, Trash2 } from 'lucide-vue-next'
+import { useQueryClient } from '@tanstack/vue-query'
 import type { AdminColumn, AdminField } from '~/utils/admin'
 import { errorMessage } from '~/services/errors'
 
 type Row = Record<string, any>
+const queryClient = useQueryClient()
 
 // Compact list + add/edit form for nested collections (variants, attributes, specialist portfolio),
 // shown inside a BaseModal.
@@ -155,6 +157,7 @@ async function submit() {
       { loading: 'در حال ذخیره…', success: wasEdit ? 'تغییرات ذخیره شد.' : 'با موفقیت ثبت شد.', error: false },
     )
     mode.value = 'list'
+    void queryClient.invalidateQueries()
     await load()
     emit('changed')
   } catch (e) {
@@ -170,6 +173,7 @@ async function confirmDelete(item: Row) {
     await props.remove(keyOf(item))
     pendingDelete.value = null
     ui.toast('حذف شد.')
+    void queryClient.invalidateQueries()
     await load()
     emit('changed')
   } catch (e) {

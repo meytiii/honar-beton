@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Search, X, SlidersHorizontal, ChevronRight, ChevronLeft } from 'lucide-vue-next'
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/vue-query'
 import type { CategoryTree, Paginated, PublicProduct } from '~/types/api'
 import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 
 usePageSeo({
   title: 'کاتالوگ محصولات و مصالح ساختمانی',
@@ -43,37 +45,44 @@ const productQuery = computed<api.ProductQuery>(() => {
   return out
 })
 
-const { data: categories } = await useAsyncData('catalog-categories', () => api.getCategories(), {
-  default: () => [] as CategoryTree[],
-  lazy: import.meta.client,
+const queryClient = useQueryClient()
+
+const categoriesKey = queryKeys.categories.tree()
+const { data: categoriesData } = useQuery({ queryKey: categoriesKey, queryFn: () => api.getCategories() })
+const categories = computed<CategoryTree[]>(() => categoriesData.value ?? [])
+if (import.meta.server) await queryClient.prefetchQuery({ queryKey: categoriesKey, queryFn: () => api.getCategories() })
+
+const categorySlug = computed(() => flatQuery.value.category ?? '')
+const filtersKey = computed(() => queryKeys.categories.filters(categorySlug.value))
+const { data: filtersData } = useQuery({
+  queryKey: filtersKey,
+  queryFn: () => api.getCategoryFilters(categorySlug.value),
+  enabled: computed(() => !!categorySlug.value),
 })
+const filters = computed(() => filtersData.value ?? [])
+if (import.meta.server && categorySlug.value) {
+  await queryClient.prefetchQuery({ queryKey: filtersKey.value, queryFn: () => api.getCategoryFilters(categorySlug.value) })
+}
 
-const { data: filters } = await useAsyncData(
-  'category-filters',
-  () => (flatQuery.value.category ? api.getCategoryFilters(flatQuery.value.category) : Promise.resolve([])),
-  { watch: [() => flatQuery.value.category], default: () => [], lazy: import.meta.client },
-)
+async function fetchProductPage(query: api.ProductQuery): Promise<Paginated<PublicProduct>> {
+  const page = await api.getProductsPage(query)
+  const q = query.search?.trim()
+  if (!q || page.results.length) return page
+  // Server search is substring-based; fall back to fuzzy matching over the filtered catalog.
+  const rest: api.ProductQuery = { ...query, page: 1, page_size: 100 }
+  delete rest.search
+  const pool = await api.getProducts(rest)
+  const matches = fuzzySearch(pool, q, productSearchFields, pool.length)
+  return { count: matches.length, next: null, previous: null, results: matches }
+}
 
-const { data: productPage, pending } = await useAsyncData(
-  'products-list',
-  async () => {
-    const query = productQuery.value
-    const page = await api.getProductsPage(query)
-    const q = query.search?.trim()
-    if (!q || page.results.length) return page
-    // Server search is substring-based; fall back to fuzzy matching over the filtered catalog.
-    const rest: api.ProductQuery = { ...query, page: 1, page_size: 100 }
-    delete rest.search
-    const pool = await api.getProducts(rest)
-    const matches = fuzzySearch(pool, q, productSearchFields, pool.length)
-    return { count: matches.length, next: null, previous: null, results: matches }
-  },
-  {
-    watch: [productQuery],
-    default: () => ({ count: 0, next: null, previous: null, results: [] } as Paginated<PublicProduct>),
-    lazy: import.meta.client,
-  },
-)
+const productsKey = computed(() => queryKeys.products.list({ ...productQuery.value }))
+const { data: productPage, isPending, isPlaceholderData } = useQuery({
+  queryKey: productsKey,
+  queryFn: () => fetchProductPage(productQuery.value),
+  placeholderData: keepPreviousData,
+})
+if (import.meta.server) await queryClient.prefetchQuery({ queryKey: productsKey.value, queryFn: () => fetchProductPage(productQuery.value) })
 
 const products = computed(() => productPage.value?.results ?? [])
 const totalCount = computed(() => productPage.value?.count ?? products.value.length)
@@ -368,7 +377,7 @@ watch(
         </div>
 
         <!-- Loading skeleton -->
-        <div v-if="pending && !sorted.length" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+        <div v-if="isPending && !sorted.length" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
           <div v-for="n in 6" :key="n" class="card overflow-hidden">
             <div class="aspect-[4/3] skeleton-shimmer" />
             <div class="space-y-2.5 p-4">
@@ -393,7 +402,13 @@ watch(
           </div>
         </div>
 
-        <div v-else ref="grid" class="relative mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div
+          v-else
+          ref="grid"
+          class="relative mt-5 grid gap-4 transition-opacity duration-200 sm:grid-cols-2 xl:grid-cols-3"
+          :class="isPlaceholderData ? 'opacity-60' : ''"
+          :aria-busy="isPlaceholderData || undefined"
+        >
           <ProductCard v-for="product in sorted" :key="product.id" :product="product" />
         </div>
 

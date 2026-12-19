@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { Loader2, X, Images } from 'lucide-vue-next'
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/vue-query'
 import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 
 usePageSeo({
   title: 'نمونه‌کارهای اجرای نما و پروژه‌ها',
@@ -26,19 +28,29 @@ const flatQuery = computed<Record<string, string>>(() => {
   return out
 })
 
-const query = computed<api.PortfolioQuery>(() => ({
-  category: flatQuery.value.category,
-  location: flatQuery.value.location,
-  year: flatQuery.value.year,
-  search: flatQuery.value.search,
-}))
-
-const { data: all } = await useAsyncData('portfolio-all', () => api.getPortfolio(), { default: () => [], lazy: import.meta.client })
-const { data: projects, pending } = await useAsyncData('portfolio-list', () => api.getPortfolio(query.value), {
-  watch: [query],
-  default: () => [],
-  lazy: import.meta.client,
+const query = computed<api.PortfolioQuery>(() => {
+  const out: api.PortfolioQuery = {}
+  if (flatQuery.value.category) out.category = flatQuery.value.category
+  if (flatQuery.value.location) out.location = flatQuery.value.location
+  if (flatQuery.value.year) out.year = flatQuery.value.year
+  if (flatQuery.value.search) out.search = flatQuery.value.search
+  return out
 })
+
+const queryClient = useQueryClient()
+const allKey = queryKeys.portfolio.list({})
+const { data: allData } = useQuery({ queryKey: allKey, queryFn: () => api.getPortfolio() })
+const all = computed(() => allData.value ?? [])
+if (import.meta.server) await queryClient.prefetchQuery({ queryKey: allKey, queryFn: () => api.getPortfolio() })
+
+const projectsKey = computed(() => queryKeys.portfolio.list({ ...query.value }))
+const { data: projectsData, isPending, isPlaceholderData } = useQuery({
+  queryKey: projectsKey,
+  queryFn: () => api.getPortfolio(query.value),
+  placeholderData: keepPreviousData,
+})
+const projects = computed(() => projectsData.value ?? [])
+if (import.meta.server) await queryClient.prefetchQuery({ queryKey: projectsKey.value, queryFn: () => api.getPortfolio(query.value) })
 
 const searchInput = ref(flatQuery.value.search ?? '')
 const searchOpen = ref(!!flatQuery.value.search)
@@ -206,7 +218,7 @@ function clearFilters() {
       </div>
     </div>
 
-    <div v-if="pending && !(projects?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
+    <div v-if="isPending && !(projects?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" aria-hidden="true">
       <div v-for="n in 6" :key="n" class="card overflow-hidden">
         <div class="aspect-[16/10] skeleton-shimmer" />
         <div class="space-y-2.5 p-4">
@@ -229,7 +241,13 @@ function clearFilters() {
       </div>
     </div>
 
-    <div v-else v-batch class="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+    <div
+      v-else
+      v-batch
+      class="mt-5 grid gap-4 transition-opacity duration-200 sm:grid-cols-2 lg:grid-cols-3"
+      :class="isPlaceholderData ? 'opacity-60' : ''"
+      :aria-busy="isPlaceholderData || undefined"
+    >
       <PortfolioCard v-for="p in projects" :key="p.id" :project="p" />
     </div>
 

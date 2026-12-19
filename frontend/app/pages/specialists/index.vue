@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { Users, X, ChevronRight, ChevronLeft } from 'lucide-vue-next'
-import type { Paginated, PublicSpecialistList, SpecialistCategoryTree } from '~/types/api'
+import { useQuery, useQueryClient, keepPreviousData } from '@tanstack/vue-query'
+import type { PublicSpecialistList, SpecialistCategoryTree } from '~/types/api'
 import { site } from '~/config/site'
 import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 
 usePageSeo({
   title: 'پیمانکاران و مهندسان',
@@ -43,16 +45,20 @@ const specialistQuery = computed<api.SpecialistQuery>(() => ({
   page_size: PAGE_SIZE,
 }))
 
-const { data: categories } = await useAsyncData('specialist-categories', () => api.getSpecialistCategories(), {
-  default: () => [] as SpecialistCategoryTree[],
-  lazy: import.meta.client,
-})
+const queryClient = useQueryClient()
 
-const { data: specialistPage, pending } = await useAsyncData('specialists-list', () => api.getSpecialistsPage(specialistQuery.value), {
-  watch: [specialistQuery],
-  default: () => ({ count: 0, next: null, previous: null, results: [] } as Paginated<PublicSpecialistList>),
-  lazy: import.meta.client,
+const categoriesKey = queryKeys.specialists.categories()
+const { data: categoriesData } = useQuery({ queryKey: categoriesKey, queryFn: () => api.getSpecialistCategories() })
+const categories = computed<SpecialistCategoryTree[]>(() => categoriesData.value ?? [])
+if (import.meta.server) await queryClient.prefetchQuery({ queryKey: categoriesKey, queryFn: () => api.getSpecialistCategories() })
+
+const specialistsKey = computed(() => queryKeys.specialists.list({ ...specialistQuery.value }))
+const { data: specialistPage, isPending, isPlaceholderData } = useQuery({
+  queryKey: specialistsKey,
+  queryFn: () => api.getSpecialistsPage(specialistQuery.value),
+  placeholderData: keepPreviousData,
 })
+if (import.meta.server) await queryClient.prefetchQuery({ queryKey: specialistsKey.value, queryFn: () => api.getSpecialistsPage(specialistQuery.value) })
 
 const specialists = computed(() => specialistPage.value?.results ?? [])
 const totalCount = computed(() => specialistPage.value?.count ?? specialists.value.length)
@@ -244,7 +250,7 @@ const cityDropdownOptions = [
       </div>
     </div>
 
-    <div v-if="pending && !(specialists?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
+    <div v-if="isPending && !(specialists?.length)" class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3" aria-hidden="true">
       <div v-for="n in 6" :key="n" class="card p-5">
         <div class="flex items-center gap-3">
           <div class="h-12 w-12 rounded-full skeleton-shimmer" />
@@ -271,7 +277,13 @@ const cityDropdownOptions = [
       </div>
     </div>
 
-    <div v-else v-batch class="mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+    <div
+      v-else
+      v-batch
+      class="mt-5 grid gap-4 transition-opacity duration-200 sm:grid-cols-2 xl:grid-cols-3"
+      :class="isPlaceholderData ? 'opacity-60' : ''"
+      :aria-busy="isPlaceholderData || undefined"
+    >
       <SpecialistCard v-for="s in specialists" :key="s.id" :specialist="s" />
     </div>
 

@@ -1,13 +1,23 @@
 <script setup lang="ts">
 import { BadgeCheck, MapPin } from 'lucide-vue-next'
+import { useQueryClient } from '@tanstack/vue-query'
+import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 import type { PublicSpecialistList } from '~/types/api'
 
 const props = defineProps<{ specialist: PublicSpecialistList }>()
+const queryClient = useQueryClient()
+const prefetch = () => {
+  void queryClient.prefetchQuery({
+    queryKey: queryKeys.specialists.detail(props.specialist.slug),
+    queryFn: () => api.getSpecialist(props.specialist.slug),
+  })
+}
 const avatar = computed(() => (props.specialist.avatar_key ? mediaUrl(props.specialist.avatar_key, '') : ''))
 </script>
 
 <template>
-  <article class="card card-link flex h-full flex-col p-5">
+  <article class="card card-link flex h-full flex-col p-5" @mouseenter="prefetch" @focusin="prefetch">
     <div class="flex items-start gap-3.5">
       <span v-if="avatar" class="block h-12 w-12 shrink-0 overflow-hidden rounded-full border border-line bg-canvas" aria-hidden="true">
         <SmartImage :src="avatar" alt="" :width="800" :height="800" loading="lazy" :fallback-src="avatar" img-class="h-full w-full object-cover" />

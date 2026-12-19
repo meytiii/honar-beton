@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { Loader2, Warehouse, Truck, AlertCircle, ShieldCheck, UserRound } from 'lucide-vue-next'
+import { useQueryClient } from '@tanstack/vue-query'
 import type { PriceUpdate, ShippingMethod } from '~/types/api'
 import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 import { errorMessage, isApiError } from '~/services/errors'
 
 usePageSeo({
@@ -14,6 +16,7 @@ usePageSeo({
 const auth = useAuthStore()
 const cart = useCartStore()
 const ui = useUiStore()
+const queryClient = useQueryClient()
 
 const shippingMethod = ref<ShippingMethod>('CUSTOMER_PICKUP')
 const address = reactive({
@@ -84,6 +87,7 @@ async function submitOrder() {
     )
     priceChanges.value = null
     cart.clear()
+    void queryClient.invalidateQueries({ queryKey: queryKeys.account.orders() })
     await navigateTo(`/account/orders/${order.order_number}`)
   } catch (e) {
     if (isApiError(e) && e.code === 'PRICE_CHANGED') {

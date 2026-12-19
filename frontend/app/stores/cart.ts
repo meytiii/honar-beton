@@ -2,6 +2,14 @@ import { defineStore } from 'pinia'
 import type { CartItemMutationResponse, CartResponse } from '~/types/api'
 import * as api from '~/services/api'
 
+function cloneCart(cart: CartResponse | null): CartResponse | null {
+  return cart ? JSON.parse(JSON.stringify(cart)) : null
+}
+
+function recomputeSubtotal(cart: CartResponse) {
+  cart.items_subtotal = cart.items.reduce((sum, item) => sum + (item.line_total ?? 0), 0)
+}
+
 export const useCartStore = defineStore('cart', () => {
   const cart = ref<CartResponse | null>(null)
   const loading = ref(false)
@@ -39,12 +47,23 @@ export const useCartStore = defineStore('cart', () => {
     }
   }
 
+  // Quantity changes apply immediately and roll back to the snapshot if the API rejects them.
   async function updateItem(itemId: string, quantity: number): Promise<CartItemMutationResponse> {
     mutating.value = true
+    const snapshot = cloneCart(cart.value)
+    const item = cart.value?.items.find((i) => i.id === itemId)
+    if (cart.value && item && !item.is_quote) {
+      item.requested_quantity = String(quantity)
+      if (item.unit_price_snapshot != null) item.line_total = Math.round(item.unit_price_snapshot * quantity)
+      recomputeSubtotal(cart.value)
+    }
     try {
       const res = await api.updateCartItem(itemId, quantity)
       await fetchCart()
       return res
+    } catch (e) {
+      cart.value = snapshot
+      throw e
     } finally {
       mutating.value = false
     }
@@ -52,9 +71,17 @@ export const useCartStore = defineStore('cart', () => {
 
   async function removeItem(itemId: string) {
     mutating.value = true
+    const snapshot = cloneCart(cart.value)
+    if (cart.value) {
+      cart.value.items = cart.value.items.filter((i) => i.id !== itemId)
+      recomputeSubtotal(cart.value)
+    }
     try {
       await api.removeCartItem(itemId)
       await fetchCart()
+    } catch (e) {
+      cart.value = snapshot
+      throw e
     } finally {
       mutating.value = false
     }

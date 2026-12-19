@@ -1,9 +1,11 @@
 import { defineStore } from 'pinia'
 import type { UserProfile } from '~/types/api'
 import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 import { clearTokens, getAccessToken, setTokens } from '~/services/http'
 
 export const useAuthStore = defineStore('auth', () => {
+  const queryClient = useNuxtApp().$queryClient
   const user = ref<UserProfile | null>(null)
   const loaded = ref(false)
   const loading = ref(false)
@@ -37,6 +39,8 @@ export const useAuthStore = defineStore('auth', () => {
     setTokens(res.access, res.refresh)
     user.value = res.user
     loaded.value = true
+    // Personal data cached before sign-in (if any) must not leak across accounts.
+    void queryClient.invalidateQueries({ queryKey: queryKeys.account.root() })
     return res
   }
 
@@ -49,6 +53,8 @@ export const useAuthStore = defineStore('auth', () => {
   function logout() {
     clearTokens()
     user.value = null
+    queryClient.removeQueries({ queryKey: queryKeys.account.root() })
+    queryClient.removeQueries({ queryKey: queryKeys.admin.root() })
   }
 
   function displayName(): string {

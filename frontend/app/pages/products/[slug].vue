@@ -1,49 +1,80 @@
 <script setup lang="ts">
 import { Minus, Plus, ShoppingCart, Loader2, Info, CheckCircle2, ShieldCheck } from 'lucide-vue-next'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { CategoryFilter, PublicProduct, QuoteRequest } from '~/types/api'
 import * as api from '~/services/api'
-import { errorMessage } from '~/services/errors'
+import { queryKeys } from '~/services/queryKeys'
+import { errorMessage, isApiError } from '~/services/errors'
 
 const route = useRoute()
 const ui = useUiStore()
 const auth = useAuthStore()
 const cart = useCartStore()
+const queryClient = useQueryClient()
 
 const slug = computed(() => String(route.params.slug))
-const { data: productData, error, pending } = await useAsyncData(`product-${slug.value}`, () => api.getProduct(slug.value), {
-  lazy: import.meta.client,
-})
-
 const notFoundError = () => createError({ statusCode: 404, statusMessage: 'محصول مورد نظر پیدا نشد.', fatal: true })
-// On client lazy data settles after mount; the watcher below handles 404 there.
-if (import.meta.server && (error.value || !productData.value)) throw notFoundError()
-watch([pending, error, productData], ([p, e, d]) => {
-  if (!p && (e || !d)) showError(notFoundError())
+
+const productKey = computed(() => queryKeys.products.detail(slug.value))
+const fetchProduct = (s: string) => api.getProduct(s)
+if (import.meta.server) {
+  try {
+    await queryClient.fetchQuery({ queryKey: productKey.value, queryFn: () => fetchProduct(slug.value) })
+  } catch {
+    throw notFoundError()
+  }
+}
+const { data: productData, error } = useQuery({
+  queryKey: productKey,
+  queryFn: () => fetchProduct(slug.value),
+  retry: (count, e) => count < 2 && !(isApiError(e) && e.status === 404),
 })
+watch(
+  error,
+  (e) => {
+    if (e) showError(notFoundError())
+  },
+  { immediate: true },
+)
 
 const product = computed(() => productData.value as PublicProduct | undefined)
 const productPath = computed(() => `/products/${product.value?.slug ?? slug.value}`)
-const categorySlug = computed(() => product.value?.category.slug)
+const categorySlug = computed(() => product.value?.category.slug ?? '')
 
-const { data: filters } = await useAsyncData(
-  `product-filters-${slug.value}`,
-  () => (categorySlug.value ? api.getCategoryFilters(categorySlug.value).catch(() => [] as CategoryFilter[]) : Promise.resolve([] as CategoryFilter[])),
-  { default: () => [] as CategoryFilter[], watch: [categorySlug], lazy: import.meta.client },
-)
+const filtersKey = computed(() => queryKeys.categories.filters(categorySlug.value))
+const { data: filtersData } = useQuery({
+  queryKey: filtersKey,
+  queryFn: () => api.getCategoryFilters(categorySlug.value).catch(() => [] as CategoryFilter[]),
+  enabled: computed(() => !!categorySlug.value),
+})
+const filters = computed(() => filtersData.value ?? [])
 
-const { data: related } = await useAsyncData(
-  `related-${slug.value}`,
-  async () => {
-    const current = product.value
-    if (!current) return []
-    const list = await api.getProducts({ category: current.category.slug })
-    const others = list.filter((p) => p.slug !== current.slug)
-    if (others.length >= 3) return others.slice(0, 3)
-    const all = await api.getProducts()
-    return [...others, ...all.filter((p) => p.slug !== current.slug && !others.some((o) => o.slug === p.slug))].slice(0, 3)
-  },
-  { default: () => [] as PublicProduct[], watch: [() => product.value?.slug], lazy: import.meta.client },
-)
+async function fetchRelated(s: string): Promise<PublicProduct[]> {
+  const current = product.value
+  if (!current) return []
+  const list = await api.getProducts({ category: current.category.slug })
+  const others = list.filter((p) => p.slug !== current.slug)
+  if (others.length >= 3) return others.slice(0, 3)
+  const all = await api.getProducts()
+  return [...others, ...all.filter((p) => p.slug !== current.slug && !others.some((o) => o.slug === p.slug))].slice(0, 3)
+}
+
+const relatedKey = computed(() => queryKeys.products.related(slug.value))
+const { data: relatedData } = useQuery({
+  queryKey: relatedKey,
+  queryFn: () => fetchRelated(slug.value),
+  enabled: computed(() => !!product.value),
+})
+const related = computed(() => relatedData.value ?? [])
+
+if (import.meta.server && product.value) {
+  await Promise.all([
+    categorySlug.value
+      ? queryClient.prefetchQuery({ queryKey: filtersKey.value, queryFn: () => api.getCategoryFilters(categorySlug.value).catch(() => [] as CategoryFilter[]) })
+      : undefined,
+    queryClient.prefetchQuery({ queryKey: relatedKey.value, queryFn: () => fetchRelated(slug.value) }),
+  ])
+}
 
 usePageSeo({
   title: () => product.value?.name ?? '',
@@ -213,6 +244,7 @@ async function submitQuoteRequest() {
     )
     quoteResult.value = res
     quoteNote.value = ''
+    void queryClient.invalidateQueries({ queryKey: queryKeys.account.quotes() })
   } catch (e) {
     quoteError.value = errorMessage(e, 'ثبت درخواست استعلام ناموفق بود.')
   } finally {

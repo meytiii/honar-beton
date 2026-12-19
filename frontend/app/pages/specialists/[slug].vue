@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { BadgeCheck, MapPin, Loader2, Upload, X, FileText, CheckCircle2, Info } from 'lucide-vue-next'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import type { ProjectRequest, PublicSpecialistDetail } from '~/types/api'
 import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 import { errorMessage, isApiError } from '~/services/errors'
 import { site } from '~/config/site'
 
@@ -9,18 +11,31 @@ const route = useRoute()
 const { scrollTo } = useSmoothScroll()
 const ui = useUiStore()
 const auth = useAuthStore()
+const queryClient = useQueryClient()
 
 const slug = computed(() => String(route.params.slug))
-const { data: specialistData, error, pending } = await useAsyncData(`specialist-${slug.value}`, () => api.getSpecialist(slug.value), {
-  lazy: import.meta.client,
-})
-
 const notFoundError = () => createError({ statusCode: 404, statusMessage: 'متخصص مورد نظر پیدا نشد.', fatal: true })
-// On client lazy data settles after mount; the watcher below handles 404 there.
-if (import.meta.server && (error.value || !specialistData.value)) throw notFoundError()
-watch([pending, error, specialistData], ([p, e, d]) => {
-  if (!p && (e || !d)) showError(notFoundError())
+
+const specialistKey = computed(() => queryKeys.specialists.detail(slug.value))
+const fetchSpecialist = (s: string) => api.getSpecialist(s)
+if (import.meta.server) {
+  try {
+    await queryClient.fetchQuery({ queryKey: specialistKey.value, queryFn: () => fetchSpecialist(slug.value) })
+  } catch {
+    throw notFoundError()
+  }
+}
+const { data: specialistData, error } = useQuery({
+  queryKey: specialistKey,
+  queryFn: () => fetchSpecialist(slug.value),
 })
+watch(
+  error,
+  (e) => {
+    if (e) showError(notFoundError())
+  },
+  { immediate: true },
+)
 
 const specialist = computed(() => specialistData.value as PublicSpecialistDetail | undefined)
 const specialistAvatar = computed(() => (specialist.value?.avatar_key ? mediaUrl(specialist.value.avatar_key, '') : ''))
@@ -173,6 +188,8 @@ async function submit() {
       { loading: 'در حال ثبت درخواست…', success: 'درخواست همکاری ثبت شد.', error: false },
     )
     submitted.value = (Array.isArray(res) ? res[0] : res) ?? null
+    void queryClient.invalidateQueries({ queryKey: queryKeys.account.requests() })
+    void checkExisting()
   } catch (e) {
     if (isApiError(e) && (e.code === 'CONFLICT' || e.code === 'RATE_LIMITED')) submitError.value = e.message
     else submitError.value = errorMessage(e, 'ثبت درخواست ناموفق بود.')

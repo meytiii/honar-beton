@@ -1,12 +1,22 @@
 <script setup lang="ts">
 import { MapPin } from 'lucide-vue-next'
+import { useQueryClient } from '@tanstack/vue-query'
+import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 import type { PublicTeamPortfolio } from '~/types/api'
 
-defineProps<{ project: PublicTeamPortfolio }>()
+const props = defineProps<{ project: PublicTeamPortfolio }>()
+const queryClient = useQueryClient()
+const prefetch = () => {
+  void queryClient.prefetchQuery({
+    queryKey: queryKeys.portfolio.detail(props.project.slug),
+    queryFn: () => api.getPortfolioItem(props.project.slug),
+  })
+}
 </script>
 
 <template>
-  <article class="card card-link flex h-full flex-col overflow-hidden">
+  <article class="card card-link flex h-full flex-col overflow-hidden" @mouseenter="prefetch" @focusin="prefetch">
     <NuxtLink
       :to="`/portfolio/${project.slug}`"
       class="relative block aspect-[16/10] overflow-hidden border-b border-line bg-canvas"

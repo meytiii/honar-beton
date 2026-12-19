@@ -1,31 +1,44 @@
 <script setup lang="ts">
 import { MapPin, CalendarDays, Layers, ArrowLeft } from 'lucide-vue-next'
-import type { PublicTeamPortfolio } from '~/types/api'
+import { useQuery, useQueryClient } from '@tanstack/vue-query'
 import * as api from '~/services/api'
+import { queryKeys } from '~/services/queryKeys'
 
 const route = useRoute()
+const queryClient = useQueryClient()
 const slug = computed(() => String(route.params.slug))
-const { data: projectData, error, pending } = await useAsyncData(`portfolio-${slug.value}`, () => api.getPortfolioItem(slug.value), {
-  lazy: import.meta.client,
-})
-
 const notFoundError = () => createError({ statusCode: 404, statusMessage: 'نمونه‌کار مورد نظر پیدا نشد.', fatal: true })
-// On client lazy data settles after mount; the watcher below handles 404 there.
-if (import.meta.server && (error.value || !projectData.value)) throw notFoundError()
-watch([pending, error, projectData], ([p, e, d]) => {
-  if (!p && (e || !d)) showError(notFoundError())
+
+const projectKey = computed(() => queryKeys.portfolio.detail(slug.value))
+const fetchProject = (s: string) => api.getPortfolioItem(s)
+if (import.meta.server) {
+  try {
+    await queryClient.fetchQuery({ queryKey: projectKey.value, queryFn: () => fetchProject(slug.value) })
+  } catch {
+    throw notFoundError()
+  }
+}
+const { data: projectData, error } = useQuery({
+  queryKey: projectKey,
+  queryFn: () => fetchProject(slug.value),
 })
+watch(
+  error,
+  (e) => {
+    if (e) showError(notFoundError())
+  },
+  { immediate: true },
+)
 
 const project = computed(() => projectData.value as PublicTeamPortfolio | undefined)
 
-const { data: all } = await useAsyncData('portfolio-all-detail', () => api.getPortfolio(), {
-  default: () => [] as PublicTeamPortfolio[],
-  lazy: import.meta.client,
-})
+const allKey = queryKeys.portfolio.list({})
+const { data: allData } = useQuery({ queryKey: allKey, queryFn: () => api.getPortfolio() })
+if (import.meta.server) await queryClient.prefetchQuery({ queryKey: allKey, queryFn: () => api.getPortfolio() })
 const related = computed(() => {
   const current = project.value
   if (!current) return []
-  return (all.value ?? []).filter((p) => p.slug !== current.slug).slice(0, 3)
+  return (allData.value ?? []).filter((p) => p.slug !== current.slug).slice(0, 3)
 })
 
 usePageSeo({

@@ -54,7 +54,9 @@ onBeforeUnmount(() => {
 })
 
 function resetDraft(item: CartItem) {
-  drafts[item.id] = String(Number(item.requested_quantity))
+  // Optimistic rollback swaps the cart snapshot, so the row passed in may be stale.
+  const fresh = cart.items.find((i) => i.id === item.id) ?? item
+  drafts[item.id] = String(Number(fresh.requested_quantity))
 }
 
 async function applyQuantity(item: CartItem, value: number) {
