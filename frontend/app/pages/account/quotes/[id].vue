@@ -148,7 +148,10 @@ async function submitMockResponse() {
     <template v-else-if="quote">
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
-          <h1 class="tabular text-xl font-bold text-ink sm:text-2xl">استعلام {{ quote.tracking_code }}</h1>
+          <h1 class="tabular flex items-center gap-1 text-xl font-bold text-ink sm:text-2xl">
+            استعلام {{ quote.tracking_code }}
+            <CopyButton :value="quote.tracking_code" label="کپی کد پیگیری استعلام" />
+          </h1>
           <span class="badge" :class="TONE_CLASS[QUOTE_STATUS[quote.status].tone]">{{ QUOTE_STATUS[quote.status].label }}</span>
         </div>
         <div class="flex flex-wrap items-center gap-2">

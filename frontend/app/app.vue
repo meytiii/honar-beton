@@ -1,6 +1,14 @@
 <script setup lang="ts">
 const auth = useAuthStore()
 const cart = useCartStore()
+const ui = useUiStore()
+
+// Shares Nuxt's single loading indicator with <NuxtLoadingIndicator> (same throttle).
+const loading = useLoadingIndicator({ throttle: 150 })
+watch(
+  () => ui.pending,
+  (n) => (n > 0 ? loading.start() : loading.finish()),
+)
 
 onMounted(async () => {
   await auth.fetchMe()
@@ -9,6 +17,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <NuxtLoadingIndicator color="var(--color-mint)" :height="3" :throttle="150" />
   <PageBackdrop />
   <NuxtLayout>
     <NuxtPage />

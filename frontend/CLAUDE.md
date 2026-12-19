@@ -7,6 +7,7 @@
 
 - **Nuxt 4** (`app/` directory) + **Vue 3** + **TypeScript**, **Tailwind CSS 4** (`@tailwindcss/vite`, tokens in `app/assets/css/main.css`), **Pinia**, **lucide-vue-next** (the only icon set — never emoji).
 - **Motion:** GSAP (+ Flip, DrawSVG, ScrollTrigger, SplitText), Lenis smooth scroll (`plugins/motion.client.ts`, `useSmoothScroll()`), motion-v for overlay enter/exit; listing grids use `v-batch` (`plugins/batch.ts`), `components/ui/CountUp.vue` tweens real numbers. Titles split by lines only (never chars for Persian); everything is skipped under `prefers-reduced-motion`. Page changes use native View Transitions (`experimental.viewTransition`), not `pageTransition`.
+- **Utilities & feedback:** `@vueuse/nuxt` (auto-imported composables, e.g. `useClipboard`, `useMediaQuery`), `vue-sonner` for toasts — always call `useUiStore().toast()` / `toastPromise()` (never hand-roll toast markup or import `vue-sonner` in pages); `components/ui/CopyButton.vue` for copy-to-clipboard next to tracking/order/payment codes; `<NuxtLoadingIndicator>` in `app.vue` doubles as the progress bar for `toastPromise` flows via `ui.pending`; `app/spa-loading-template.html` is the branded SPA shell for mock mode.
 - **Mock-first development:** `npm run dev:mock` (loads `.env.mock`, sets `NUXT_PUBLIC_USE_MOCK=true`, runs SPA so the localStorage mock API never hits SSR). Use this until the backend is complete.
 - `npm run dev` → real API mode (SSR) using `.env` (`NUXT_PUBLIC_USE_MOCK=false`, `NUXT_PUBLIC_API_BASE`, `NUXT_PUBLIC_MEDIA_BASE`).
 - `npm run build`, `npm run preview`, `npm run typecheck`.
@@ -23,7 +24,7 @@ frontend/
                             # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
                             # ProcessSteps, Breadcrumbs, CountdownTimer,
                             # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal), MediaUploader (drag-and-drop image uploader for admin media fields),
-                            # ui/Hint (tooltip component for hover/focus hints; replaces native title)
+                            # ui/Hint (tooltip component for hover/focus hints; replaces native title), ui/CopyButton (copy a code with toast feedback)
     composables/useSeo.ts   # usePageSeo({ title, description, path?, image?, type?, noindex? })
     composables/useListingSearch.ts # live suggestions + combobox keyboard state for the listing-page searches
     composables/useAdmin.ts # admin RBAC helper: can(code) mirrors backend HasAdminPermission (active staff + "*" or permission code)
@@ -36,6 +37,7 @@ frontend/
     mocks/admin.ts          # admin-managed mock state (seeded from data.ts) + projections back to public shapes + demo staff accounts
     mocks/handlers.ts       # mock API router + state machine (localStorage key: hb.mock.db.v1), including every /admin/** route
     pages/                  # file-based routes (see below)
+    spa-loading-template.html # branded splash shown before hydration in SPA mock mode (inline CSS, tokens as hex)
     services/api.ts         # typed API functions (catalog, cart, quotes, orders, specialists, team, auth)
     services/admin.ts       # typed admin API functions mirroring /api/v1/admin/** (roles, staff, catalog, quotes, orders, specialists, CMS, settings)
     services/http.ts        # apiRequest(): mock vs real switch, bearer token, refresh, Idempotency-Key, error envelope

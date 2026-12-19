@@ -119,7 +119,10 @@ async function submitMockProposal() {
     <template v-else-if="request">
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
-          <h1 class="tabular text-xl font-bold text-ink sm:text-2xl">درخواست {{ request.tracking_code }}</h1>
+          <h1 class="tabular flex items-center gap-1 text-xl font-bold text-ink sm:text-2xl">
+            درخواست {{ request.tracking_code }}
+            <CopyButton :value="request.tracking_code" label="کپی کد پیگیری درخواست" />
+          </h1>
           <span class="badge" :class="TONE_CLASS[PROJECT_STATUS[request.status].tone]">{{ PROJECT_STATUS[request.status].label }}</span>
         </div>
         <p class="text-[13px] text-ink-2">ثبت‌شده در {{ formatDateTime(request.created_at) }}</p>

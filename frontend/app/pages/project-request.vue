@@ -76,13 +76,15 @@ async function submit() {
 
   submitting.value = true
   try {
-    submitted.value = await api.submitLead({
-      service_type: form.service_type,
-      project_city: form.project_city,
-      area_sqm: String(area),
-      description: form.description.trim() || undefined,
-    })
-    ui.toast('درخواست پروژه ثبت شد.', 'success')
+    submitted.value = await ui.toastPromise(
+      api.submitLead({
+        service_type: form.service_type,
+        project_city: form.project_city,
+        area_sqm: String(area),
+        description: form.description.trim() || undefined,
+      }),
+      { loading: 'در حال ثبت درخواست…', success: 'درخواست پروژه ثبت شد.', error: false },
+    )
   } catch (e) {
     submitError.value = errorMessage(e, 'ثبت درخواست ناموفق بود. لطفاً دوباره تلاش کنید.')
   } finally {
@@ -116,8 +118,9 @@ function resetForm() {
             <CheckCircle2 :size="32" :stroke-width="1.5" aria-hidden="true" />
           </span>
           <h2 class="mt-4 text-xl font-bold text-ink">درخواست شما ثبت شد</h2>
-          <p class="mt-2 text-sm leading-7 text-ink-2">
+          <p class="mt-2 flex items-center justify-center gap-1 text-sm leading-7 text-ink-2">
             کد پیگیری: <bdi class="tabular font-bold text-ink">{{ submitted.tracking_code }}</bdi>
+            <CopyButton :value="submitted.tracking_code" label="کپی کد پیگیری" />
           </p>
           <p class="mx-auto mt-1 max-w-md text-sm leading-7 text-ink-2">
             کارشناسان هنربتن در اولین فرصت کاری با شما تماس می‌گیرند. تا آن زمان می‌توانید نمونه‌کارها را ببینید یا کاتالوگ محصولات را مرور کنید.

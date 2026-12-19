@@ -78,10 +78,12 @@ async function submitOrder() {
             ReceiverPhone: normalizePhoneInput(address.receiver_phone),
           }
         : null
-    const order = await api.createOrder({ shipping_method: shippingMethod.value, shipping_address })
+    const order = await ui.toastPromise(
+      api.createOrder({ shipping_method: shippingMethod.value, shipping_address }),
+      { loading: 'در حال ثبت سفارش…', success: 'سفارش با موفقیت ثبت شد.', error: false },
+    )
     priceChanges.value = null
     cart.clear()
-    ui.toast('سفارش با موفقیت ثبت شد.', 'success')
     await navigateTo(`/account/orders/${order.order_number}`)
   } catch (e) {
     if (isApiError(e) && e.code === 'PRICE_CHANGED') {

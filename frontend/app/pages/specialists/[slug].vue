@@ -110,7 +110,11 @@ async function onFilesSelected(e: Event) {
     const target: AttachmentItem = reactive({ name: file.name, key: null, uploading: true })
     attachments.value.push(target)
     try {
-      const res = await api.uploadProjectAttachment(file)
+      const res = await ui.toastPromise(api.uploadProjectAttachment(file), {
+        loading: `در حال بارگذاری «${file.name}»…`,
+        success: 'فایل بارگذاری شد.',
+        error: false,
+      })
       target.key = res.file_key
     } catch (err) {
       target.error = errorMessage(err, 'بارگذاری ناموفق بود')
@@ -156,17 +160,19 @@ async function submit() {
   if (!current) return
   submitting.value = true
   try {
-    const res = await api.submitProjectRequest({
-      specialist_id: current.id,
-      project_city: form.project_city,
-      property_type: form.property_type,
-      operation_type: form.operation_type,
-      area_sqm: String(area),
-      description: form.description.trim() || undefined,
-      attachments: attachments.value.filter((a) => a.key).map((a) => a.key as string),
-    })
+    const res = await ui.toastPromise(
+      api.submitProjectRequest({
+        specialist_id: current.id,
+        project_city: form.project_city,
+        property_type: form.property_type,
+        operation_type: form.operation_type,
+        area_sqm: String(area),
+        description: form.description.trim() || undefined,
+        attachments: attachments.value.filter((a) => a.key).map((a) => a.key as string),
+      }),
+      { loading: 'در حال ثبت درخواست…', success: 'درخواست همکاری ثبت شد.', error: false },
+    )
     submitted.value = (Array.isArray(res) ? res[0] : res) ?? null
-    ui.toast('درخواست همکاری ثبت شد.', 'success')
   } catch (e) {
     if (isApiError(e) && (e.code === 'CONFLICT' || e.code === 'RATE_LIMITED')) submitError.value = e.message
     else submitError.value = errorMessage(e, 'ثبت درخواست ناموفق بود.')
@@ -312,7 +318,10 @@ const breadcrumbItems = computed(() => {
               </span>
               <h2 class="mt-4 text-lg font-bold text-ink">درخواست همکاری ثبت شد</h2>
               <p class="mt-2 text-sm leading-7 text-ink-2">
-                کد پیگیری: <bdi class="tabular font-bold text-ink">{{ submitted.tracking_code }}</bdi>
+                <span class="inline-flex items-center gap-1">
+                  کد پیگیری: <bdi class="tabular font-bold text-ink">{{ submitted.tracking_code }}</bdi>
+                  <CopyButton :value="submitted.tracking_code" label="کپی کد پیگیری" />
+                </span>
                 <br />
                 کارشناسان هنربتن درخواست را بررسی می‌کنند و پیشنهاد <span class="font-medium text-ink">{{ specialist.full_name }}</span> را برای شما ثبت می‌کنند.
               </p>

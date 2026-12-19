@@ -98,7 +98,10 @@ async function submitAnswer() {
     <template v-else-if="quote">
       <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 class="text-xl font-bold text-ink sm:text-2xl">استعلام <span class="tabular">{{ quote.tracking_code }}</span></h1>
+          <h1 class="flex items-center gap-1 text-xl font-bold text-ink sm:text-2xl">
+            استعلام <span class="tabular">{{ quote.tracking_code }}</span>
+            <CopyButton :value="quote.tracking_code" label="کپی کد پیگیری استعلام" />
+          </h1>
           <p class="mt-1.5 text-sm text-ink-2">
             مشتری: <span class="font-medium text-ink">{{ quote.user.full_name || '—' }}</span>
             <span class="tabular mx-1" dir="ltr">{{ displayPhone(quote.user.phone_number) }}</span>

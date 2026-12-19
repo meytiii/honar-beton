@@ -19,6 +19,7 @@ const props = withDefaults(
 
 const emit = defineEmits<{ 'update:modelValue': [value: string | string[]] }>()
 
+const ui = useUiStore()
 const items = computed<string[]>(() => (Array.isArray(props.modelValue) ? props.modelValue : props.modelValue ? [props.modelValue] : []))
 const uploading = ref(false)
 const error = ref('')
@@ -52,7 +53,11 @@ async function addFiles(list: FileList | File[] | null) {
         error.value = `حجم «${file.name}» بیشتر از ${toFaDigits(props.maxSizeMb)} مگابایت است.`
         continue
       }
-      const { file_key } = await adminUploadMedia(file)
+      const { file_key } = await ui.toastPromise(adminUploadMedia(file), {
+        loading: `در حال بارگذاری «${file.name}»…`,
+        success: 'تصویر بارگذاری شد.',
+        error: false,
+      })
       if (props.multiple) next.push(file_key)
       else {
         next = [file_key]

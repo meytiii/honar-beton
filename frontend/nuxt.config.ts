@@ -9,9 +9,9 @@ export default defineNuxtConfig({
   devtools: { enabled: false },
   // Native cross-page view transitions replace the CSS page transition.
   experimental: { viewTransition: true },
-  modules: ['@pinia/nuxt'],
+  modules: ['@pinia/nuxt', '@vueuse/nuxt'],
   components: [{ path: '~/components', pathPrefix: false }],
-  css: ['~/assets/css/main.css'],
+  css: ['vue-sonner/style.css', '~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
   },

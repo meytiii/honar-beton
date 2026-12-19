@@ -149,9 +149,11 @@ async function submit() {
   }
   saving.value = true
   try {
-    if (editing.value) await props.update(keyOf(editing.value), payload)
-    else await props.create(payload)
-    ui.toast(editing.value ? 'تغییرات ذخیره شد.' : 'با موفقیت ثبت شد.')
+    const wasEdit = Boolean(editing.value)
+    await ui.toastPromise(
+      Promise.resolve(editing.value ? props.update(keyOf(editing.value), payload) : props.create(payload)),
+      { loading: 'در حال ذخیره…', success: wasEdit ? 'تغییرات ذخیره شد.' : 'با موفقیت ثبت شد.', error: false },
+    )
     mode.value = 'list'
     await load()
     emit('changed')

@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
+import { toast as sonner } from 'vue-sonner'
 import { useAuthStore } from './auth'
 import { useCartStore } from './cart'
+import { errorMessage } from '~/services/errors'
 
 export interface Toast {
   id: number
@@ -8,21 +10,50 @@ export interface Toast {
   message: string
 }
 
+export interface ToastPromiseOptions<T> {
+  loading: string
+  success: string | ((value: T) => string)
+  /** Error text or mapper. Pass `false` when the caller already renders the error inline. */
+  error?: string | ((e: unknown) => string) | false
+}
+
 export const useUiStore = defineStore('ui', () => {
-  const toasts = ref<Toast[]>([])
   const cartOpen = ref(false)
   const authOpen = ref(false)
-  let toastSeq = 0
+  /** In-flight toastPromise calls; app.vue shows the top progress bar while > 0. */
+  const pending = ref(0)
   let pendingAuthAction: (() => void | Promise<void>) | null = null
 
   function toast(message: string, type: Toast['type'] = 'success') {
-    const id = ++toastSeq
-    toasts.value.push({ id, type, message })
-    setTimeout(() => dismissToast(id), 5000)
+    if (type === 'error') sonner.error(message, { duration: 5000 })
+    else if (type === 'info') sonner.info(message, { duration: 5000 })
+    else sonner.success(message, { duration: 5000 })
   }
 
-  function dismissToast(id: number) {
-    toasts.value = toasts.value.filter((t) => t.id !== id)
+  /** loading → success/error toast for one async flow; always rejects to the caller like the original promise. */
+  async function toastPromise<T>(promise: Promise<T>, opts: ToastPromiseOptions<T>): Promise<T> {
+    pending.value++
+    const id = sonner.loading(opts.loading)
+    try {
+      const value = await promise
+      const message = typeof opts.success === 'function' ? opts.success(value) : opts.success
+      sonner.success(message, { id, duration: 5000 })
+      return value
+    } catch (e) {
+      if (opts.error === false) sonner.dismiss(id)
+      else {
+        const message =
+          typeof opts.error === 'function' ? opts.error(e) : (opts.error ?? errorMessage(e, 'خطایی رخ داد.'))
+        sonner.error(message, { id, duration: 5000 })
+      }
+      throw e
+    } finally {
+      pending.value--
+    }
+  }
+
+  function dismissToast(id: number | string) {
+    sonner.dismiss(id)
   }
 
   function openCart() {
@@ -65,10 +96,11 @@ export const useUiStore = defineStore('ui', () => {
   }
 
   return {
-    toasts,
     cartOpen,
     authOpen,
+    pending,
     toast,
+    toastPromise,
     dismissToast,
     openCart,
     closeCart,

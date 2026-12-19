@@ -303,7 +303,10 @@ function revisionTotal(snapshot: unknown): number | null {
     <template v-else-if="order">
       <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 class="text-xl font-bold text-ink sm:text-2xl">سفارش <span class="tabular" dir="ltr">{{ order.order_number }}</span></h1>
+          <h1 class="flex items-center gap-1 text-xl font-bold text-ink sm:text-2xl">
+            سفارش <span class="tabular" dir="ltr">{{ order.order_number }}</span>
+            <CopyButton :value="order.order_number" label="کپی شماره سفارش" />
+          </h1>
           <p class="mt-1.5 text-sm text-ink-2">ثبت‌شده در {{ formatDateTime(order.created_at) }} — روش تحویل: {{ SHIPPING_METHOD_LABEL[order.shipping_method] }}</p>
         </div>
         <span class="badge" :class="TONE_CLASS[ORDER_STATUS[order.status].tone]">{{ ORDER_STATUS[order.status].label }}</span>

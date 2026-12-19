@@ -276,7 +276,10 @@ const isMock = computed(() => isMockMode())
     <template v-else-if="order">
       <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-3">
-          <h1 class="tabular text-xl font-bold text-ink sm:text-2xl">سفارش {{ order.order_number }}</h1>
+          <h1 class="tabular flex items-center gap-1 text-xl font-bold text-ink sm:text-2xl">
+            سفارش {{ order.order_number }}
+            <CopyButton :value="order.order_number" label="کپی شماره سفارش" />
+          </h1>
           <span class="badge" :class="TONE_CLASS[ORDER_STATUS[order.status].tone]">{{ ORDER_STATUS[order.status].label }}</span>
         </div>
         <p class="text-[13px] text-ink-2">ثبت‌شده در {{ formatDateTime(order.created_at) }}</p>
@@ -466,7 +469,7 @@ const isMock = computed(() => isMockMode())
                   <p class="font-medium text-ink">{{ PAYMENT_TYPE_LABEL[p.payment_type] }}</p>
                   <p class="mt-0.5 text-xs text-ink-3">
                     {{ p.paid_at ? `تاریخ پرداخت: ${formatDateTime(p.paid_at)}` : `ایجاد: ${formatDateTime(p.created_at)}` }}
-                    <template v-if="p.reference_number"> — کد پیگیری: <bdi class="tabular">{{ p.reference_number }}</bdi></template>
+                    <template v-if="p.reference_number"> — کد پیگیری: <bdi class="tabular">{{ p.reference_number }}</bdi><CopyButton :value="p.reference_number" label="کپی کد پیگیری پرداخت" class="align-middle" /></template>
                   </p>
                 </div>
                 <div class="flex flex-wrap items-center gap-3">

@@ -204,13 +204,15 @@ async function submitQuoteRequest() {
   }
   quoteLoading.value = true
   try {
-    const res = await api.submitQuote({
-      items: [{ variant_id: v.id, quantity: String(effectiveQty.value) }],
-      customer_note: quoteNote.value.trim() || undefined,
-    })
+    const res = await ui.toastPromise(
+      api.submitQuote({
+        items: [{ variant_id: v.id, quantity: String(effectiveQty.value) }],
+        customer_note: quoteNote.value.trim() || undefined,
+      }),
+      { loading: 'در حال ثبت استعلام…', success: 'درخواست استعلام ثبت شد.', error: false },
+    )
     quoteResult.value = res
     quoteNote.value = ''
-    ui.toast('درخواست استعلام ثبت شد.', 'success')
   } catch (e) {
     quoteError.value = errorMessage(e, 'ثبت درخواست استعلام ناموفق بود.')
   } finally {
@@ -411,8 +413,9 @@ const breadcrumbItems = computed(() => {
               <CheckCircle2 :size="18" :stroke-width="1.75" aria-hidden="true" />
               درخواست استعلام ثبت شد
             </p>
-            <p class="mt-1.5 text-sm leading-7">
+            <p class="mt-1.5 flex items-center gap-1 text-sm leading-7">
               کد پیگیری: <bdi class="tabular font-bold">{{ quoteResult.tracking_code }}</bdi>
+              <CopyButton :value="quoteResult.tracking_code" label="کپی کد پیگیری" />
             </p>
             <p class="text-[13px] leading-6">
               پس از اعلام قیمت توسط کارشناسان، می‌توانید آن را در بخش استعلام‌ها ببینید و بپذیرید.

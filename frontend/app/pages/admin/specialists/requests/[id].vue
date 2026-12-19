@@ -114,7 +114,10 @@ async function changeStatus(status: 'UNDER_REVIEW' | 'CANCELLED') {
     <template v-else-if="item">
       <div class="mt-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h1 class="text-xl font-bold text-ink sm:text-2xl">درخواست <span class="tabular">{{ item.tracking_code }}</span></h1>
+          <h1 class="flex items-center gap-1 text-xl font-bold text-ink sm:text-2xl">
+            درخواست <span class="tabular">{{ item.tracking_code }}</span>
+            <CopyButton :value="item.tracking_code" label="کپی کد پیگیری درخواست" />
+          </h1>
           <p class="mt-1.5 text-sm text-ink-2">ثبت‌شده در {{ formatDateTime(item.created_at) }} — آخرین به‌روزرسانی {{ formatDateTime(item.updated_at) }}</p>
         </div>
         <span class="badge" :class="TONE_CLASS[PROJECT_STATUS[item.status].tone]">{{ PROJECT_STATUS[item.status].label }}</span>

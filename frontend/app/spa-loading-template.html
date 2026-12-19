@@ -1,0 +1,89 @@
+<div class="hb-splash" role="status" aria-live="polite" aria-label="در حال بارگذاری هنربتن">
+  <div class="hb-splash__mark">
+    <img src="/images/logo.png" alt="" width="56" height="56" />
+    <span class="hb-splash__name">هنربتن</span>
+  </div>
+  <p class="hb-splash__tag">از مصالح تا اجرا، همراه پروژه‌های ساختمانی</p>
+  <div class="hb-splash__bar" aria-hidden="true"><span></span></div>
+</div>
+<style>
+  /* Inline on purpose: the SPA shell shows before the CSS bundle loads, so tokens are written as hex. */
+  @font-face {
+    font-family: "IRANYekan";
+    src: url("/fonts/IRANYekan-Regular.woff2") format("woff2");
+    font-weight: 400;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "IRANYekan";
+    src: url("/fonts/IRANYekan-Bold.woff2") format("woff2");
+    font-weight: 700;
+    font-display: swap;
+  }
+  html, body {
+    margin: 0;
+    background: #F3F6F8;
+    color-scheme: light;
+  }
+  .hb-splash {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 24px;
+    background: #F3F6F8;
+    color: #102A43;
+    direction: rtl;
+    font-family: "IRANYekan", system-ui, -apple-system, sans-serif;
+  }
+  .hb-splash__mark {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .hb-splash__mark img {
+    width: 56px;
+    height: 56px;
+    border-radius: 14px;
+  }
+  .hb-splash__name {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+    color: #0F293A;
+  }
+  .hb-splash__tag {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.75;
+    color: #486581;
+  }
+  .hb-splash__bar {
+    width: 160px;
+    height: 3px;
+    border-radius: 999px;
+    background: #DCE3E8;
+    overflow: hidden;
+  }
+  .hb-splash__bar span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: 999px;
+    background: #38B2AC;
+    animation: hb-splash-slide 1.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  }
+  @keyframes hb-splash-slide {
+    0% { transform: translateX(100%); }
+    100% { transform: translateX(-260%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hb-splash__bar span {
+      width: 100%;
+      animation: none;
+    }
+  }
+</style>

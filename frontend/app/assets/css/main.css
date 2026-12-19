@@ -439,3 +439,44 @@
   }
   .no-scrollbar::-webkit-scrollbar { display: none; }
 }
+
+/* vue-sonner mapped onto the Honar Beton tokens (this file is loaded after vue-sonner/style.css) */
+[data-sonner-toaster] {
+  font-family: var(--font-sans);
+}
+[data-sonner-toaster][data-sonner-theme='light'] {
+  --normal-bg: var(--color-surface);
+  --normal-border: var(--color-line);
+  --normal-text: var(--color-ink);
+  --border-radius: 0.75rem;
+  --success-bg: var(--color-success-bg);
+  --success-border: var(--color-success-line);
+  --success-text: var(--color-success);
+  --error-bg: var(--color-danger-bg);
+  --error-border: var(--color-danger-line);
+  --error-text: var(--color-danger);
+  --info-bg: var(--color-info-bg);
+  --info-border: var(--color-info-line);
+  --info-text: var(--color-info);
+  --warning-bg: var(--color-warning-bg);
+  --warning-border: var(--color-warning-line);
+  --warning-text: var(--color-warning);
+}
+[data-sonner-toast][data-styled='true'] {
+  padding: 0.75rem 1rem;
+  font-size: 0.875rem;
+  gap: 0.625rem;
+  box-shadow: var(--shadow-card);
+}
+[data-sonner-toast][data-styled='true'] [data-title] {
+  font-weight: 500;
+  line-height: 1.75;
+}
+[data-sonner-toast][data-styled='true'] [data-icon] {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+[data-sonner-toast][data-styled='true'] [data-icon] > svg {
+  width: 1.125rem;
+  height: 1.125rem;
+}
