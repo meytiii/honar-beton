@@ -81,7 +81,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 <template>
   <div>
     <!-- Hero -->
-    <section class="border-b border-line bg-surface">
+    <section>
       <div class="container-page pb-6 pt-5 lg:pb-8 lg:pt-6">
         <div class="relative overflow-hidden rounded-2xl border border-line bg-[#F5F8FA]">
           <div

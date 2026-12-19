@@ -17,7 +17,8 @@ function goHome() {
 </script>
 
 <template>
-  <div class="flex min-h-svh flex-col bg-canvas">
+  <div class="flex min-h-svh flex-col">
+    <PageBackdrop />
     <header class="bg-brand-dark">
       <div class="container-page flex h-[72px] items-center">
         <a href="/" class="inline-flex items-center gap-2.5 rounded-lg" aria-label="هنربتن — صفحه اصلی">

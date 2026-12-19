@@ -9,6 +9,7 @@ onMounted(async () => {
 </script>
 
 <template>
+  <PageBackdrop />
   <NuxtLayout>
     <NuxtPage />
   </NuxtLayout>
