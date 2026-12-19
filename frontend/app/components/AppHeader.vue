@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search, ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, House, Package, Calculator, HardHat, Images, Info, Phone } from 'lucide-vue-next'
+import { ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, House, Package, Calculator, HardHat, Images, Info, Phone } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import { AnimatePresence, Motion } from 'motion-v'
 import { site } from '~/config/site'
@@ -190,15 +190,7 @@ async function trackHeader() {
       </nav>
 
       <div class="ms-auto flex items-center gap-1 sm:gap-2 lg:ms-0">
-        <HeaderSearch v-model:open="searchOpen" class="hidden xl:block" />
-
-        <NuxtLink
-          to="/products"
-          class="grid h-10 w-10 place-items-center rounded-lg text-white/85 transition-colors hover:bg-white/10 hover:text-white xl:hidden"
-          aria-label="جست‌وجوی محصولات"
-        >
-          <Search :size="20" :stroke-width="1.75" />
-        </NuxtLink>
+        <HeaderSearch v-model:open="searchOpen" overlay-on-narrow />
 
         <button
           type="button"

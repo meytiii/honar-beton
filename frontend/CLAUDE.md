@@ -19,7 +19,7 @@ frontend/
     app.vue                 # NuxtLayout + ToastHost + AuthOtpModal + CartDrawer; fetches /me + cart on mount
     error.vue               # custom 404 / error page
     assets/css/main.css     # Tailwind 4 @theme tokens, fonts, base + component classes (.btn, .input, .card, .badge…)
-    components/             # auto-imported: AppHeader (desktop navbar + mobile menu, both use HeaderSearch), AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
+    components/             # auto-imported: AppHeader (desktop navbar + mobile menu, both use HeaderSearch), HeaderSearch (product suggestions), SearchPill (shared expanding «جستجو» pill; also used by /products, /specialists, /portfolio), AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
                             # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
                             # ProcessSteps, Breadcrumbs, CountdownTimer
     composables/useSeo.ts   # usePageSeo({ title, description, path?, image?, type?, noindex? })

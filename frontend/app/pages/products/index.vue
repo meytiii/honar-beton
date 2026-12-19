@@ -86,6 +86,7 @@ function goToPage(page: number) {
 }
 
 const searchInput = ref(flatQuery.value.search ?? '')
+const searchOpen = ref(!!flatQuery.value.search)
 watch(
   () => flatQuery.value.search,
   (s) => {
@@ -256,16 +257,18 @@ watch(
           </p>
 
           <div class="flex items-center gap-2">
-            <form role="search" class="relative min-w-0 flex-1 sm:w-56" @submit.prevent="applySearch">
-              <Search :size="17" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-              <input
-                v-model="searchInput"
-                type="search"
-                placeholder="جست‌وجو در محصولات"
-                aria-label="جست‌وجو در محصولات"
-                class="input h-11 ps-9 text-sm"
-              />
-            </form>
+            <SearchPill
+              v-model:open="searchOpen"
+              v-model:query="searchInput"
+              id-prefix="product-search"
+              variant="light"
+              fill
+              placeholder="جست‌وجو در محصولات"
+              label="جست‌وجو در محصولات"
+              class="min-w-0 flex-1 sm:flex-none"
+              @submit="applySearch"
+              @close="searchInput = flatQuery.search ?? ''"
+            />
             <div>
               <label for="product-sort" class="sr-only">مرتب‌سازی</label>
               <AnimatedDropdown

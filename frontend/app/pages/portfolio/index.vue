@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search, Loader2, X, Images } from 'lucide-vue-next'
+import { Loader2, X, Images } from 'lucide-vue-next'
 import * as api from '~/services/api'
 
 usePageSeo({
@@ -41,6 +41,7 @@ const { data: projects, pending } = await useAsyncData('portfolio-list', () => a
 })
 
 const searchInput = ref(flatQuery.value.search ?? '')
+const searchOpen = ref(!!flatQuery.value.search)
 watch(
   () => flatQuery.value.search,
   (s) => {
@@ -101,12 +102,18 @@ function clearFilters() {
 
     <div class="card mt-5 p-4 sm:p-5">
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center">
-        <form role="search" class="relative min-w-0 flex-1" @submit.prevent="applySearch">
-          <label for="portfolio-search" class="sr-only">جست‌وجو در نمونه‌کارها</label>
-          <Search :size="17" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-          <input id="portfolio-search" v-model="searchInput" type="search" placeholder="جست‌وجوی عنوان یا توضیح پروژه" class="input h-11 pe-20 ps-9 text-sm" />
-          <button type="submit" class="btn btn-primary btn-sm absolute end-1.5 top-1/2 -translate-y-1/2">جست‌وجو</button>
-        </form>
+        <SearchPill
+          v-model:open="searchOpen"
+          v-model:query="searchInput"
+          id-prefix="portfolio-search"
+          variant="light"
+          fill
+          placeholder="جست‌وجوی عنوان یا توضیح پروژه"
+          label="جست‌وجو در نمونه‌کارها"
+          class="min-w-0 flex-1"
+          @submit="applySearch"
+          @close="searchInput = flatQuery.search ?? ''"
+        />
         <div class="flex flex-wrap items-center gap-2">
           <div>
             <label for="portfolio-category" class="sr-only">دسته‌بندی پروژه</label>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Search, Users, X, ChevronRight, ChevronLeft } from 'lucide-vue-next'
+import { Users, X, ChevronRight, ChevronLeft } from 'lucide-vue-next'
 import type { Paginated, PublicSpecialistList, SpecialistCategoryTree } from '~/types/api'
 import { site } from '~/config/site'
 import * as api from '~/services/api'
@@ -65,6 +65,7 @@ function goToPage(page: number) {
 }
 
 const searchInput = ref(flatQuery.value.search ?? '')
+const searchOpen = ref(!!flatQuery.value.search)
 watch(
   () => flatQuery.value.search,
   (s) => {
@@ -133,12 +134,18 @@ const cityDropdownOptions = [
 
     <div class="card mt-5 p-4 sm:p-5">
       <div class="flex flex-col gap-3 xl:flex-row xl:items-center">
-        <form role="search" class="relative min-w-0 flex-1" @submit.prevent="applySearch">
-          <label for="specialist-search" class="sr-only">جست‌وجوی متخصص</label>
-          <Search :size="17" :stroke-width="1.75" class="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-ink-3" aria-hidden="true" />
-          <input id="specialist-search" v-model="searchInput" type="search" placeholder="جست‌وجوی نام یا تخصص" class="input h-11 pe-20 ps-9 text-sm" />
-          <button type="submit" class="btn btn-primary btn-sm absolute end-1.5 top-1/2 -translate-y-1/2">جست‌وجو</button>
-        </form>
+        <SearchPill
+          v-model:open="searchOpen"
+          v-model:query="searchInput"
+          id-prefix="specialist-search"
+          variant="light"
+          fill
+          placeholder="جست‌وجوی نام یا تخصص"
+          label="جست‌وجوی متخصص"
+          class="min-w-0 flex-1"
+          @submit="applySearch"
+          @close="searchInput = flatQuery.search ?? ''"
+        />
 
         <div class="flex flex-wrap items-center gap-2">
           <div>
