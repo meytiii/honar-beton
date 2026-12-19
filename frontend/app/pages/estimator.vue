@@ -100,31 +100,35 @@ const qualityNote = 'نرخ‌ها میانگین کشوری است و بر اس
           <div>
             <div class="flex items-end justify-between gap-3">
               <label for="est-area" class="label mb-0">متراژ زیربنا (مترمربع)</label>
-              <span class="text-xs text-ink-3">تا ۱۰٬۰۰۰ مترمربع</span>
+              <span class="text-xs text-ink-3">ورود دستی تا ۱۰٬۰۰۰ مترمربع</span>
             </div>
-            <div class="mt-2 flex items-center gap-3">
+            <div class="mt-2 flex items-start gap-3">
               <input
                 id="est-area"
                 :value="area"
                 type="text"
                 inputmode="numeric"
                 dir="ltr"
-                class="input input-ltr tabular w-28 text-center text-base font-bold"
+                class="input input-ltr tabular w-28 shrink-0 text-center text-base font-bold"
                 @change="onAreaChange"
               />
-              <input
-                v-model.number="area"
-                type="range"
-                min="20"
-                max="2000"
-                step="10"
-                aria-label="متراژ زیربنا با اسلایدر"
-                class="h-2 w-full flex-1 cursor-pointer accent-[#1B4965]"
-              />
-            </div>
-            <div class="mt-1 flex justify-between text-xs text-ink-3" aria-hidden="true">
-              <span class="tabular">۲۰</span>
-              <span class="tabular">۲٬۰۰۰</span>
+              <div class="min-w-0 flex-1">
+                <div class="flex h-11 items-center">
+                  <input
+                    v-model.number="area"
+                    type="range"
+                    min="20"
+                    max="2000"
+                    step="10"
+                    aria-label="متراژ زیربنا با اسلایدر"
+                    class="h-2 w-full cursor-pointer accent-[#1B4965]"
+                  />
+                </div>
+                <div class="flex justify-between text-xs text-ink-3" aria-hidden="true">
+                  <span class="tabular">۲۰</span>
+                  <span class="tabular">۲٬۰۰۰</span>
+                </div>
+              </div>
             </div>
           </div>
 
