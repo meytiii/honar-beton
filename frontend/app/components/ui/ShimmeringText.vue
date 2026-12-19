@@ -91,7 +91,7 @@ onBeforeUnmount(() => {
 <template>
   <span ref="rootRef" data-slot="shimmering-text" class="relative inline-block align-baseline">
     <span class="sr-only">{{ text }}</span>
-    <span aria-hidden="true" class="inline-block">
+    <span aria-hidden="true" class="inline-block" :dir="isCursiveScript ? undefined : 'ltr'">
       <template v-for="(unit, index) in units" :key="`${unit.text}-${index}`">
         <span v-if="unit.isSpace" class="whitespace-pre">{{ unit.text }}</span>
         <Motion

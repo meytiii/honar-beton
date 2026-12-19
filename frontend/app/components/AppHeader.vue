@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, House, Package, Calculator, HardHat, Images, Info, Phone } from 'lucide-vue-next'
+import { ShoppingCart, UserRound, Menu, X, LayoutDashboard, LogOut, House, Package, Calculator, HardHat, Images, Info, Phone, ShieldCheck } from 'lucide-vue-next'
 import type { Component } from 'vue'
 import { AnimatePresence, Motion } from 'motion-v'
 import { site } from '~/config/site'
 
 const route = useRoute()
 const auth = useAuthStore()
+const { isAdmin } = useAdmin()
 const cart = useCartStore()
 const ui = useUiStore()
 
@@ -18,7 +19,8 @@ const indicator = ref({ left: 0, width: 0 })
 const indicatorReady = ref(false)
 const indicatorVisible = ref(false)
 
-const activeNavIndex = computed(() => site.nav.findIndex((item) => isActive(item.to)))
+const navItems = computed(() => (isAdmin.value ? [...site.nav, { label: 'ADMIN', to: '/admin' }] : site.nav))
+const activeNavIndex = computed(() => navItems.value.findIndex((item) => isActive(item.to)))
 
 // Icons for the desktop navbar and mobile menu, keyed by nav route.
 const navIcons: Record<string, Component> = {
@@ -29,6 +31,7 @@ const navIcons: Record<string, Component> = {
   '/portfolio': Images,
   '/about': Info,
   '/contact': Phone,
+  '/admin': ShieldCheck,
 }
 
 function measureIndicator() {
@@ -46,7 +49,7 @@ function measureIndicator() {
   indicatorVisible.value = true
 }
 
-watch(activeNavIndex, () => nextTick(measureIndicator))
+watch([activeNavIndex, () => navItems.value.length], () => nextTick(measureIndicator))
 
 function isActive(to: string) {
   if (to === '/') return route.path === '/'
@@ -165,16 +168,16 @@ async function trackHeader() {
       class="pointer-events-none absolute inset-y-0 start-0 hidden w-[288px] bg-gradient-to-l from-brand-dark/85 via-brand-dark/45 to-transparent lg:block min-[1728px]:hidden"
       aria-hidden="true"
     />
-    <div class="container-page relative z-10 flex h-[72px] items-center gap-3">
+    <div class="container-page relative z-10 flex h-[72px] items-center gap-2 xl:gap-3">
       <AppLogo variant="light" />
 
-      <nav ref="navRef" aria-label="ناوبری اصلی" class="relative mx-auto hidden items-center gap-0.5 lg:flex xl:gap-1">
+      <nav ref="navRef" aria-label="ناوبری اصلی" class="relative mx-auto hidden items-center gap-0 lg:flex xl:gap-1">
         <NuxtLink
-          v-for="item in site.nav"
+          v-for="item in navItems"
           :key="item.to"
           :to="item.to"
           data-nav-link
-          class="group relative inline-flex items-center gap-1.5 whitespace-nowrap rounded-md px-2 py-2 text-[13px] font-medium transition-colors xl:px-3 xl:text-sm"
+          class="group relative inline-flex items-center gap-1 whitespace-nowrap rounded-md px-1.5 py-2 text-xs font-medium transition-colors xl:gap-1.5 xl:px-3 xl:text-sm"
           :class="isActive(item.to) ? 'text-white' : 'text-white/75 hover:text-white'"
           :aria-current="isActive(item.to) ? 'page' : undefined"
         >
@@ -303,7 +306,7 @@ async function trackHeader() {
 
             <nav aria-label="ناوبری موبایل" class="mt-4">
               <ul class="divide-y divide-line">
-                <li v-for="item in site.nav" :key="item.to">
+                <li v-for="item in navItems" :key="item.to">
                   <NuxtLink
                     :to="item.to"
                     class="flex items-center justify-between py-3 text-[15px] font-medium transition-colors"
