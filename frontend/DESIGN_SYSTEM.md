@@ -171,6 +171,7 @@
 * **`/account/notifications`:** unread list, mark one/all read.
 
 ### Admin panel (`/admin/*`, `layouts/admin.vue`)
+* **Media:** every image field in admin forms (product images, specialist avatar and portfolio images, portfolio/service images) uses `MediaUploader` — a drag-and-drop / click dropzone with thumbnails and remove buttons; the first product image is the primary one. There is no manual key/URL input. Mock mode stores a downscaled (≤1280px, WebP) data URL as the key; real mode has no backend public-media upload endpoint yet and shows an error.
 * **Search:** every admin list search uses `SearchBox` — the same light `SearchPill` as the listing pages (collapsed «جستجو» pill expanding to the input with clear button, no suggestions), bound to the live filter query.
 * **Access:** login gate (OTP modal) → staff check (`user.is_staff && is_active`); non-staff users see a «دسترسی به پنل مدیریت ندارید» card. Sidebar groups are filtered by permission codes (`useAdmin().can(code)` mirrors backend `HasAdminPermission`), and every page also re-checks its permission and shows the backend `PERMISSION_DENIED` message if called directly. Staff also get a «پنل مدیریت» link in the account sidebar. All admin pages are `noindex`.
 * **Dashboard (`/admin`):** billing overview cards (active orders, contract totals, verified/pending/bounced/failed payments, by-type table — `orders.view`) plus queue counters for pending quotes, orders awaiting shipping, project requests awaiting review and new service leads, each linking to its list.

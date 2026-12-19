@@ -52,7 +52,7 @@ const fields = computed<AdminField[]>(() => [
   { key: 'operating_cities', label: 'شهرهای فعالیت', type: 'lines', help: 'هر خط یک شهر.' },
   { key: 'specialty_tags', label: 'برچسب‌های تخصص', type: 'lines', help: 'هر خط یک برچسب.' },
   { key: 'experience_years', label: 'سابقه (سال)', type: 'number', default: 0, ltr: true },
-  { key: 'avatar_key', label: 'کلید یا نشانی تصویر پروفایل', ltr: true, placeholder: '/images/avatar_civil_structural.webp' },
+  { key: 'avatar_key', label: 'تصویر پروفایل', type: 'media' },
   { key: 'internal_phone', label: 'تلفن داخلی (مخفی از کاربران)', ltr: true, help: 'این شماره فقط در پنل مدیریت نمایش داده می‌شود.' },
   { key: 'bio', label: 'معرفی کوتاه', type: 'textarea', full: true },
   { key: 'resume_summary', label: 'خلاصه رزومه', type: 'textarea', full: true },
@@ -86,7 +86,7 @@ const portfolioFields: AdminField[] = [
   { key: 'title', label: 'عنوان نمونه‌کار', required: true, full: true },
   { key: 'city', label: 'شهر' },
   { key: 'description', label: 'توضیحات', type: 'textarea', full: true },
-  { key: 'media_keys', label: 'کلید یا نشانی تصاویر', type: 'lines', full: true, help: 'هر خط یک کلید رسانه یا نشانی تصویر.' },
+  { key: 'media_keys', label: 'تصاویر نمونه‌کار', type: 'media', multiple: true, full: true },
 ]
 
 function portfolioToForm(item: Record<string, any>) {
@@ -94,7 +94,7 @@ function portfolioToForm(item: Record<string, any>) {
     title: item.title,
     city: item.city ?? '',
     description: item.description ?? '',
-    media_keys: (item.media_keys ?? []).join('\n'),
+    media_keys: [...(item.media_keys ?? [])],
   }
 }
 </script>
@@ -160,6 +160,10 @@ function portfolioToForm(item: Record<string, any>) {
       add-label="افزودن نمونه‌کار"
       empty-text="برای این متخصص هنوز نمونه‌کاری ثبت نشده است."
       @close="portfolioTarget = null"
-    />
+    >
+      <template #cell-media_keys="{ item }">
+        <span class="tabular">{{ (item.media_keys as string[]).length ? `${toFaDigits((item.media_keys as string[]).length)} تصویر` : '—' }}</span>
+      </template>
+    </AdminModalCrud>
   </template>
 </template>

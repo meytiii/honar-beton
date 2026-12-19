@@ -50,10 +50,11 @@ const fields = computed<AdminField[]>(() => [
   },
   {
     key: 'media',
-    label: 'کلید یا نشانی تصاویر',
-    type: 'lines',
+    label: 'تصاویر محصول',
+    type: 'media',
+    multiple: true,
     full: true,
-    help: 'هر خط یک کلید رسانه یا نشانی تصویر؛ تصویر اول به عنوان تصویر اصلی ثبت می‌شود.',
+    help: 'تصویر اول به عنوان تصویر اصلی ثبت می‌شود.',
   },
 ])
 
@@ -65,7 +66,7 @@ function toForm(item: Record<string, any>) {
     is_active: item.is_active,
     description: item.description ?? '',
     specifications: JSON.stringify(item.specifications ?? {}, null, 2),
-    media: (item.media ?? []).map((m: { file_key: string }) => m.file_key).join('\n'),
+    media: (item.media ?? []).map((m: { file_key: string }) => m.file_key),
   }
 }
 
@@ -82,11 +83,9 @@ function toPayload(form: Record<string, any>) {
       throw new Error('«مشخصات فنی» باید یک شیء JSON باشد.')
     }
   }
-  const media = String(form.media ?? '')
-    .split(/\r?\n/)
-    .map((s) => s.trim())
+  const media = (Array.isArray(form.media) ? form.media : [])
     .filter(Boolean)
-    .map((file_key, i) => ({ file_key, is_primary: i === 0, sort_order: i }))
+    .map((file_key: string, i: number) => ({ file_key, is_primary: i === 0, sort_order: i }))
   return {
     category: form.category,
     name: String(form.name ?? '').trim(),

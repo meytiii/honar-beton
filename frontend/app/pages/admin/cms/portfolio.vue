@@ -23,7 +23,7 @@ const fields: AdminField[] = [
   { key: 'completion_year', label: 'سال اجرا', type: 'number', ltr: true },
   { key: 'sort_order', label: 'ترتیب نمایش', type: 'number', default: 0 },
   { key: 'description', label: 'توضیحات', type: 'textarea', full: true },
-  { key: 'media_keys', label: 'کلید یا نشانی تصاویر', type: 'lines', full: true, placeholder: '/images/portfolio_residential_villa.webp', help: 'هر خط یک کلید رسانه یا نشانی تصویر.' },
+  { key: 'media_keys', label: 'تصاویر پروژه', type: 'media', multiple: true, full: true },
   { key: 'is_active', label: 'نمایش در سایت', type: 'checkbox', default: true },
 ]
 
@@ -36,7 +36,7 @@ function toForm(item: Record<string, any>) {
     completion_year: item.completion_year ?? '',
     sort_order: item.sort_order ?? 0,
     description: item.description ?? '',
-    media_keys: (item.media_keys ?? []).join('\n'),
+    media_keys: [...(item.media_keys ?? [])],
     is_active: item.is_active,
   }
 }
@@ -50,7 +50,7 @@ function toPayload(form: Record<string, any>) {
     completion_year: form.completion_year === '' || form.completion_year === null ? null : Number(form.completion_year),
     sort_order: Number(form.sort_order) || 0,
     description: String(form.description ?? '').trim(),
-    media_keys: String(form.media_keys ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+    media_keys: Array.isArray(form.media_keys) ? form.media_keys : [],
     is_active: Boolean(form.is_active),
   }
 }

@@ -19,7 +19,7 @@ const fields: AdminField[] = [
   { key: 'summary', label: 'خلاصه', full: true },
   { key: 'description', label: 'توضیحات', type: 'textarea', full: true },
   { key: 'features', label: 'ویژگی‌ها', type: 'lines', full: true, help: 'هر خط یک ویژگی.' },
-  { key: 'media_keys', label: 'کلید یا نشانی تصاویر', type: 'lines', full: true, help: 'هر خط یک کلید رسانه یا نشانی تصویر.' },
+  { key: 'media_keys', label: 'تصاویر خدمت', type: 'media', multiple: true, full: true },
   { key: 'sort_order', label: 'ترتیب نمایش', type: 'number', default: 0 },
   { key: 'is_active', label: 'نمایش در سایت', type: 'checkbox', default: true },
 ]
@@ -31,7 +31,7 @@ function toForm(item: Record<string, any>) {
     summary: item.summary ?? '',
     description: item.description ?? '',
     features: (item.features ?? []).join('\n'),
-    media_keys: (item.media_keys ?? []).join('\n'),
+    media_keys: [...(item.media_keys ?? [])],
     sort_order: item.sort_order ?? 0,
     is_active: item.is_active,
   }
@@ -44,7 +44,7 @@ function toPayload(form: Record<string, any>) {
     summary: String(form.summary ?? '').trim(),
     description: String(form.description ?? '').trim(),
     features: String(form.features ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
-    media_keys: String(form.media_keys ?? '').split(/\r?\n/).map((s) => s.trim()).filter(Boolean),
+    media_keys: Array.isArray(form.media_keys) ? form.media_keys : [],
     sort_order: Number(form.sort_order) || 0,
     is_active: Boolean(form.is_active),
   }

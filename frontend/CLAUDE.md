@@ -22,7 +22,7 @@ frontend/
     components/             # auto-imported: AppHeader (desktop navbar + mobile menu, both use HeaderSearch), HeaderSearch (product suggestions), SearchPill (shared expanding «جستجو» pill; also used by /products, /specialists, /portfolio), SearchBox (drop-in in-page search: SearchPill light + v-model query, no suggestions; used by every admin list search), SearchSuggestions (shared live-suggestion dropdown), AppFooter, AppLogo, BaseModal, AuthOtpModal, CartDrawer,
                             # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
                             # ProcessSteps, Breadcrumbs, CountdownTimer,
-                            # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal),
+                            # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal), MediaUploader (drag-and-drop image uploader for admin media fields),
                             # ui/Hint (tooltip component for hover/focus hints; replaces native title)
     composables/useSeo.ts   # usePageSeo({ title, description, path?, image?, type?, noindex? })
     composables/useListingSearch.ts # live suggestions + combobox keyboard state for the listing-page searches
@@ -118,7 +118,7 @@ Guests can browse only. Quote requests (`POST /quotes/`), specialist project req
 
 ## 7. Current Known Gaps / Next Steps
 
-- **Admin panel** (`/admin`) is implemented and tested in mock mode only; it has not been exercised against a running real backend yet. Catalog/CMS media are entered as storage keys/URLs (no upload endpoint exists in the backend yet), and CSV/XLSX import preview in mock mode only parses CSV.
+- **Admin panel** (`/admin`) is implemented and tested in mock mode only; it has not been exercised against a running real backend yet. Media fields use `MediaUploader` (drag-and-drop image upload), but the backend has no public-media upload endpoint yet: mock mode stores a downscaled data URL as the key, and real mode stops with an error until such an endpoint exists. CSV/XLSX import preview in mock mode only parses CSV.
 - **Legal pages** are drafts with placeholder Persian text; **real product/project images** and **real contact details** are pending from the client.
 - **Estimator:** base rates/factors/sources are 1405 approximations in `app/config/estimator.ts`. Missing business inputs: cement/stone-powder/nano coefficients, a possible facade rate table, and whether the Eng. Sabouri package shows a price/discount (currently it intentionally shows none). If rates become admin-editable, move the config behind a backend endpoint.
 - **Real API mode** has not been exercised against a running backend yet; verify auth refresh, multipart upload (`upload-attachment`, admin manual-payment attachment, import preview), admin list shapes (the UI tolerates both plain arrays and paginated results) and `quote_expiration_warnings` string handling when connecting.

@@ -86,7 +86,9 @@ export interface AdminFieldOption {
 export interface AdminField {
   key: string
   label: string
-  type?: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'multiselect' | 'lines' | 'json'
+  type?: 'text' | 'textarea' | 'number' | 'checkbox' | 'select' | 'multiselect' | 'lines' | 'json' | 'media'
+  /** For `media` fields: allow several images (form value becomes string[]). */
+  multiple?: boolean
   options?: AdminFieldOption[]
   required?: boolean
   placeholder?: string

@@ -1,4 +1,4 @@
-import { apiDownload, apiRequest } from './http'
+import { apiDownload, apiRequest, isMockMode } from './http'
 import type {
   AdminCategory,
   AdminCategoryAttribute,
@@ -25,6 +25,52 @@ import type {
   StaffMember,
   SystemSetting,
 } from '~/types/api'
+
+const MEDIA_MAX_BYTES = 5 * 1024 * 1024
+const MEDIA_MAX_SIDE = 1280
+
+function readAsDataUrl(file: File): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(new Error('خواندن فایل تصویر ناموفق بود.'))
+    reader.readAsDataURL(file)
+  })
+}
+
+// Mock upload: downscale to a small data URL so it fits in the localStorage mock DB and
+// mediaUrl() passes it straight to <img>. Real mode has no public-media upload endpoint yet.
+async function mockImageKey(file: File): Promise<string> {
+  const url = URL.createObjectURL(file)
+  try {
+    const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+      const image = new Image()
+      image.onload = () => resolve(image)
+      image.onerror = () => reject(new Error('تصویر انتخاب‌شده قابل خواندن نیست.'))
+      image.src = url
+    })
+    const scale = Math.min(1, MEDIA_MAX_SIDE / Math.max(img.naturalWidth, img.naturalHeight))
+    const canvas = document.createElement('canvas')
+    canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
+    canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
+    const ctx = canvas.getContext('2d')
+    if (!ctx) return readAsDataUrl(file)
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height)
+    const out = canvas.toDataURL('image/webp', 0.82)
+    return out.startsWith('data:image/') ? out : readAsDataUrl(file)
+  } finally {
+    URL.revokeObjectURL(url)
+  }
+}
+
+/** Uploads an admin media image; returns the key to store in the product/specialist/CMS payload. */
+export async function adminUploadMedia(file: File): Promise<{ file_key: string }> {
+  if (!file.type.startsWith('image/')) throw new Error('فقط فایل تصویری مجاز است.')
+  if (file.size > MEDIA_MAX_BYTES) throw new Error('حجم تصویر نباید بیشتر از ۵ مگابایت باشد.')
+  // shortcut: mock keeps the image inline as a data URL; swap for the backend upload endpoint once it exists
+  if (isMockMode()) return { file_key: await mockImageKey(file) }
+  throw new Error('آپلود تصویر هنوز در بک‌اند پیاده‌سازی نشده است.')
+}
 
 // Typed admin-panel endpoints (mirrors backend /api/v1/admin/**, see backend/docs/openapi.yaml).
 // Admin lists are plain arrays (no pagination), except the fallback guard below.

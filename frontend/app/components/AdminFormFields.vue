@@ -58,6 +58,17 @@ function toggleMulti(f: AdminField, value: string) {
           <p v-if="!(f.options ?? []).length" class="text-xs text-ink-3 sm:col-span-2 lg:col-span-3">گزینه‌ای وجود ندارد.</p>
         </div>
 
+        <div v-else-if="f.type === 'media'">
+          <MediaUploader
+            :input-id="`${uid}-${f.key}`"
+            :model-value="form[f.key]"
+            :multiple="f.multiple"
+            :label="f.label"
+            :disabled="editing && f.disabledWhenEditing"
+            @update:model-value="form[f.key] = $event"
+          />
+        </div>
+
         <textarea
           v-else-if="f.type === 'textarea' || f.type === 'lines' || f.type === 'json'"
           :id="`${uid}-${f.key}`"
