@@ -195,25 +195,28 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
       <div class="flex h-full items-center">
         <button
           type="button"
-          class="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg transition-colors"
+          class="flex h-10 shrink-0 items-center rounded-lg transition-colors"
           :class="dark ? 'text-white/80 hover:text-white' : 'text-ink-2 hover:text-ink'"
           :aria-label="open ? label : 'باز کردن جست‌وجو'"
           :aria-expanded="open"
           :aria-controls="`${idPrefix}-input`"
           @click="onIconClick"
         >
-          <Search :size="18" :stroke-width="1.75" class="shrink-0" aria-hidden="true" />
+          <span class="grid h-10 w-10 shrink-0 place-items-center">
+            <Search :size="18" :stroke-width="1.75" class="shrink-0" aria-hidden="true" />
+          </span>
+          <span
+            class="flex shrink-0 items-center overflow-hidden whitespace-nowrap text-sm transition-[max-width,opacity] ease-[var(--ease-brand)]"
+            :class="[
+              open ? 'max-w-0 opacity-0 duration-150 delay-0' : 'max-w-[3.5rem] opacity-100 duration-300 delay-100',
+              overlayOnNarrow ? 'max-[359px]:hidden' : '',
+              dark ? 'text-white' : 'text-ink',
+            ]"
+            aria-hidden="true"
+          >
+            جستجو
+          </span>
         </button>
-        <span
-          class="flex shrink-0 items-center overflow-hidden whitespace-nowrap text-sm transition-[max-width,opacity] ease-[var(--ease-brand)]"
-          :class="[
-            open ? 'max-w-0 opacity-0 duration-150 delay-0' : 'max-w-[3.5rem] opacity-100 duration-300 delay-100',
-            overlayOnNarrow ? 'max-[359px]:hidden' : '',
-          ]"
-          aria-hidden="true"
-        >
-          جستجو
-        </span>
         <input
           :id="`${idPrefix}-input`"
           ref="input"
