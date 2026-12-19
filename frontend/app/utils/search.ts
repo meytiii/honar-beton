@@ -1,3 +1,6 @@
+import type { SpecialistType } from '~/types/api'
+import { SPECIALIST_TYPE_LABEL } from './status'
+
 /** Text normalization for Persian/Arabic-tolerant client-side search. */
 export function normalizeSearchText(input: string): string {
   return input
@@ -72,6 +75,16 @@ export interface FuzzyFields {
   body?: string
 }
 
+/** One row of a live-suggestion dropdown (navbar and listing-page searches). */
+export interface SearchSuggestion {
+  id: string
+  to: string
+  title: string
+  subtitle?: string
+  image?: string
+  initials?: string
+}
+
 /** Searchable fields for a catalog product. */
 export function productSearchFields(product: {
   name: string
@@ -83,6 +96,36 @@ export function productSearchFields(product: {
     primary: product.name,
     secondary: `${product.category?.name ?? ''} ${(product.variants ?? []).map((v) => v.sku).join(' ')}`,
     body: product.description,
+  }
+}
+
+/** Searchable fields for a specialist directory entry. */
+export function specialistSearchFields(s: {
+  full_name: string
+  specialist_type: SpecialistType
+  categories?: { name: string }[]
+  specialty_tags?: string[]
+  operating_cities?: string[]
+  bio?: string
+}): FuzzyFields {
+  return {
+    primary: s.full_name,
+    secondary: [SPECIALIST_TYPE_LABEL[s.specialist_type], ...(s.categories ?? []).map((c) => c.name), ...(s.specialty_tags ?? [])].join(' '),
+    body: `${(s.operating_cities ?? []).join(' ')} ${s.bio ?? ''}`,
+  }
+}
+
+/** Searchable fields for a portfolio project. */
+export function portfolioSearchFields(p: {
+  title: string
+  category_label?: string
+  location?: string
+  description?: string
+}): FuzzyFields {
+  return {
+    primary: p.title,
+    secondary: `${p.category_label ?? ''} ${p.location ?? ''}`,
+    body: p.description ?? '',
   }
 }
 

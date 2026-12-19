@@ -49,6 +49,32 @@ watch(
   },
 )
 
+const {
+  items: suggestionItems,
+  show: suggestionsShown,
+  trimmedQuery: suggestionQuery,
+  loading: suggestionsLoading,
+  error: suggestionsError,
+  activeIndex: suggestionIndex,
+  activeDescendant: suggestionActiveDescendant,
+  onKeydown: onSearchKeydown,
+  activate: activateSearch,
+  dismiss: dismissSearch,
+} = useListingSearch({
+  open: searchOpen,
+  query: searchInput,
+  idPrefix: 'portfolio-search',
+  loader: () => api.getPortfolio(),
+  fields: portfolioSearchFields,
+  toItem: (p) => ({
+    id: p.id,
+    to: `/portfolio/${p.slug}`,
+    title: p.title,
+    subtitle: p.category_label,
+    image: portfolioImage(p.media_keys[0]),
+  }),
+})
+
 function updateQuery(patch: Record<string, string | undefined>) {
   const next: Record<string, string> = { ...flatQuery.value }
   for (const [k, v] of Object.entries(patch)) {
@@ -59,6 +85,7 @@ function updateQuery(patch: Record<string, string | undefined>) {
 }
 
 function applySearch() {
+  dismissSearch()
   updateQuery({ search: searchInput.value.trim() || undefined })
 }
 
@@ -109,10 +136,31 @@ function clearFilters() {
           variant="light"
           placeholder="جست‌وجوی عنوان یا توضیح پروژه"
           label="جست‌وجو در نمونه‌کارها"
+          combobox
+          :panel-open="suggestionsShown"
+          :active-descendant="suggestionActiveDescendant"
           class="min-w-0 max-w-full"
           @submit="applySearch"
+          @keydown="onSearchKeydown"
+          @focusin="activateSearch"
+          @input="activateSearch"
           @close="searchInput = flatQuery.search ?? ''"
-        />
+        >
+          <SearchSuggestions
+            id-prefix="portfolio-search"
+            :show="suggestionsShown"
+            :query="suggestionQuery"
+            :items="suggestionItems"
+            :active-index="suggestionIndex"
+            :loading="suggestionsLoading"
+            :error="suggestionsError"
+            error-label="دریافت نمونه‌کارها ناموفق بود."
+            image-fallback="/images/project_placeholder.webp"
+            layout="page"
+            @hover="suggestionIndex = $event"
+            @select="searchOpen = false"
+          />
+        </SearchPill>
         <div class="flex flex-wrap items-center gap-2 lg:ms-auto">
           <div>
             <label for="portfolio-category" class="sr-only">دسته‌بندی پروژه</label>

@@ -73,6 +73,33 @@ watch(
   },
 )
 
+const {
+  items: suggestionItems,
+  show: suggestionsShown,
+  trimmedQuery: suggestionQuery,
+  loading: suggestionsLoading,
+  error: suggestionsError,
+  activeIndex: suggestionIndex,
+  activeDescendant: suggestionActiveDescendant,
+  onKeydown: onSearchKeydown,
+  activate: activateSearch,
+  dismiss: dismissSearch,
+} = useListingSearch({
+  open: searchOpen,
+  query: searchInput,
+  idPrefix: 'specialist-search',
+  loader: () => api.getSpecialists({ page_size: 100 }),
+  fields: specialistSearchFields,
+  toItem: (s) => ({
+    id: s.id,
+    to: `/specialists/${s.slug}`,
+    title: s.full_name,
+    subtitle: [SPECIALIST_TYPE_LABEL[s.specialist_type], s.categories[0]?.name].filter(Boolean).join('، '),
+    image: mediaUrl(s.avatar_key, '') || undefined,
+    initials: specialistInitials(s.full_name),
+  }),
+})
+
 function updateQuery(patch: Record<string, string | undefined>) {
   const next: Record<string, string> = { ...flatQuery.value }
   if (!('page' in patch)) delete next.page
@@ -84,6 +111,7 @@ function updateQuery(patch: Record<string, string | undefined>) {
 }
 
 function applySearch() {
+  dismissSearch()
   updateQuery({ search: searchInput.value.trim() || undefined })
 }
 
@@ -141,10 +169,30 @@ const cityDropdownOptions = [
           variant="light"
           placeholder="جست‌وجوی نام یا تخصص"
           label="جست‌وجوی متخصص"
+          combobox
+          :panel-open="suggestionsShown"
+          :active-descendant="suggestionActiveDescendant"
           class="min-w-0 max-w-full"
           @submit="applySearch"
+          @keydown="onSearchKeydown"
+          @focusin="activateSearch"
+          @input="activateSearch"
           @close="searchInput = flatQuery.search ?? ''"
-        />
+        >
+          <SearchSuggestions
+            id-prefix="specialist-search"
+            :show="suggestionsShown"
+            :query="suggestionQuery"
+            :items="suggestionItems"
+            :active-index="suggestionIndex"
+            :loading="suggestionsLoading"
+            :error="suggestionsError"
+            error-label="دریافت متخصصان ناموفق بود."
+            layout="page"
+            @hover="suggestionIndex = $event"
+            @select="searchOpen = false"
+          />
+        </SearchPill>
 
         <div class="flex flex-wrap items-center gap-2 xl:ms-auto">
           <div>

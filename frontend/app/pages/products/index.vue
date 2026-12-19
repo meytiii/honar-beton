@@ -94,6 +94,35 @@ watch(
   },
 )
 
+const {
+  items: suggestionItems,
+  show: suggestionsShown,
+  trimmedQuery: suggestionQuery,
+  loading: suggestionsLoading,
+  error: suggestionsError,
+  activeIndex: suggestionIndex,
+  activeDescendant: suggestionActiveDescendant,
+  onKeydown: onSearchKeydown,
+  activate: activateSearch,
+  dismiss: dismissSearch,
+} = useListingSearch({
+  open: searchOpen,
+  query: searchInput,
+  idPrefix: 'product-search',
+  loader: () => api.getProducts({ page_size: 100 }),
+  fields: productSearchFields,
+  toItem: (p) => {
+    const media = p.media.find((m) => m.is_primary) ?? p.media[0]
+    return {
+      id: p.id,
+      to: `/products/${p.slug}`,
+      title: p.name,
+      subtitle: p.category?.name,
+      image: mediaUrl(media?.file_key, '/images/product_placeholder.webp'),
+    }
+  },
+})
+
 function updateQuery(patch: Record<string, string | undefined>) {
   const next: Record<string, string> = { ...flatQuery.value }
   if (!('page' in patch)) delete next.page
@@ -117,6 +146,7 @@ function clearFilters() {
 }
 
 function applySearch() {
+  dismissSearch()
   updateQuery({ search: searchInput.value.trim() || undefined })
 }
 
@@ -264,10 +294,30 @@ watch(
               variant="light"
               placeholder="جست‌وجو در محصولات"
               label="جست‌وجو در محصولات"
+              combobox
+              :panel-open="suggestionsShown"
+              :active-descendant="suggestionActiveDescendant"
               class="min-w-0 max-sm:max-w-[calc(100%-9.5rem)]"
               @submit="applySearch"
+              @keydown="onSearchKeydown"
+              @focusin="activateSearch"
+              @input="activateSearch"
               @close="searchInput = flatQuery.search ?? ''"
-            />
+            >
+              <SearchSuggestions
+                id-prefix="product-search"
+                :show="suggestionsShown"
+                :query="suggestionQuery"
+                :items="suggestionItems"
+                :active-index="suggestionIndex"
+                :loading="suggestionsLoading"
+                :error="suggestionsError"
+                error-label="دریافت محصولات ناموفق بود."
+                layout="page"
+                @hover="suggestionIndex = $event"
+                @select="searchOpen = false"
+              />
+            </SearchPill>
             <div>
               <label for="product-sort" class="sr-only">مرتب‌سازی</label>
               <AnimatedDropdown

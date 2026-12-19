@@ -10,6 +10,8 @@ const props = withDefaults(
     placeholder?: string
     label?: string
     combobox?: boolean
+    // Whether the suggestion panel is actually visible (combobox aria-expanded when the owner gates it).
+    panelOpen?: boolean
     activeDescendant?: string
     // Below xl the open pill overlays the whole header row (navbar search with no room to grow).
     overlayOnNarrow?: boolean
@@ -20,6 +22,7 @@ const props = withDefaults(
     placeholder: 'جست‌وجوی محصولات',
     label: 'جست‌وجوی محصولات',
     combobox: false,
+    panelOpen: undefined,
     activeDescendant: undefined,
     overlayOnNarrow: false,
   },
@@ -227,7 +230,7 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
           autocomplete="off"
           :role="combobox ? 'combobox' : undefined"
           :aria-controls="combobox ? `${idPrefix}-panel` : undefined"
-          :aria-expanded="combobox ? open && !!query.trim() : undefined"
+          :aria-expanded="combobox ? (panelOpen ?? (open && !!query.trim())) : undefined"
           :aria-activedescendant="combobox ? activeDescendant : undefined"
           :tabindex="open ? 0 : -1"
           class="search-input h-full min-w-0 flex-1 bg-transparent pe-1 text-sm transition-opacity ease-[var(--ease-brand)] focus:outline-none"
