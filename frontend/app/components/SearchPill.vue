@@ -43,7 +43,7 @@ const rootClass = computed(() => {
     // Width transitions only at xl (inline); below xl the JS morph follows the header-row overlay.
     const xlTransition = 'xl:transition-[width] xl:duration-[380ms] xl:ease-[var(--ease-brand)]'
     if (open.value) {
-      return `xl:w-64 ${xlTransition} max-xl:absolute max-xl:inset-x-4 max-xl:inset-y-0 max-xl:z-20 max-xl:flex max-xl:items-center sm:max-xl:inset-x-6 lg:max-xl:inset-x-8`
+      return `xl:w-52 ${xlTransition} max-xl:absolute max-xl:inset-x-4 max-xl:inset-y-0 max-xl:z-20 max-xl:flex max-xl:items-center sm:max-xl:inset-x-6 lg:max-xl:inset-x-8`
     }
     if (holdOverlay.value) {
       return `w-[6.5rem] max-[359px]:w-10 pointer-events-none ${xlTransition} max-xl:absolute max-xl:inset-x-4 max-xl:inset-y-0 max-xl:z-20 max-xl:flex max-xl:items-center sm:max-xl:inset-x-6 lg:max-xl:inset-x-8`
@@ -153,13 +153,21 @@ function closeSearch() {
 }
 
 function onIconClick() {
-  if (open.value) input.value?.focus()
-  else openSearch()
+  if (open.value) {
+    if (query.value.trim()) onSubmit()
+    else input.value?.focus()
+  } else {
+    openSearch()
+  }
 }
 
-function clear() {
-  query.value = ''
-  nextTick(() => input.value?.focus())
+function onActionClick() {
+  if (query.value) {
+    query.value = ''
+    nextTick(() => input.value?.focus())
+  } else {
+    closeSearch()
+  }
 }
 
 function onKeydown(e: KeyboardEvent) {
@@ -187,33 +195,34 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
 </script>
 
 <template>
-  <form ref="root" role="search" class="relative" :class="rootClass" @submit.prevent="onSubmit" @mousedown.self="closeSearch" @keydown="onKeydown">
-    <div
-      class="relative z-10 h-10 w-full overflow-hidden rounded-lg border transition-[border-color,background-color] duration-300 ease-[var(--ease-brand)]"
-      :class="[
-        open ? (dark ? (overlayOnNarrow ? 'border-white/40 bg-brand-dark-2 xl:bg-white/15' : 'border-white/40 bg-white/15') : 'border-brand bg-surface') : 'border-transparent bg-transparent',
-        !open && (dark ? 'hover:bg-white/10' : 'hover:bg-muted'),
-      ]"
-    >
+  <form
+    ref="root"
+    role="search"
+    class="emb-search relative"
+    :class="[rootClass, dark ? 'emb-search--dark' : 'emb-search--light']"
+    :data-open="open"
+    @submit.prevent="onSubmit"
+    @mousedown.self="closeSearch"
+    @keydown="onKeydown"
+  >
+    <div class="emb-search__shell relative z-10 h-10 w-full overflow-hidden rounded-full">
       <div class="flex h-full items-center">
         <button
           type="button"
-          class="flex h-10 shrink-0 items-center rounded-lg transition-colors"
-          :class="dark ? 'text-white/80 hover:text-white' : 'text-ink-2 hover:text-ink'"
+          class="emb-search__trigger flex h-10 shrink-0 items-center rounded-full"
           :aria-label="open ? label : 'باز کردن جست‌وجو'"
           :aria-expanded="open"
           :aria-controls="`${idPrefix}-input`"
           @click="onIconClick"
         >
           <span class="grid h-10 w-10 shrink-0 place-items-center">
-            <Search :size="18" :stroke-width="1.75" class="shrink-0" aria-hidden="true" />
+            <Search :size="18" :stroke-width="2" class="emb-search__icon shrink-0" aria-hidden="true" />
           </span>
           <span
-            class="flex shrink-0 items-center overflow-hidden whitespace-nowrap text-sm transition-[max-width,opacity] ease-[var(--ease-brand)]"
+            class="emb-search__label flex shrink-0 items-center overflow-hidden whitespace-nowrap text-sm font-medium"
             :class="[
-              open ? 'max-w-0 opacity-0 duration-150 delay-0' : 'max-w-[3.5rem] opacity-100 duration-300 delay-100',
+              open ? 'max-w-0 pe-0 opacity-0 duration-150 delay-0' : 'max-w-[4.25rem] pe-3 opacity-100 duration-300 delay-100',
               overlayOnNarrow ? 'max-[359px]:hidden' : '',
-              dark ? 'text-white' : 'text-ink',
             ]"
             aria-hidden="true"
           >
@@ -228,26 +237,23 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
           :placeholder="placeholder"
           :aria-label="label"
           autocomplete="off"
+          enterkeyhint="search"
           :role="combobox ? 'combobox' : undefined"
           :aria-controls="combobox ? `${idPrefix}-panel` : undefined"
           :aria-expanded="combobox ? (panelOpen ?? (open && !!query.trim())) : undefined"
           :aria-activedescendant="combobox ? activeDescendant : undefined"
           :tabindex="open ? 0 : -1"
-          class="search-input h-full min-w-0 flex-1 bg-transparent pe-1 text-sm transition-opacity ease-[var(--ease-brand)] focus:outline-none"
-          :class="[
-            dark ? 'text-white placeholder:text-white/60' : 'text-ink placeholder:text-ink-3',
-            open ? 'opacity-100 duration-200 delay-100' : 'pointer-events-none opacity-0 duration-150 delay-0',
-          ]"
+          class="search-input emb-search__input h-full min-w-0 flex-1 bg-transparent pe-1 text-sm focus:outline-none"
+          :class="open ? 'opacity-100' : 'pointer-events-none opacity-0'"
         />
         <button
-          v-if="query && open"
+          v-if="open"
           type="button"
-          class="grid h-10 w-8 shrink-0 place-items-center transition-colors"
-          :class="dark ? 'text-white/60 hover:text-white' : 'text-ink-3 hover:text-ink'"
-          aria-label="پاک کردن جست‌وجو"
-          @click="clear"
+          class="emb-search__close grid h-10 w-9 shrink-0 place-items-center rounded-full"
+          :aria-label="query ? 'پاک کردن جست‌وجو' : 'بستن جست‌وجو'"
+          @click="onActionClick"
         >
-          <X :size="15" :stroke-width="1.75" aria-hidden="true" />
+          <X :size="15" :stroke-width="1.85" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -257,9 +263,171 @@ onBeforeUnmount(() => document.removeEventListener('mousedown', onDocumentPointe
 </template>
 
 <style scoped>
+.emb-search {
+  --emb-duration: 380ms;
+  --emb-morph: var(--ease-brand);
+  --emb-reveal: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.emb-search--light {
+  --emb-ink: var(--color-ink);
+  --emb-icon: var(--color-ink-2);
+  --emb-placeholder: var(--color-ink-3);
+  --emb-focus: var(--color-brand);
+  --emb-well: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-canvas), var(--color-brand-dark) 12%),
+    color-mix(in srgb, var(--color-canvas), var(--color-brand-dark) 3%)
+  );
+  --emb-well-hover: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-canvas), var(--color-brand-dark) 15%),
+    color-mix(in srgb, var(--color-canvas), var(--color-brand-dark) 5%)
+  );
+  --emb-well-open: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-canvas), var(--color-brand-dark) 9%),
+    color-mix(in srgb, var(--color-surface), var(--color-brand-dark) 2%)
+  );
+  --emb-rim:
+    inset 0 2px 4px color-mix(in srgb, var(--color-brand-dark) 26%, transparent),
+    inset 0 1px 1px color-mix(in srgb, var(--color-brand-dark) 14%, transparent),
+    inset 0 -1.5px 1px #ffffff,
+    0 1px 0 rgba(255, 255, 255, 0.8);
+  --emb-rim-open:
+    inset 0 2px 4px color-mix(in srgb, var(--color-brand-dark) 22%, transparent),
+    inset 0 1px 2px color-mix(in srgb, var(--color-brand-dark) 12%, transparent),
+    inset 0 -1.5px 1px #ffffff,
+    0 0 0 1.5px color-mix(in srgb, var(--color-brand) 38%, transparent);
+}
+
+.emb-search--dark {
+  --emb-ink: #ffffff;
+  --emb-icon: rgba(255, 255, 255, 0.86);
+  --emb-placeholder: rgba(255, 255, 255, 0.56);
+  --emb-focus: var(--color-mint);
+  --emb-well: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-brand-dark), #000000 36%),
+    color-mix(in srgb, var(--color-brand-dark-2), #000000 16%)
+  );
+  --emb-well-hover: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-brand-dark), #000000 28%),
+    color-mix(in srgb, var(--color-brand-dark-2), #000000 8%)
+  );
+  --emb-well-open: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--color-brand-dark), #000000 40%),
+    color-mix(in srgb, var(--color-brand-dark-2), #000000 14%)
+  );
+  --emb-rim:
+    inset 0 2px 4px rgba(2, 10, 16, 0.62),
+    inset 0 1px 1px rgba(2, 10, 16, 0.35),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.14),
+    0 1px 0 rgba(255, 255, 255, 0.08);
+  --emb-rim-open:
+    inset 0 2px 4px rgba(2, 10, 16, 0.66),
+    inset 0 1px 2px rgba(2, 10, 16, 0.38),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.18),
+    0 0 0 1.5px color-mix(in srgb, var(--color-mint) 48%, transparent);
+}
+
+.emb-search__shell {
+  background: var(--emb-well);
+  box-shadow: var(--emb-rim);
+  transition:
+    background var(--emb-duration) var(--emb-morph),
+    box-shadow var(--emb-duration) var(--emb-morph);
+}
+
+.emb-search[data-open='false'] .emb-search__shell:hover {
+  background: var(--emb-well-hover);
+}
+
+.emb-search[data-open='true'] .emb-search__shell {
+  background: var(--emb-well-open);
+  box-shadow: var(--emb-rim-open);
+}
+
+.emb-search__trigger {
+  color: var(--emb-icon);
+  transition: color 160ms var(--emb-reveal);
+}
+
+.emb-search__trigger:hover {
+  color: var(--emb-ink);
+}
+
+.emb-search__trigger:focus-visible,
+.emb-search__close:focus-visible {
+  outline: 2px solid var(--emb-focus);
+  outline-offset: -4px;
+}
+
+.emb-search__icon {
+  transition: transform 160ms var(--emb-reveal);
+}
+
+.emb-search__trigger:active .emb-search__icon {
+  transform: scale(0.92);
+}
+
+.emb-search__label {
+  color: var(--emb-ink);
+  transition-property: max-width, opacity;
+  transition-timing-function: var(--emb-morph);
+}
+
+.emb-search__input {
+  color: var(--emb-ink);
+  caret-color: var(--emb-ink);
+  transform: translateX(-10px);
+  transition:
+    transform var(--emb-duration) var(--emb-morph),
+    opacity 110ms ease-out;
+}
+
+.emb-search__input::placeholder {
+  color: var(--emb-placeholder);
+}
+
+.emb-search__close {
+  color: var(--emb-icon);
+  transform: translateX(8px);
+  transition:
+    color 160ms var(--emb-reveal),
+    transform var(--emb-duration) var(--emb-morph),
+    opacity 120ms ease-out;
+}
+
+.emb-search__close:hover {
+  color: var(--emb-ink);
+}
+
+.emb-search[data-open='true'] .emb-search__input,
+.emb-search[data-open='true'] .emb-search__close {
+  transform: translateX(0);
+  transition:
+    color 160ms var(--emb-reveal),
+    transform var(--emb-duration) var(--emb-morph),
+    opacity 180ms 95ms ease-out;
+}
+
 .search-input::-webkit-search-cancel-button,
 .search-input::-webkit-search-decoration {
   -webkit-appearance: none;
   appearance: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .emb-search,
+  .emb-search__shell,
+  .emb-search__icon,
+  .emb-search__label,
+  .emb-search__input,
+  .emb-search__close {
+    transition: none !important;
+  }
 }
 </style>
