@@ -1,7 +1,7 @@
 <template>
   <!-- Fixed low-opacity architectural edge plates blended into the light #F3F6F8 canvas on all pages. -->
   <img
-    src="/images/left_bg.webp"
+    :src="publicAsset('/images/left_bg.webp')"
     alt=""
     aria-hidden="true"
     width="1530"
@@ -12,7 +12,7 @@
     class="page-backdrop page-backdrop--left"
   />
   <img
-    src="/images/right_bg.webp"
+    :src="publicAsset('/images/right_bg.webp')"
     alt=""
     aria-hidden="true"
     width="1530"

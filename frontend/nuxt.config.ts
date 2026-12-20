@@ -2,6 +2,9 @@ import tailwindcss from '@tailwindcss/vite'
 
 // Mock mode runs as an SPA so the localStorage-backed mock API never touches SSR.
 const useMock = process.env.NUXT_PUBLIC_USE_MOCK === 'true'
+const rawBaseUrl = (process.env.NUXT_APP_BASE_URL || '/').trim()
+const baseURL = !rawBaseUrl || rawBaseUrl === '/' ? '/' : `/${rawBaseUrl.replace(/^\/+|\/+$/g, '')}/`
+const withBase = (path: string) => (baseURL === '/' || !path.startsWith('/') ? path : `${baseURL.slice(0, -1)}${path}`)
 
 export default defineNuxtConfig({
   compatibilityDate: '2026-01-01',
@@ -25,6 +28,7 @@ export default defineNuxtConfig({
     },
   },
   app: {
+    baseURL,
     head: {
       htmlAttrs: { lang: 'fa', dir: 'rtl' },
       titleTemplate: 'هنر بتن | Honare Beton | %s',
@@ -41,17 +45,15 @@ export default defineNuxtConfig({
         { property: 'og:type', content: 'website' },
         { property: 'og:site_name', content: 'هنربتن' },
         { property: 'og:locale', content: 'fa_IR' },
-        { property: 'og:image', content: '/images/og-cover.jpg' },
+        { property: 'og:image', content: withBase('/images/og-cover.jpg') },
         { name: 'twitter:card', content: 'summary_large_image' },
       ],
       link: [
-        { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
-        { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-        { rel: 'manifest', href: '/site.webmanifest' },
-        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/IRANYekan-Regular.woff2', crossorigin: 'anonymous' },
-        { rel: 'preload', as: 'font', type: 'font/woff2', href: '/fonts/IRANYekan-Bold.woff2', crossorigin: 'anonymous' },
+        { rel: 'icon', href: withBase('/favicon.ico'), sizes: 'any' },
+        { rel: 'icon', type: 'image/png', sizes: '32x32', href: withBase('/favicon-32x32.png') },
+        { rel: 'icon', type: 'image/png', sizes: '16x16', href: withBase('/favicon-16x16.png') },
+        { rel: 'apple-touch-icon', sizes: '180x180', href: withBase('/apple-touch-icon.png') },
+        { rel: 'manifest', href: withBase('/site.webmanifest') },
       ],
       script: [
         {
@@ -62,8 +64,8 @@ export default defineNuxtConfig({
             name: 'هنربتن',
             alternateName: 'Honar Beton',
             description: 'تأمین مصالح ساختمانی، شبکه پیمانکاران و اجرای تخصصی نمای بتنی',
-            logo: '/images/logo.png',
-            image: '/images/og-cover.jpg',
+            logo: withBase('/images/logo.png'),
+            image: withBase('/images/og-cover.jpg'),
             telephone: '+98-21-12345678',
             address: {
               '@type': 'PostalAddress',

@@ -28,7 +28,9 @@ const props = withDefaults(
 )
 
 const imgRef = ref<HTMLImageElement | null>(null)
-const currentSrc = ref(props.src || props.fallbackSrc)
+const resolvedSrc = computed(() => publicAsset(props.src))
+const resolvedFallback = computed(() => publicAsset(props.fallbackSrc))
+const currentSrc = ref(resolvedSrc.value || resolvedFallback.value)
 const isLoaded = ref(false)
 const hasFailed = ref(false)
 
@@ -40,16 +42,13 @@ const roundedClass = computed(() => {
   return ''
 })
 
-watch(
-  () => props.src,
-  (nextSrc) => {
-    const resolved = nextSrc || props.fallbackSrc
-    if (resolved === currentSrc.value && isLoaded.value) return
-    currentSrc.value = resolved
-    hasFailed.value = false
-    isLoaded.value = false
-  },
-)
+watch([resolvedSrc, resolvedFallback], ([nextSrc, nextFallback]) => {
+  const resolved = nextSrc || nextFallback
+  if (resolved === currentSrc.value && isLoaded.value) return
+  currentSrc.value = resolved
+  hasFailed.value = false
+  isLoaded.value = false
+})
 
 onMounted(() => {
   const el = imgRef.value
@@ -63,9 +62,9 @@ const handleLoad = () => {
 }
 
 const handleError = () => {
-  if (!hasFailed.value && currentSrc.value !== props.fallbackSrc) {
+  if (!hasFailed.value && currentSrc.value !== resolvedFallback.value) {
     hasFailed.value = true
-    currentSrc.value = props.fallbackSrc
+    currentSrc.value = resolvedFallback.value
     return
   }
   isLoaded.value = true

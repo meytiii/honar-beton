@@ -1,6 +1,17 @@
 <div class="hb-splash" role="status" aria-live="polite" aria-label="در حال بارگذاری هنربتن">
   <div class="hb-splash__mark">
-    <img src="/images/logo.png" alt="" width="56" height="56" />
+    <img data-hb-splash-logo alt="" width="56" height="56" />
+    <script>
+      (function () {
+        var img = document.currentScript && document.currentScript.parentNode.querySelector('img[data-hb-splash-logo]')
+        if (!img) return
+        var icon = document.querySelector('link[rel="apple-touch-icon"]')
+        var href = icon ? icon.getAttribute('href') || '' : ''
+        var suffix = '/apple-touch-icon.png'
+        var base = href.endsWith(suffix) ? href.slice(0, -suffix.length) : ''
+        img.src = base + '/images/logo.png'
+      })()
+    </script>
     <span class="hb-splash__name">هنربتن</span>
   </div>
   <p class="hb-splash__tag">از مصالح تا اجرا، همراه پروژه‌های ساختمانی</p>
@@ -8,18 +19,6 @@
 </div>
 <style>
   /* Inline on purpose: the SPA shell shows before the CSS bundle loads, so tokens are written as hex. */
-  @font-face {
-    font-family: "IRANYekan";
-    src: url("/fonts/IRANYekan-Regular.woff2") format("woff2");
-    font-weight: 400;
-    font-display: swap;
-  }
-  @font-face {
-    font-family: "IRANYekan";
-    src: url("/fonts/IRANYekan-Bold.woff2") format("woff2");
-    font-weight: 700;
-    font-display: swap;
-  }
   html, body {
     margin: 0;
     background: #F3F6F8;

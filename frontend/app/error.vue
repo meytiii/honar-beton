@@ -21,7 +21,7 @@ function goHome() {
     <PageBackdrop />
     <header class="bg-brand-dark">
       <div class="container-page flex h-[72px] items-center">
-        <a href="/" class="inline-flex items-center gap-2.5 rounded-lg" aria-label="هنربتن — صفحه اصلی">
+        <NuxtLink to="/" class="inline-flex items-center gap-2.5 rounded-lg" aria-label="هنربتن — صفحه اصلی">
           <div class="h-10 w-10 shrink-0 rounded-full ring-1 ring-white/25">
             <SmartImage
               src="/images/logo.png"
@@ -35,7 +35,7 @@ function goHome() {
             />
           </div>
           <span class="text-xl font-extrabold leading-none text-white">هنربتن</span>
-        </a>
+        </NuxtLink>
       </div>
     </header>
 
@@ -61,7 +61,7 @@ function goHome() {
           </p>
           <div class="mt-6 flex flex-wrap justify-center gap-3">
             <button type="button" class="btn btn-primary" @click="goHome">بازگشت به صفحه اصلی</button>
-            <a href="/products" class="btn btn-outline">مشاهده محصولات</a>
+            <NuxtLink to="/products" class="btn btn-outline">مشاهده محصولات</NuxtLink>
           </div>
         </div>
         <p class="mt-5 text-[13px] text-ink-2">اگر دنبال محصول یا صفحه خاصی هستید، از جست‌وجوی بالای سایت استفاده کنید.</p>

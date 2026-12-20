@@ -144,7 +144,7 @@ async function trackHeader() {
   >
     <!-- Decorative end-cap artwork: full 4:1 image fitted to the bar height, anchored to each outer edge -->
     <img
-      src="/images/navbar_right.webp"
+      :src="publicAsset('/images/navbar_right.webp')"
       alt=""
       aria-hidden="true"
       width="1600"
@@ -152,7 +152,7 @@ async function trackHeader() {
       class="pointer-events-none absolute inset-y-0 start-0 hidden h-full w-auto max-w-none select-none lg:block"
     />
     <img
-      src="/images/navbar_left.webp"
+      :src="publicAsset('/images/navbar_left.webp')"
       alt=""
       aria-hidden="true"
       width="1600"
@@ -283,7 +283,7 @@ async function trackHeader() {
             <div class="flex h-full min-w-0 flex-1 items-end justify-end overflow-hidden" aria-hidden="true">
               <div class="relative aspect-[2.08/1] max-h-full w-full overflow-hidden">
                 <img
-                  src="/images/navbar_left.webp"
+                  :src="publicAsset('/images/navbar_left.webp')"
                   alt=""
                   width="1600"
                   height="400"

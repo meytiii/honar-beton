@@ -101,7 +101,7 @@ const galleryMedia = computed(() => {
   const list = [...p.media]
     .sort((a, b) => Number(a.is_primary === b.is_primary ? a.sort_order - b.sort_order : a.is_primary ? -1 : 1))
     .map((m) => ({ src: mediaUrl(m.file_key, '/images/product_placeholder.webp'), alt: p.name, width: 1600, height: 1200 }))
-  return list.length ? list : [{ src: '/images/product_placeholder.webp', alt: p.name, width: 1600, height: 1200 }]
+  return list.length ? list : [{ src: publicAsset('/images/product_placeholder.webp'), alt: p.name, width: 1600, height: 1200 }]
 })
 
 const jsonLd = computed(() => {

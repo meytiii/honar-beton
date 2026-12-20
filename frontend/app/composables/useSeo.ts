@@ -16,7 +16,7 @@ export function usePageSeo(opts: {
   const base = String(config.public.siteUrl || '').replace(/\/$/, '')
   const resolveText = (v: SeoText) => (typeof v === 'function' ? (v as () => string | undefined)() : unref(v))
   const url = () => `${base}${resolveText(opts.path) ?? route.path}`
-  const image = () => resolveText(opts.image) ?? '/images/og-cover.jpg'
+  const image = () => publicAsset(resolveText(opts.image) ?? '/images/og-cover.jpg')
 
   useSeoMeta({
     title: opts.title,
