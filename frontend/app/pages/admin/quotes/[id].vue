@@ -81,10 +81,13 @@ async function submitAnswer() {
 <template>
   <div v-if="!can('quotes.respond')" class="card p-5 text-sm text-ink-2">شما مجوز مشاهده و پاسخ به استعلام‌ها را ندارید.</div>
   <div v-else>
-    <NuxtLink to="/admin/quotes" class="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-hover">
-      <ChevronRight :size="16" :stroke-width="1.75" aria-hidden="true" />
-      بازگشت به فهرست استعلام‌ها
-    </NuxtLink>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <NuxtLink to="/admin/quotes" class="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-hover">
+        <ChevronRight :size="16" :stroke-width="1.75" aria-hidden="true" />
+        بازگشت به فهرست استعلام‌ها
+      </NuxtLink>
+      <RefreshButton :refresh="load" />
+    </div>
 
     <div v-if="loading" class="mt-4 space-y-3" aria-hidden="true">
       <div class="h-24 rounded-xl skeleton-shimmer" />

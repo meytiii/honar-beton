@@ -83,6 +83,7 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         <label for="lead-status" class="sr-only">وضعیت درخواست</label>
         <AnimatedDropdown id="lead-status" v-model="statusFilter" :options="statusOptions" block />
       </div>
+      <RefreshButton :refresh="load" />
     </div>
 
     <div class="card mt-4 overflow-hidden">

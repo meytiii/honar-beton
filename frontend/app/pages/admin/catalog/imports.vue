@@ -35,6 +35,10 @@ async function loadCategories() {
   }
 }
 
+async function refreshJobs() {
+  await Promise.all([loadCategories(), loadJobs()])
+}
+
 async function loadJobs() {
   if (!can('catalog.manage')) {
     loadingJobs.value = false
@@ -250,7 +254,10 @@ async function commit(job: ImportJob) {
     </section>
 
     <section class="mt-8" aria-labelledby="jobs-title">
-      <h2 id="jobs-title" class="text-base font-bold text-ink">کارهای واردات پیشین</h2>
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="jobs-title" class="text-base font-bold text-ink">کارهای واردات پیشین</h2>
+        <RefreshButton :refresh="refreshJobs" />
+      </div>
       <div class="card mt-3 overflow-hidden">
         <div v-if="loadingJobs" class="space-y-3 p-5" aria-hidden="true">
           <div v-for="n in 3" :key="n" class="h-9 rounded skeleton-shimmer" />

@@ -86,6 +86,10 @@ async function loadQueues() {
   queues.value = results
 }
 
+async function refreshAll() {
+  await Promise.all([loadOverview(), loadQueues()])
+}
+
 onMounted(() => {
   void loadOverview()
   void loadQueues()
@@ -94,10 +98,15 @@ onMounted(() => {
 
 <template>
   <div>
-    <h1 class="text-xl font-bold text-ink sm:text-2xl">داشبورد مدیریت</h1>
-    <p class="mt-1.5 max-w-2xl text-sm leading-7 text-ink-2">
-      {{ auth.user?.full_name ? `${auth.user.full_name} عزیز، ` : '' }}وضعیت سفارش‌ها، پرداخت‌ها و کارهای در انتظار پیگیری در این بخش خلاصه شده است.
-    </p>
+    <div class="flex flex-wrap items-start justify-between gap-3">
+      <div>
+        <h1 class="text-xl font-bold text-ink sm:text-2xl">داشبورد مدیریت</h1>
+        <p class="mt-1.5 max-w-2xl text-sm leading-7 text-ink-2">
+          {{ auth.user?.full_name ? `${auth.user.full_name} عزیز، ` : '' }}وضعیت سفارش‌ها، پرداخت‌ها و کارهای در انتظار پیگیری در این بخش خلاصه شده است.
+        </p>
+      </div>
+      <RefreshButton :refresh="refreshAll" />
+    </div>
 
     <section v-if="can('orders.view')" class="mt-6" aria-labelledby="overview-title">
       <h2 id="overview-title" class="text-base font-bold text-ink">نمای کلی مالی</h2>

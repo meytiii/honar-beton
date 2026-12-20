@@ -320,6 +320,7 @@ async function confirmDelete() {
       </div>
       <div class="flex flex-wrap items-center gap-2">
         <slot name="toolbar" />
+        <RefreshButton :refresh="load" />
         <details v-if="columns.length > 1 && !loading && !error" class="relative">
           <summary class="btn btn-outline btn-sm cursor-pointer list-none">
             <SlidersHorizontal :size="15" :stroke-width="1.75" aria-hidden="true" />

@@ -48,7 +48,10 @@ const filtered = computed(() => {
     <h1 class="text-xl font-bold text-ink sm:text-2xl">گزارش رخدادها</h1>
     <p class="mt-1.5 max-w-2xl text-sm leading-7 text-ink-2">تاریخچه تغییرات ثبت‌شده توسط کارکنان در بخش‌های مختلف پنل مدیریت.</p>
 
-    <SearchBox v-model="search" id-prefix="audit-search" label="جست‌وجو در رخدادها" placeholder="عملیات، نوع موجودیت یا شماره کاربر…" class="mt-4" />
+    <div class="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center">
+      <SearchBox v-model="search" id-prefix="audit-search" label="جست‌وجو در رخدادها" placeholder="عملیات، نوع موجودیت یا شماره کاربر…" />
+      <RefreshButton :refresh="load" />
+    </div>
 
     <div class="card mt-4 overflow-hidden">
       <div v-if="loading" class="space-y-3 p-5" aria-hidden="true">

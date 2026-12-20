@@ -97,10 +97,13 @@ async function changeStatus(status: 'UNDER_REVIEW' | 'CANCELLED') {
 <template>
   <div v-if="!can('specialists.manage')" class="card p-5 text-sm text-ink-2">شما مجوز مشاهده و مدیریت متخصصان را ندارید.</div>
   <div v-else>
-    <NuxtLink to="/admin/specialists/requests" class="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-hover">
-      <ChevronRight :size="16" :stroke-width="1.75" aria-hidden="true" />
-      بازگشت به فهرست درخواست‌ها
-    </NuxtLink>
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <NuxtLink to="/admin/specialists/requests" class="inline-flex items-center gap-1 text-sm font-medium text-brand hover:text-brand-hover">
+        <ChevronRight :size="16" :stroke-width="1.75" aria-hidden="true" />
+        بازگشت به فهرست درخواست‌ها
+      </NuxtLink>
+      <RefreshButton :refresh="load" />
+    </div>
 
     <div v-if="loading" class="mt-4 space-y-3" aria-hidden="true">
       <div class="h-24 rounded-xl skeleton-shimmer" />
