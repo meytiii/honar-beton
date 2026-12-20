@@ -8,6 +8,8 @@ import * as api from '~/services/api'
 import { errorMessage } from '~/services/errors'
 import { apiFieldErrors, focusFirstInvalid, projectRequestSchema } from '~/utils/validation'
 
+const callHref = `tel:${toEnDigits(site.phones[0] ?? '').replace(/[^\d+]/g, '')}`
+
 usePageSeo({
   title: 'ثبت درخواست پروژه و اجرای نما',
   description:
@@ -231,6 +233,7 @@ function resetFormSubmit() {
               <span dir="ltr">{{ phone }}</span>
             </li>
           </ul>
+          <SliderCtaButton :href="callHref" label="تماس با هنربتن" class="mt-4" />
         </section>
       </aside>
     </div>

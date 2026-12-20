@@ -497,10 +497,7 @@ const breadcrumbItems = computed(() => {
               {{ quoteError }}
             </div>
             <div class="mt-4 flex flex-wrap items-center gap-3">
-              <button type="submit" class="btn btn-primary" :disabled="quoteLoading">
-                <Loader2 v-if="quoteLoading" :size="18" :stroke-width="1.75" class="animate-spin" aria-hidden="true" />
-                ثبت درخواست استعلام
-              </button>
+              <SliderCtaButton type="submit" label="ثبت درخواست استعلام" :loading="quoteLoading" :disabled="quoteLoading" />
               <p class="text-[13px] text-ink-2">
                 <template v-if="effectiveQty > 0">مقدار استعلام: <span class="tabular font-medium text-ink">{{ formatQty(effectiveQty) }} {{ variant?.sales_unit }}</span></template>
               </p>

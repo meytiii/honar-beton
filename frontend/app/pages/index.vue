@@ -3,7 +3,6 @@ import {
   ShieldCheck,
   Droplets,
   Users,
-  Search,
   Check,
   HardHat,
   PackageSearch,
@@ -115,10 +114,7 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
 
             <div class="mt-6 flex flex-wrap gap-3">
               <NuxtLink to="/project-request" class="btn btn-primary btn-lg">ثبت درخواست پروژه</NuxtLink>
-              <NuxtLink to="/products" class="btn btn-outline btn-lg">
-                <Search :size="18" :stroke-width="1.75" aria-hidden="true" />
-                استعلام محصول
-              </NuxtLink>
+              <SliderCtaButton to="/products" label="استعلام محصول" />
             </div>
 
             <ul class="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-[13px] text-ink-2 sm:text-sm">

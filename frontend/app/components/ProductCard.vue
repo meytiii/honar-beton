@@ -68,9 +68,8 @@ const hasPriceRange = computed(() => {
           <p class="text-sm font-bold text-warning">قیمت پس از استعلام</p>
           <p class="text-xs text-ink-3">بر اساس مقدار و محل پروژه</p>
         </div>
-        <NuxtLink :to="`/products/${product.slug}`" class="btn btn-sm" :class="isQuote ? 'btn-outline' : 'btn-primary'">
-          {{ isQuote ? 'استعلام قیمت' : 'مشاهده و خرید' }}
-        </NuxtLink>
+        <SliderCtaButton v-if="isQuote" :to="`/products/${product.slug}`" label="استعلام قیمت" size="sm" />
+        <NuxtLink v-else :to="`/products/${product.slug}`" class="btn btn-primary btn-sm">مشاهده و خرید</NuxtLink>
       </div>
     </div>
   </article>

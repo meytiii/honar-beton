@@ -398,7 +398,7 @@ watch(
           <p class="mt-1.5 max-w-sm text-sm leading-7 text-ink-2">فیلترها یا عبارت جست‌وجو را تغییر دهید. اگر محصول مورد نیاز شما در کاتالوگ نیست، از طریق فرم استعلام با ما در میان بگذارید.</p>
           <div class="mt-5 flex flex-wrap justify-center gap-3">
             <button v-if="hasAnyFilter || flatQuery.search" type="button" class="btn btn-outline" @click="clearFilters">حذف فیلترها</button>
-            <NuxtLink to="/contact" class="btn btn-ghost">تماس با هنربتن</NuxtLink>
+            <SliderCtaButton to="/contact" label="تماس با هنربتن" />
           </div>
         </div>
 

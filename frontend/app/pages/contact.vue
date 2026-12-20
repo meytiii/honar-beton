@@ -2,6 +2,8 @@
 import { MapPin, Phone, Mail, Clock, Instagram, ArrowLeft } from 'lucide-vue-next'
 import { site } from '~/config/site'
 
+const callHref = `tel:${toEnDigits(site.phones[0] ?? '').replace(/[^\d+]/g, '')}`
+
 usePageSeo({
   title: 'تماس با هنربتن',
   description: 'راه‌های ارتباط با هنربتن: نشانی زنجان، قیدار، شماره تماس، اینستاگرام و فرم‌های ثبت درخواست پروژه و استعلام محصول.',
@@ -75,6 +77,9 @@ usePageSeo({
               </div>
             </li>
           </ul>
+          <div class="mt-5">
+            <SliderCtaButton :href="callHref" label="تماس با هنربتن" />
+          </div>
         </section>
 
         <div v-reveal="{ variant: 'panel' }" class="overflow-hidden rounded-2xl border border-line bg-surface">
@@ -113,7 +118,7 @@ usePageSeo({
           <div>
             <h3 class="text-[15px] font-bold text-ink">استعلام قیمت مصالح ساختمانی</h3>
             <p class="mt-1.5 text-[13px] leading-7 text-ink-2">کاتالوگ محصولات را ببینید؛ اقلام قیمت‌ثابت را به سبد اضافه کنید و برای بقیه استعلام بگیرید.</p>
-            <span class="btn btn-outline btn-sm mt-4">مشاهده محصولات</span>
+            <SliderCtaButton decorative to="/products" label="مشاهده محصولات" size="sm" class="mt-4" />
           </div>
           <ArrowLeft :size="20" :stroke-width="1.75" class="mt-1 shrink-0 text-ink-3 transition-colors group-hover:text-brand" aria-hidden="true" />
         </NuxtLink>
