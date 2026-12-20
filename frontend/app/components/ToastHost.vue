@@ -4,10 +4,6 @@ import { AlertCircle, CheckCircle2, Info, Loader2, X } from 'lucide-vue-next'
 
 // Desktop bottom-left, mobile bottom-center (matches the responsive toast placement in DESIGN_SYSTEM.md).
 const isDesktop = useMediaQuery('(min-width: 640px)')
-// Shop pages have the 60px cart rail pinned to the left edge from 1340px (matches CartDrawer); keep toasts clear of it.
-const route = useRoute()
-const isWide = useMediaQuery('(min-width: 1340px)')
-const offset = computed(() => (isWide.value && !route.path.startsWith('/admin') ? 76 : 16))
 </script>
 
 <template>
@@ -21,7 +17,7 @@ const offset = computed(() => (isWide.value && !route.path.startsWith('/admin') 
         :rich-colors="true"
         :close-button="true"
         :duration="5000"
-        :offset="offset"
+        :offset="16"
         :mobile-offset="16"
         container-aria-label="پیام‌ها"
       >
