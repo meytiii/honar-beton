@@ -44,8 +44,7 @@ const editing = ref<Row | null>(null)
 const form = reactive<Row>({})
 const saving = ref(false)
 const formError = ref('')
-const pendingDelete = ref<string | null>(null)
-const deleting = ref(false)
+const deletingId = ref<string | null>(null)
 
 const modalTitle = computed(() => {
   if (mode.value === 'list') return props.title
@@ -69,7 +68,6 @@ watch(
   (isOpen) => {
     if (!isOpen) return
     mode.value = 'list'
-    pendingDelete.value = null
     void load()
   },
 )
@@ -168,19 +166,19 @@ async function submit() {
 }
 
 async function confirmDelete(item: Row) {
-  deleting.value = true
+  const key = keyOf(item)
+  if (deletingId.value) return
+  deletingId.value = key
   try {
-    await props.remove(keyOf(item))
-    pendingDelete.value = null
+    await props.remove(key)
     ui.toast('حذف شد.')
     void queryClient.invalidateQueries()
     await load()
     emit('changed')
   } catch (e) {
-    pendingDelete.value = null
     ui.toast(errorMessage(e, 'حذف ناموفق بود.'), 'error')
   } finally {
-    deleting.value = false
+    deletingId.value = null
   }
 }
 </script>
@@ -220,20 +218,24 @@ async function confirmDelete(item: Row) {
                 <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>
               </td>
               <td class="whitespace-nowrap px-3 py-2 text-center align-middle">
-                <div v-if="pendingDelete === keyOf(item)" class="inline-flex items-center justify-center gap-1">
-                  <span class="text-xs text-ink-2">مطمئنید؟</span>
-                  <button type="button" class="btn btn-danger-ghost btn-sm" :disabled="deleting" @click="confirmDelete(item)">حذف</button>
-                  <button type="button" class="btn btn-ghost btn-sm" @click="pendingDelete = null">انصراف</button>
-                </div>
-                <div v-else class="inline-flex items-center justify-center gap-1">
+                <div class="inline-flex items-center justify-center gap-1">
                   <button type="button" class="btn btn-ghost btn-sm" @click="startEdit(item)">
                     <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
                     ویرایش
                   </button>
-                  <button type="button" class="btn btn-danger-ghost btn-sm" @click="pendingDelete = keyOf(item)">
-                    <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
-                    حذف
-                  </button>
+                  <HoldConfirmButton
+                    variant="ghost"
+                    label="حذف"
+                    hint-label="برای تأیید نگه دارید"
+                    aria-label="حذف"
+                    :loading="deletingId === keyOf(item)"
+                    :hold-ms="1200"
+                    @confirm="confirmDelete(item)"
+                  >
+                    <template #icon>
+                      <Trash2 :size="15" :stroke-width="1.75" class="shrink-0" />
+                    </template>
+                  </HoldConfirmButton>
                 </div>
               </td>
             </tr>

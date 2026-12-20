@@ -71,7 +71,7 @@ function toPayload(form: Record<string, any>, editing: Record<string, any> | nul
     create-label="افزودن کارمند"
     edit-label="ویرایش کارمند"
     remove-label="غیرفعال‌سازی"
-    delete-prompt="آیا از غیرفعال‌سازی این حساب مطمئن هستید؟ این کاربر دیگر امکان ورود به پنل مدیریت را نخواهد داشت."
+    remove-busy-label="در حال غیرفعال‌سازی…"
   >
     <template #cell-full_name="{ item }">
       <span class="font-medium text-ink">{{ item.full_name || '—' }}</span>

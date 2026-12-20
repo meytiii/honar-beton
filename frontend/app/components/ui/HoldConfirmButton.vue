@@ -5,36 +5,48 @@ import { Trash2 } from 'lucide-vue-next'
 const props = withDefaults(defineProps<{
   label?: string
   busyLabel?: string
+  hintLabel?: string
   loading?: boolean
   disabled?: boolean
   holdMs?: number
   size?: 'sm' | 'md' | 'lg' | 'icon'
   tone?: 'soft' | 'solid'
+  /** `ghost` mirrors the admin table's `.btn-danger-ghost` buttons; `pill` is the account-area pill. */
+  variant?: 'pill' | 'ghost'
   ariaLabel?: string
 }>(), {
   label: 'حذف (نگه دارید)',
   busyLabel: 'در حال حذف...',
+  hintLabel: '',
   loading: false,
   disabled: false,
   holdMs: 850,
   size: 'sm',
   tone: 'soft',
+  variant: 'pill',
   ariaLabel: '',
 })
 
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
 
 const HOLD_FALLBACK_RESET = 2200
+const HINT_RESET = 1600
+// Releasing before this share of the hold teaches the gesture instead of doing nothing.
+const HINT_BELOW = 0.6
 
 const holding = ref(false)
 const fired = ref(false)
+const hint = ref(false)
 
 let holdTimer: ReturnType<typeof setTimeout> | null = null
 let resetTimer: ReturnType<typeof setTimeout> | null = null
+let hintTimer: ReturnType<typeof setTimeout> | null = null
+let holdStartedAt = 0
 
 const busy = computed(() => fired.value || props.loading)
 const isDisabled = computed(() => props.disabled || busy.value)
-const showsBusyLabel = computed(() => busy.value || holding.value)
+const showsBusyLabel = computed(() => busy.value)
+const hintText = computed(() => (hint.value && !busy.value ? props.hintLabel : ''))
 
 const sizeClass = computed(() => {
   switch (props.size) {
@@ -53,6 +65,20 @@ const toneClass = computed(() => props.tone === 'solid'
   ? 'bg-[var(--color-danger)] text-white'
   : 'bg-[var(--color-danger-bg)] text-[var(--color-danger)]')
 
+const rootClass = computed(() => {
+  if (props.variant === 'ghost') {
+    return [
+      'hold-confirm hold-confirm--ghost relative isolate select-none overflow-hidden disabled:cursor-not-allowed',
+      props.size === 'icon' ? 'btn btn-danger-ghost grid h-9 w-9 place-items-center p-0' : 'btn btn-danger-ghost btn-sm',
+    ]
+  }
+  return [
+    'hold-confirm relative isolate inline-flex select-none items-center overflow-hidden rounded-full border font-semibold transition-[background-color,color,border-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60',
+    sizeClass.value,
+    toneClass.value,
+  ]
+})
+
 function clearHoldTimer() {
   if (holdTimer) {
     clearTimeout(holdTimer)
@@ -65,6 +91,23 @@ function clearResetTimer() {
     clearTimeout(resetTimer)
     resetTimer = null
   }
+}
+
+function clearHintTimer() {
+  if (hintTimer) {
+    clearTimeout(hintTimer)
+    hintTimer = null
+  }
+}
+
+function showHint() {
+  if (!props.hintLabel || props.size === 'icon') return
+  hint.value = true
+  clearHintTimer()
+  hintTimer = setTimeout(() => {
+    hintTimer = null
+    hint.value = false
+  }, HINT_RESET)
 }
 
 function detachGlobalListeners() {
@@ -91,7 +134,10 @@ function startHold() {
   if (isDisabled.value || holding.value) return
   clearHoldTimer()
   clearResetTimer()
+  clearHintTimer()
+  hint.value = false
   holding.value = true
+  holdStartedAt = performance.now()
   attachGlobalListeners()
   holdTimer = setTimeout(() => {
     holdTimer = null
@@ -110,10 +156,14 @@ function startHold() {
 function stopHold(announce = true) {
   if (!holding.value) return
   const wasHolding = holdTimer !== null
+  const held = performance.now() - holdStartedAt
   clearHoldTimer()
   detachGlobalListeners()
   holding.value = false
-  if (wasHolding && announce) emit('cancel')
+  if (wasHolding && announce) {
+    if (held < props.holdMs * HINT_BELOW) showHint()
+    emit('cancel')
+  }
 }
 
 function onPointerDown(event: PointerEvent) {
@@ -148,6 +198,7 @@ watch(() => props.disabled, (value) => {
 onBeforeUnmount(() => {
   clearHoldTimer()
   clearResetTimer()
+  clearHintTimer()
   detachGlobalListeners()
 })
 </script>
@@ -161,8 +212,7 @@ onBeforeUnmount(() => {
     :data-tone="tone"
     :data-active="holding ? 'true' : 'false'"
     :style="{ '--hold': `${holdMs}ms` }"
-    class="hold-confirm relative isolate inline-flex select-none items-center overflow-hidden rounded-full border font-semibold transition-[background-color,color,border-color,transform] duration-200 ease-[var(--ease-out)] active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60"
-    :class="[sizeClass, toneClass]"
+    :class="rootClass"
     @pointerdown="onPointerDown"
     @pointerup="stopHold()"
     @pointerleave="stopHold()"
@@ -179,8 +229,9 @@ onBeforeUnmount(() => {
         <Trash2 :size="size === 'icon' ? 16 : 14" class="shrink-0" />
       </slot>
       <span v-if="size !== 'icon'" class="grid">
-        <span class="col-start-1 row-start-1 whitespace-nowrap" :class="showsBusyLabel ? 'invisible' : 'visible'">{{ label }}</span>
+        <span class="col-start-1 row-start-1 whitespace-nowrap" :class="showsBusyLabel || hintText ? 'invisible' : 'visible'">{{ label }}</span>
         <span class="col-start-1 row-start-1 whitespace-nowrap" :class="showsBusyLabel ? 'visible' : 'invisible'">{{ busyLabel }}</span>
+        <span v-if="hintText" class="col-start-1 row-start-1 whitespace-nowrap">{{ hintText }}</span>
       </span>
     </span>
   </button>
@@ -216,6 +267,19 @@ onBeforeUnmount(() => {
 .hold-confirm[data-active='true'] .hold-fill {
   transform: scaleX(1);
   transition: transform var(--hold) linear;
+}
+
+/* Admin table ghost: keeps the `.btn-danger-ghost` look; the rising fill is the only tint. */
+.hold-confirm--ghost,
+.hold-confirm--ghost:hover,
+.hold-confirm--ghost[data-active='true'] {
+  border-color: transparent;
+  background: transparent;
+  color: var(--color-danger);
+}
+
+.hold-confirm--ghost:hover {
+  background: color-mix(in srgb, var(--color-danger) 7%, transparent);
 }
 
 @media (prefers-reduced-motion: reduce) {

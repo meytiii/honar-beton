@@ -26,7 +26,7 @@ frontend/
                             # ToastHost, ProductCard, ProductFilters, SpecialistCard, PortfolioCard, CategoryTile,
                             # ProcessSteps, Breadcrumbs, CountdownTimer,
                             # AdminCrud (admin table + create/edit modal), AdminFormFields (shared admin form fields), AdminModalCrud (nested-collection list/form modal), MediaUploader (drag-and-drop image uploader for admin media fields), RefreshButton (refresh pill: spins while the page reloads, then shows a check; used on admin data pages), SliderCtaButton (glossy slider pill CTA, brand-dark + mint palette, for call and quote-request actions),
-                            # ui/Hint (tooltip component for hover/focus hints; replaces native title), ui/CopyButton (copy a code with toast feedback)
+                            # ui/Hint (tooltip component for hover/focus hints; replaces native title), ui/CopyButton (copy a code with toast feedback), ui/HoldConfirmButton (press-and-hold confirm button; `ghost` variant is the admin tables' delete button, `pill` variant is used in cart/account)
     composables/useSeo.ts   # usePageSeo({ title, description, path?, image?, type?, noindex? })
     composables/useListingSearch.ts # live suggestions + combobox keyboard state for the listing-page searches
     composables/useAdmin.ts # admin RBAC helper: can(code) mirrors backend HasAdminPermission (active staff + "*" or permission code)

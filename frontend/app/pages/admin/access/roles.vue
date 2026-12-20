@@ -47,7 +47,6 @@ function permissionLabel(code: string): string {
     create-label="افزودن نقش"
     edit-label="ویرایش نقش"
     remove-label="حذف نقش"
-    delete-prompt="آیا از حذف این نقش مطمئن هستید؟ نقش‌های اختصاص‌یافته به کارکنان قابل حذف نیستند."
   >
     <template #cell-name="{ item }">
       <span class="font-bold text-ink">{{ item.name }}</span>

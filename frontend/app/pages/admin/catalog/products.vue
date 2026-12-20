@@ -185,7 +185,6 @@ function onVariantsChanged() {
       create-label="افزودن محصول"
       edit-label="ویرایش محصول"
       remove-label="حذف محصول"
-      delete-prompt="آیا از حذف این محصول و همه واریانت‌های آن مطمئن هستید؟"
     >
       <template #cell-name="{ item }">
         <span class="font-medium text-ink">{{ item.name }}</span>

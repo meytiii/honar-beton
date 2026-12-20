@@ -33,7 +33,7 @@ const props = withDefaults(
     emptyText?: string
     rowKey?: string
     removeLabel?: string
-    deletePrompt?: string
+    removeBusyLabel?: string
     iconOnlyActions?: boolean
   }>(),
   {
@@ -47,7 +47,7 @@ const props = withDefaults(
     emptyText: 'موردی ثبت نشده است.',
     rowKey: 'id',
     removeLabel: 'حذف',
-    deletePrompt: 'آیا از حذف این مورد مطمئن هستید؟ این عملیات قابل بازگشت نیست.',
+    removeBusyLabel: 'در حال حذف…',
     iconOnlyActions: false,
   },
 )
@@ -284,29 +284,23 @@ async function submit() {
   }
 }
 
-// ----- delete confirm -----
-const deleteTarget = ref<Row | null>(null)
-const deleting = ref(false)
+// ----- delete (hold to confirm, so a stray tap never removes a row) -----
+const deletingId = ref<string | null>(null)
 
-function askDelete(item: Row) {
-  deleteTarget.value = item
-}
-
-async function confirmDelete() {
-  if (!deleteTarget.value) return
-  deleting.value = true
+async function removeItem(item: Row) {
+  const key = keyOf(item)
+  if (deletingId.value) return
+  deletingId.value = key
   try {
-    await props.remove?.(keyOf(deleteTarget.value))
-    deleteTarget.value = null
+    await props.remove?.(key)
     ui.toast('حذف شد.')
     void queryClient.invalidateQueries()
     await load()
     emit('changed')
   } catch (e) {
-    deleteTarget.value = null
     ui.toast(errorMessage(e, 'حذف ناموفق بود.'), 'error')
   } finally {
-    deleting.value = false
+    deletingId.value = null
   }
 }
 </script>
@@ -429,14 +423,21 @@ async function confirmDelete() {
                         </button>
                       </Hint>
                       <Hint v-if="remove" :content="removeLabel" :delay="150">
-                        <button
-                          type="button"
-                          class="btn btn-danger-ghost grid h-9 w-9 place-items-center p-0"
+                        <HoldConfirmButton
+                          variant="ghost"
+                          size="icon"
+                          :label="removeLabel"
+                          :busy-label="removeBusyLabel"
+                          hint-label="برای تأیید نگه دارید"
                           :aria-label="removeLabel"
-                          @click="askDelete(row.original)"
+                          :loading="deletingId === keyOf(row.original)"
+                          :hold-ms="1200"
+                          @confirm="removeItem(row.original)"
                         >
-                          <Trash2 :size="17" :stroke-width="1.75" aria-hidden="true" />
-                        </button>
+                          <template #icon>
+                            <Trash2 :size="17" :stroke-width="1.75" class="shrink-0" />
+                          </template>
+                        </HoldConfirmButton>
                       </Hint>
                     </template>
                     <template v-else>
@@ -444,10 +445,21 @@ async function confirmDelete() {
                         <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
                         ویرایش
                       </button>
-                      <button v-if="remove" type="button" class="btn btn-danger-ghost btn-sm" @click="askDelete(row.original)">
-                        <Trash2 :size="15" :stroke-width="1.75" aria-hidden="true" />
-                        {{ removeLabel }}
-                      </button>
+                      <HoldConfirmButton
+                        v-if="remove"
+                        variant="ghost"
+                        :label="removeLabel"
+                        :busy-label="removeBusyLabel"
+                        hint-label="برای تأیید نگه دارید"
+                        :aria-label="removeLabel"
+                        :loading="deletingId === keyOf(row.original)"
+                        :hold-ms="1200"
+                        @confirm="removeItem(row.original)"
+                      >
+                        <template #icon>
+                          <Trash2 :size="15" :stroke-width="1.75" class="shrink-0" />
+                        </template>
+                      </HoldConfirmButton>
                     </template>
                   </div>
                 </td>
@@ -485,16 +497,5 @@ async function confirmDelete() {
       </template>
     </BaseModal>
 
-    <BaseModal :open="!!deleteTarget" :title="removeLabel" size="sm" @close="deleteTarget = null">
-      <p class="text-sm leading-7 text-ink-2">{{ deletePrompt }}</p>
-      <template #footer>
-        <div class="flex justify-end gap-2">
-          <button type="button" class="btn btn-outline btn-sm" @click="deleteTarget = null">انصراف</button>
-          <button type="button" class="btn btn-primary btn-sm" :disabled="deleting" @click="confirmDelete">
-            {{ deleting ? 'در حال انجام…' : removeLabel }}
-          </button>
-        </div>
-      </template>
-    </BaseModal>
   </div>
 </template>

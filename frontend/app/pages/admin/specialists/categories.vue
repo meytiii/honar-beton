@@ -59,7 +59,6 @@ function toForm(item: Record<string, any>) {
     create-label="افزودن دسته"
     edit-label="ویرایش دسته"
     remove-label="حذف دسته"
-    delete-prompt="آیا از حذف این دسته مطمئن هستید؟ دسته‌های دارای زیرمجموعه یا متخصص قابل حذف نیستند."
     @changed="loadCategories"
   >
     <template #cell-name="{ item }">
