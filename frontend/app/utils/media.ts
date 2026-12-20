@@ -21,3 +21,10 @@ export function mediaUrl(fileKey: string | null | undefined, fallback = '/images
 export function portfolioImage(fileKey: string | null | undefined): string {
   return mediaUrl(fileKey, '/images/project_placeholder.webp')
 }
+
+/** Card-sized srcset (480w/960w variants) for the bundled portfolio photos; other keys return undefined. */
+export function portfolioCardSrcset(fileKey: string | null | undefined): string | undefined {
+  const name = /^\/images\/(portfolio_[a-z_]+)\.webp$/.exec(fileKey ?? '')?.[1]
+  if (!name) return undefined
+  return `${publicAsset(`/images/${name}-480.webp`)} 480w, ${publicAsset(`/images/${name}-960.webp`)} 960w`
+}

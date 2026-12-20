@@ -10,6 +10,8 @@ const props = withDefaults(
     loading?: 'lazy' | 'eager'
     decoding?: 'async' | 'sync' | 'auto'
     fetchpriority?: 'high' | 'low' | 'auto'
+    srcset?: string
+    sizes?: string
     fallbackSrc?: string
     imgClass?: string
     rounded?: 'none' | 'md' | 'xl' | '2xl' | 'full'
@@ -88,6 +90,8 @@ const handleError = () => {
       :loading="loading"
       :decoding="decoding"
       :fetchpriority="fetchpriority"
+      :srcset="srcset"
+      :sizes="sizes"
       draggable="false"
       :class="[
         imgClass,

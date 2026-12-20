@@ -313,6 +313,8 @@ const breadcrumbItems = computed(() => {
               <div v-else class="aspect-[16/10] w-full border-b border-line bg-canvas">
                 <SmartImage
                   :src="portfolioImage(item.media_keys[0])"
+                  :srcset="portfolioCardSrcset(item.media_keys[0])"
+                  sizes="(min-width: 640px) 45vw, 100vw"
                   :alt="item.title"
                   :width="1600"
                   :height="1000"

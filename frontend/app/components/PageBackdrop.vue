@@ -1,7 +1,19 @@
+<script setup lang="ts">
+// The plates are decorative (10–24% opacity) and pinned to the viewport edges, so they get
+// 512/768/1024w variants plus the recompressed 1530w original instead of one large file.
+const WIDTHS = [512, 768, 1024]
+function srcset(name: string) {
+  const base = `/images/${name}`
+  return [...WIDTHS.map((w) => `${publicAsset(`${base}-${w}.webp`)} ${w}w`), `${publicAsset(`${base}.webp`)} 1530w`].join(', ')
+}
+</script>
+
 <template>
   <!-- Fixed low-opacity architectural edge plates blended into the light #F3F6F8 canvas on all pages. -->
   <img
     :src="publicAsset('/images/left_bg.webp')"
+    :srcset="srcset('left_bg')"
+    sizes="(max-width: 639px) 62vw, 57vh"
     alt=""
     aria-hidden="true"
     width="1530"
@@ -13,6 +25,8 @@
   />
   <img
     :src="publicAsset('/images/right_bg.webp')"
+    :srcset="srcset('right_bg')"
+    sizes="(max-width: 639px) 62vw, 57vh"
     alt=""
     aria-hidden="true"
     width="1530"

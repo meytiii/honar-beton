@@ -89,13 +89,13 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
             <div class="flex items-center gap-2.5">
               <div class="h-[34px] w-[34px] shrink-0 rounded-full ring-1 ring-line">
                 <SmartImage
-                  src="/images/logo.png"
+                  src="/images/logo-128.webp"
                   alt=""
                   :width="34"
                   :height="34"
                   loading="eager"
                   rounded="full"
-                  fallback-src="/images/logo.png"
+                  fallback-src="/images/logo-128.webp"
                   img-class="h-full w-full object-cover"
                 />
               </div>
@@ -137,6 +137,8 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
             <SmartImage
               v-parallax
               src="/images/header.webp"
+              :srcset="`${publicAsset('/images/header-768.webp')} 768w, ${publicAsset('/images/header-1280.webp')} 1280w, ${publicAsset('/images/header.webp')} 1920w`"
+              sizes="(max-width: 639px) calc(100vw - 2rem), (min-width: 1024px) 1256px, calc(100vw - 3rem)"
               :width="1920"
               :height="1080"
               alt="طرح خطی یک ساختمان بتنی با خطوط نقشه‌کشی و اندازه‌گذاری"
@@ -270,6 +272,8 @@ const ktmFeatures = ['مقاومت بیشتر', 'دوام بالاتر', 'راه
               <div class="aspect-[4/3] w-full">
                 <SmartImage
                   :src="portfolioImage(project.media_keys[0])"
+                  :srcset="portfolioCardSrcset(project.media_keys[0])"
+                  sizes="(min-width: 1024px) 300px, 33vw"
                   :alt="project.title"
                   :width="1152"
                   :height="864"

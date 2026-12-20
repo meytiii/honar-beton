@@ -149,11 +149,8 @@ export default defineNuxtPlugin((nuxtApp) => {
       if (prefersReducedMotion()) return
 
       const { variant, explicitDelay } = parseBinding(binding)
-      const rect = el.getBoundingClientRect()
-
-      // Elements already scrolled above the viewport stay immediately visible.
-      if (rect.bottom < 0) return
-
+      // No synchronous layout read here: the rAF sweep measures every pending element and reveals
+      // anything above the viewport immediately.
       const observer = ensureObserver()
       if (!observer) return
 

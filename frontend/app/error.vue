@@ -24,13 +24,13 @@ function goHome() {
         <NuxtLink to="/" class="inline-flex items-center gap-2.5 rounded-lg" aria-label="هنربتن — صفحه اصلی">
           <div class="h-10 w-10 shrink-0 rounded-full ring-1 ring-white/25">
             <SmartImage
-              src="/images/logo.png"
+              src="/images/logo-128.webp"
               alt=""
               :width="40"
               :height="40"
               loading="eager"
               rounded="full"
-              fallback-src="/images/logo.png"
+              fallback-src="/images/logo-128.webp"
               img-class="h-full w-full object-cover"
             />
           </div>

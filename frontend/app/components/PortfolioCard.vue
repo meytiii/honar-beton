@@ -24,6 +24,8 @@ const prefetch = () => {
     >
       <SmartImage
         :src="portfolioImage(project.media_keys[0])"
+        :srcset="portfolioCardSrcset(project.media_keys[0])"
+        sizes="(min-width: 1024px) 420px, (min-width: 640px) 48vw, 100vw"
         :alt="project.title"
         :width="1152"
         :height="864"

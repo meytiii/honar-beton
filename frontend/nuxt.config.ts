@@ -14,7 +14,8 @@ export default defineNuxtConfig({
   experimental: { viewTransition: true },
   modules: ['@pinia/nuxt', '@vueuse/nuxt'],
   components: [{ path: '~/components', pathPrefix: false }],
-  css: ['vue-sonner/style.css', 'photoswipe/style.css', '~/assets/css/main.css'],
+  // Component CSS (photoswipe, vue-sonner) is imported by its lazy component so it is not render-blocking.
+  css: ['~/assets/css/main.css'],
   vite: {
     plugins: [tailwindcss()],
   },

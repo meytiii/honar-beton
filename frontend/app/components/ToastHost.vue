@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Toaster } from 'vue-sonner'
+import 'vue-sonner/style.css'
 import { AlertCircle, CheckCircle2, Info, Loader2, X } from 'lucide-vue-next'
 
 // Desktop bottom-left, mobile bottom-center (matches the responsive toast placement in DESIGN_SYSTEM.md).

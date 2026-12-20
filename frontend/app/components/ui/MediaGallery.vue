@@ -92,8 +92,8 @@ const lightboxItems = computed(() =>
 
 let lightboxPromise: Promise<PhotoSwipeLightbox> | null = null
 function getLightbox() {
-  // Client-only dynamic import keeps PhotoSwipe out of the SSR bundle and initial chunk.
-  lightboxPromise ??= import('photoswipe/lightbox').then(({ default: PhotoSwipeLightbox }) => {
+  // Client-only dynamic import keeps PhotoSwipe (and its stylesheet) out of the SSR bundle, initial chunk and render-blocking CSS.
+  lightboxPromise ??= Promise.all([import('photoswipe/lightbox'), import('photoswipe/style.css')]).then(([{ default: PhotoSwipeLightbox }]) => {
     const lb = new PhotoSwipeLightbox({
       pswpModule: () => import('photoswipe'),
       bgOpacity: 0.92,

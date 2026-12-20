@@ -12,13 +12,13 @@ withDefaults(defineProps<{ variant?: 'light' | 'dark'; loading?: 'lazy' | 'eager
       :class="variant === 'light' ? 'ring-1 ring-white/25' : 'ring-1 ring-line'"
     >
       <SmartImage
-        src="/images/logo.png"
+        src="/images/logo-128.webp"
         alt=""
         :width="40"
         :height="40"
         :loading="loading"
         rounded="full"
-        fallback-src="/images/logo.png"
+        fallback-src="/images/logo-128.webp"
         img-class="h-full w-full object-cover"
       />
     </div>
