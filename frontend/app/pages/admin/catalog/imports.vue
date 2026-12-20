@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Download, Upload } from 'lucide-vue-next'
+import { Check, Download, Eye, Upload } from 'lucide-vue-next'
 import type { AdminCategory, ImportJob } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { isMockMode } from '~/services/http'
@@ -22,6 +22,27 @@ const loadingJobs = ref(true)
 const jobsError = ref('')
 const activeJob = ref<ImportJob | null>(null)
 const committing = ref(false)
+const errorsPage = ref(1)
+const errorsPageSize = ref(25)
+const validPage = ref(1)
+const validPageSize = ref(25)
+const jobsPage = ref(1)
+const jobsPageSize = ref(25)
+
+const pagedErrors = computed(() => {
+  const list = activeJob.value?.summary.row_errors ?? []
+  return list.slice((errorsPage.value - 1) * errorsPageSize.value, errorsPage.value * errorsPageSize.value)
+})
+const pagedValid = computed(() => {
+  const list = activeJob.value?.summary.valid_rows ?? []
+  return list.slice((validPage.value - 1) * validPageSize.value, validPage.value * validPageSize.value)
+})
+const pagedJobs = computed(() => jobs.value.slice((jobsPage.value - 1) * jobsPageSize.value, jobsPage.value * jobsPageSize.value))
+
+watch(activeJob, () => {
+  errorsPage.value = 1
+  validPage.value = 1
+})
 
 const categoryOptions = computed(() => categories.value.map((c) => ({ value: c.id, label: c.name })))
 const selectedCategory = computed(() => categories.value.find((c) => c.id === categoryId.value) ?? null)
@@ -188,53 +209,67 @@ async function commit(job: ImportJob) {
 
         <div v-if="activeJob.summary.row_errors?.length" class="mt-4">
           <h3 class="text-sm font-bold text-ink">خطاهای ردیف‌ها</h3>
-          <div class="mt-2 max-h-56 overflow-y-auto rounded-xl border border-line">
-            <table class="w-full text-sm">
-              <thead class="bg-canvas text-xs text-ink-2">
-                <tr>
-                  <th scope="col" class="w-20 px-3 py-2 text-center font-medium">ردیف</th>
-                  <th scope="col" class="px-3 py-2 text-center font-medium">خطا</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="e in activeJob.summary.row_errors" :key="e.row" class="border-t border-line align-middle">
-                  <td class="tabular px-3 py-2 text-center text-ink">{{ toFaDigits(e.row) }}</td>
-                  <td class="px-3 py-2 text-center text-danger">{{ Object.values(e.errors).join(' ') }}</td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="mt-2 overflow-hidden rounded-xl border border-line">
+            <div class="overflow-x-auto lg:overflow-visible">
+              <table class="w-full text-sm">
+                <thead class="bg-canvas text-xs text-ink-2">
+                  <tr>
+                    <th scope="col" class="w-20 px-3 py-2 text-center font-medium">ردیف</th>
+                    <th scope="col" class="px-3 py-2 text-center font-medium">خطا</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="e in pagedErrors" :key="e.row" class="border-t border-line align-middle">
+                    <td class="tabular px-3 py-2 text-center text-ink">{{ toFaDigits(e.row) }}</td>
+                    <td class="px-3 py-2 text-center text-danger">{{ Object.values(e.errors).join(' ') }}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <AdminPagination
+              v-model:page="errorsPage"
+              v-model:page-size="errorsPageSize"
+              :total="activeJob.summary.row_errors.length"
+            />
           </div>
         </div>
 
         <div v-if="activeJob.summary.valid_rows?.length" class="mt-4">
           <h3 class="text-sm font-bold text-ink">ردیف‌های معتبر</h3>
-          <div class="mt-2 max-h-72 overflow-auto rounded-xl border border-line">
-            <table class="w-full min-w-[640px] text-sm">
-              <thead class="bg-canvas text-xs text-ink-2">
-                <tr>
-                  <th scope="col" class="px-3 py-2 text-center font-medium">ردیف</th>
-                  <th scope="col" class="px-3 py-2 text-center font-medium">عملیات</th>
-                  <th scope="col" class="px-3 py-2 text-center font-medium">SKU</th>
-                  <th scope="col" class="px-3 py-2 text-center font-medium">نام محصول</th>
-                  <th scope="col" class="px-3 py-2 text-center font-medium">واریانت</th>
-                  <th scope="col" class="px-3 py-2 text-center font-medium">نوع / قیمت</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="(row, idx) in activeJob.summary.valid_rows" :key="idx" class="border-t border-line align-middle">
-                  <td class="tabular px-3 py-2 text-center text-ink-2">{{ toFaDigits(Number(row.row ?? idx + 2)) }}</td>
-                  <td class="px-3 py-2 text-center">
-                    <span class="badge" :class="row.action === 'UPDATE' ? TONE_CLASS.warning : TONE_CLASS.success">{{ row.action === 'UPDATE' ? 'به‌روزرسانی' : 'ایجاد' }}</span>
-                  </td>
-                  <td class="tabular px-3 py-2 text-center" dir="ltr">{{ row.sku }}</td>
-                  <td class="px-3 py-2 text-center text-ink">{{ row.product_name }}</td>
-                  <td class="px-3 py-2 text-center text-ink-2">{{ row.variant_name }}</td>
-                  <td class="px-3 py-2 text-center text-ink-2">
-                    {{ row.pricing_type === 'FIXED' ? formatToman(Number(row.fixed_price_toman ?? 0)) : 'استعلامی' }}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="mt-2 overflow-hidden rounded-xl border border-line">
+            <div class="overflow-x-auto lg:overflow-visible">
+              <table class="w-full text-sm">
+                <thead class="bg-canvas text-xs text-ink-2">
+                  <tr>
+                    <th scope="col" class="px-3 py-2 text-center font-medium">ردیف</th>
+                    <th scope="col" class="px-3 py-2 text-center font-medium">عملیات</th>
+                    <th scope="col" class="px-3 py-2 text-center font-medium">SKU</th>
+                    <th scope="col" class="px-3 py-2 text-center font-medium">نام محصول</th>
+                    <th scope="col" class="px-3 py-2 text-center font-medium">واریانت</th>
+                    <th scope="col" class="px-3 py-2 text-center font-medium">نوع / قیمت</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr v-for="(row, idx) in pagedValid" :key="idx" class="border-t border-line align-middle">
+                    <td class="tabular px-3 py-2 text-center text-ink-2">{{ toFaDigits(Number(row.row ?? (validPage - 1) * validPageSize + idx + 2)) }}</td>
+                    <td class="px-3 py-2 text-center">
+                      <span class="badge" :class="row.action === 'UPDATE' ? TONE_CLASS.warning : TONE_CLASS.success">{{ row.action === 'UPDATE' ? 'به‌روزرسانی' : 'ایجاد' }}</span>
+                    </td>
+                    <td class="tabular px-3 py-2 text-center" dir="ltr">{{ row.sku }}</td>
+                    <td class="px-3 py-2 text-center text-ink">{{ row.product_name }}</td>
+                    <td class="px-3 py-2 text-center text-ink-2">{{ row.variant_name }}</td>
+                    <td class="px-3 py-2 text-center text-ink-2">
+                      {{ row.pricing_type === 'FIXED' ? formatToman(Number(row.fixed_price_toman ?? 0)) : 'استعلامی' }}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <AdminPagination
+              v-model:page="validPage"
+              v-model:page-size="validPageSize"
+              :total="activeJob.summary.valid_rows.length"
+            />
           </div>
         </div>
 
@@ -267,48 +302,64 @@ async function commit(job: ImportJob) {
           <button type="button" class="btn btn-outline btn-sm mt-3" @click="loadJobs">تلاش دوباره</button>
         </div>
         <p v-else-if="!jobs.length" class="p-8 text-center text-sm text-ink-2">هنوز فایلی بارگذاری نشده است.</p>
-        <div v-else class="overflow-x-auto">
-          <table class="w-full min-w-[720px] text-sm">
-            <thead class="bg-canvas text-xs text-ink-2">
-              <tr>
-                <th scope="col" class="px-4 py-3 text-center font-medium">تاریخ</th>
-                <th scope="col" class="px-4 py-3 text-center font-medium">دسته‌بندی</th>
-                <th scope="col" class="px-4 py-3 text-center font-medium">وضعیت</th>
-                <th scope="col" class="px-4 py-3 text-center font-medium">نتیجه</th>
-                <th scope="col" class="px-4 py-3 text-center font-medium">عملیات</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr v-for="job in jobs" :key="job.id" class="border-t border-line align-middle">
-                <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDateTime(job.created_at) }}</td>
-                <td class="px-4 py-3 text-center font-medium text-ink">{{ job.category.name }}</td>
-                <td class="whitespace-nowrap px-4 py-3 text-center">
-                  <span class="badge" :class="TONE_CLASS[IMPORT_JOB_STATUS[job.status].tone]">{{ IMPORT_JOB_STATUS[job.status].label }}</span>
-                </td>
-                <td class="px-4 py-3 text-center text-ink-2">
-                  <template v-if="job.summary.error">{{ job.summary.error }}</template>
-                  <template v-else-if="job.summary.committed">
-                    {{ toFaDigits(job.summary.committed.created) }} جدید، {{ toFaDigits(job.summary.committed.updated) }} به‌روزرسانی
-                  </template>
-                  <template v-else>
-                    {{ toFaDigits(job.summary.valid_count ?? 0) }} معتبر، {{ toFaDigits(job.summary.error_count ?? 0) }} خطا
-                  </template>
-                </td>
-                <td class="whitespace-nowrap px-4 py-3 text-center">
-                  <button type="button" class="btn btn-ghost btn-sm" @click="activeJob = job">مشاهده</button>
-                  <button
-                    v-if="job.status === 'PREVIEW_READY'"
-                    type="button"
-                    class="btn btn-primary btn-sm"
-                    :disabled="committing || !(job.summary.valid_count ?? 0)"
-                    @click="commit(job)"
-                  >
-                    ثبت
-                  </button>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+        <div v-else>
+          <div class="overflow-x-auto lg:overflow-visible">
+            <table class="w-full text-sm">
+              <thead class="bg-canvas text-xs text-ink-2">
+                <tr>
+                  <th scope="col" class="px-3 py-2.5 text-center font-medium">تاریخ</th>
+                  <th scope="col" class="px-3 py-2.5 text-center font-medium">دسته‌بندی</th>
+                  <th scope="col" class="px-3 py-2.5 text-center font-medium">وضعیت</th>
+                  <th scope="col" class="px-3 py-2.5 text-center font-medium">نتیجه</th>
+                  <th scope="col" class="px-3 py-2.5 text-center font-medium">عملیات</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr v-for="job in pagedJobs" :key="job.id" class="border-t border-line align-middle">
+                  <td class="tabular whitespace-nowrap px-3 py-2.5 text-center text-ink-2">{{ formatDateTime(job.created_at) }}</td>
+                  <td class="px-3 py-2.5 text-center font-medium text-ink">{{ job.category.name }}</td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-center">
+                    <span class="badge" :class="TONE_CLASS[IMPORT_JOB_STATUS[job.status].tone]">{{ IMPORT_JOB_STATUS[job.status].label }}</span>
+                  </td>
+                  <td class="px-3 py-2.5 text-center text-ink-2">
+                    <template v-if="job.summary.error">{{ job.summary.error }}</template>
+                    <template v-else-if="job.summary.committed">
+                      {{ toFaDigits(job.summary.committed.created) }} جدید، {{ toFaDigits(job.summary.committed.updated) }} به‌روزرسانی
+                    </template>
+                    <template v-else>
+                      {{ toFaDigits(job.summary.valid_count ?? 0) }} معتبر، {{ toFaDigits(job.summary.error_count ?? 0) }} خطا
+                    </template>
+                  </td>
+                  <td class="whitespace-nowrap px-3 py-2.5 text-center">
+                    <div class="inline-flex items-center justify-center gap-0.5">
+                      <Hint content="مشاهده" :delay="150">
+                        <button
+                          type="button"
+                          class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+                          aria-label="مشاهده"
+                          @click="activeJob = job"
+                        >
+                          <Eye :size="17" :stroke-width="1.75" aria-hidden="true" />
+                        </button>
+                      </Hint>
+                      <Hint v-if="job.status === 'PREVIEW_READY'" content="ثبت" :delay="150">
+                        <button
+                          type="button"
+                          class="btn btn-primary grid h-9 w-9 place-items-center p-0"
+                          aria-label="ثبت"
+                          :disabled="committing || !(job.summary.valid_count ?? 0)"
+                          @click="commit(job)"
+                        >
+                          <Check :size="17" :stroke-width="2" aria-hidden="true" />
+                        </button>
+                      </Hint>
+                    </div>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <AdminPagination v-model:page="jobsPage" v-model:page-size="jobsPageSize" :total="jobs.length" />
         </div>
       </div>
     </section>

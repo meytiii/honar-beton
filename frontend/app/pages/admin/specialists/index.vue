@@ -125,7 +125,7 @@ function portfolioToForm(item: Record<string, any>) {
         {{ SPECIALIST_TYPE_LABEL[item.specialist_type as keyof typeof SPECIALIST_TYPE_LABEL] ?? item.specialist_type }}
       </template>
       <template #cell-category_details="{ item }">
-        <div class="flex flex-wrap gap-1">
+        <div class="flex flex-wrap justify-center gap-1">
           <span v-for="c in item.category_details" :key="c.id" class="badge bg-muted text-ink-2">{{ c.name }}</span>
           <span v-if="!item.category_details.length" class="text-ink-3">—</span>
         </div>
@@ -140,10 +140,16 @@ function portfolioToForm(item: Record<string, any>) {
         <span class="badge" :class="item.is_active ? TONE_CLASS.success : TONE_CLASS.neutral">{{ item.is_active ? 'فعال' : 'غیرفعال' }}</span>
       </template>
       <template #actions="{ item }">
-        <button type="button" class="btn btn-ghost btn-sm" @click="portfolioTarget = item as AdminSpecialist">
-          <Images :size="15" :stroke-width="1.75" aria-hidden="true" />
-          نمونه‌کارها
-        </button>
+        <Hint content="نمونه‌کارها" :delay="150">
+          <button
+            type="button"
+            class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+            aria-label="نمونه‌کارها"
+            @click="portfolioTarget = item as AdminSpecialist"
+          >
+            <Images :size="17" :stroke-width="1.75" aria-hidden="true" />
+          </button>
+        </Hint>
       </template>
     </AdminCrud>
 

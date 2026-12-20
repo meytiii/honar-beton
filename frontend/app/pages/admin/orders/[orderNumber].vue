@@ -373,8 +373,8 @@ function revisionTotal(snapshot: unknown): number | null {
       <!-- items -->
       <section class="mt-4" aria-labelledby="items-title">
         <h2 id="items-title" class="text-base font-bold text-ink">اقلام سفارش</h2>
-        <div class="card mt-3 overflow-x-auto">
-          <table class="w-full min-w-[760px] text-sm">
+        <div class="card mt-3 overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
             <thead class="bg-canvas text-xs text-ink-2">
               <tr>
                 <th scope="col" class="px-4 py-3 text-center font-medium">محصول / واریانت</th>
@@ -436,9 +436,9 @@ function revisionTotal(snapshot: unknown): number | null {
       <!-- payments -->
       <section class="mt-6" aria-labelledby="payments-title">
         <h2 id="payments-title" class="text-base font-bold text-ink">پرداخت‌ها</h2>
-        <div class="card mt-3 overflow-x-auto">
+        <div class="card mt-3 overflow-x-auto lg:overflow-visible">
           <div v-if="!order.payments.length" class="p-6 text-center text-sm text-ink-2">هنوز پرداختی برای این سفارش ثبت نشده است.</div>
-          <table v-else class="w-full min-w-[820px] text-sm">
+          <table v-else class="w-full text-sm">
             <thead class="bg-canvas text-xs text-ink-2">
               <tr>
                 <th scope="col" class="px-4 py-3 text-center font-medium">نوع پرداخت</th>
@@ -542,8 +542,8 @@ function revisionTotal(snapshot: unknown): number | null {
           پس از پذیرش قرارداد، اقلام از دید مشتری قابل حذف نیستند. ویرایش شما در تاریخچه سفارش ثبت می‌شود، مبالغ و مانده را به‌روز می‌کند و نسخه پذیرفته‌شده قرارداد را تغییر نمی‌دهد.
         </p>
         <form class="mt-4 space-y-4" novalidate @submit.prevent="saveRevision">
-          <div class="overflow-x-auto rounded-xl border border-line">
-            <table class="w-full min-w-[640px] text-sm">
+          <div class="overflow-x-auto rounded-xl border border-line lg:overflow-visible">
+            <table class="w-full text-sm">
               <thead class="bg-canvas text-xs text-ink-2">
                 <tr>
                   <th scope="col" class="px-3 py-2.5 text-center font-medium">قلم</th>

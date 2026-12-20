@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronRight } from 'lucide-vue-next'
+import { Banknote, ChevronRight } from 'lucide-vue-next'
 import type { AdminQuoteRequest, QuoteItemRead } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { errorMessage } from '~/services/errors'
@@ -118,44 +118,53 @@ async function submitAnswer() {
         <span class="font-medium text-ink">یادداشت مشتری: </span>{{ quote.customer_note }}
       </p>
 
-      <div class="card mt-4 overflow-x-auto">
-        <table class="w-full min-w-[780px] text-sm">
+      <div class="card mt-4 overflow-x-auto lg:overflow-visible">
+        <table class="w-full text-sm">
           <thead class="bg-canvas text-xs text-ink-2">
             <tr>
-              <th scope="col" class="px-4 py-3 text-center font-medium">محصول / واریانت</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">درخواست مشتری</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">وضعیت</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">قیمت واحد اعلام‌شده</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">اعتبار قیمت</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">عملیات</th>
+              <th scope="col" class="px-3 py-2.5 text-center font-medium">محصول / واریانت</th>
+              <th scope="col" class="px-3 py-2.5 text-center font-medium">درخواست مشتری</th>
+              <th scope="col" class="px-3 py-2.5 text-center font-medium">وضعیت</th>
+              <th scope="col" class="px-3 py-2.5 text-center font-medium">قیمت واحد اعلام‌شده</th>
+              <th scope="col" class="px-3 py-2.5 text-center font-medium">اعتبار قیمت</th>
+              <th scope="col" class="px-3 py-2.5 text-center font-medium">عملیات</th>
             </tr>
           </thead>
           <tbody>
             <tr v-for="item in quote.items" :key="item.id" class="border-t border-line align-middle">
-              <td class="px-4 py-3 text-center">
+              <td class="px-3 py-2.5 text-center">
                 <p class="font-medium text-ink">{{ item.product_name }}</p>
                 <p class="text-xs text-ink-2">{{ item.variant_name }} — <span class="tabular" dir="ltr">{{ item.sku }}</span></p>
               </td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink">{{ formatQty(item.quantity) }} {{ item.sales_unit }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-center">
+              <td class="tabular whitespace-nowrap px-3 py-2.5 text-center text-ink">{{ formatQty(item.quantity) }} {{ item.sales_unit }}</td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-center">
                 <span class="badge" :class="TONE_CLASS[QUOTE_ITEM_STATUS[item.status].tone]">{{ QUOTE_ITEM_STATUS[item.status].label }}</span>
               </td>
-              <td class="px-4 py-3 text-center">
+              <td class="px-3 py-2.5 text-center">
                 <template v-if="item.quoted_unit_price != null">
                   <span class="tabular font-bold text-ink">{{ formatToman(item.quoted_unit_price) }}</span>
                   <span class="block text-xs text-ink-3">برای هر {{ item.sales_unit }}</span>
                 </template>
                 <span v-else class="text-ink-3">—</span>
               </td>
-              <td class="px-4 py-3 text-center text-ink-2">
+              <td class="px-3 py-2.5 text-center text-ink-2">
                 <template v-if="item.expires_at">
                   <span class="tabular">{{ formatDateTime(item.expires_at) }}</span>
                   <CountdownTimer v-if="item.status === 'QUOTED' || item.status === 'ACCEPTED'" :expires-at="item.expires_at" class="mt-1 block text-xs" />
                 </template>
                 <span v-else>—</span>
               </td>
-              <td class="px-4 py-3 text-center">
-                <button v-if="item.status === 'PENDING'" type="button" class="btn btn-primary btn-sm" @click="openAnswer(item)">اعلام قیمت</button>
+              <td class="px-3 py-2.5 text-center">
+                <Hint v-if="item.status === 'PENDING'" content="اعلام قیمت" :delay="150">
+                  <button
+                    type="button"
+                    class="btn btn-primary mx-auto grid h-9 w-9 place-items-center p-0"
+                    aria-label="اعلام قیمت"
+                    @click="openAnswer(item)"
+                  >
+                    <Banknote :size="17" :stroke-width="1.75" aria-hidden="true" />
+                  </button>
+                </Hint>
                 <div v-else-if="item.admin_note" class="mx-auto max-w-[14rem] text-center text-xs leading-6 text-ink-2">
                   <span class="font-medium text-ink">یادداشت: </span>{{ item.admin_note }}
                 </div>

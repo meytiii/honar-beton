@@ -45,6 +45,13 @@ const form = reactive<Row>({})
 const saving = ref(false)
 const formError = ref('')
 const deletingId = ref<string | null>(null)
+const page = ref(1)
+const pageSize = ref(25)
+
+const pagedItems = computed(() => {
+  const start = (page.value - 1) * pageSize.value
+  return items.value.slice(start, start + pageSize.value)
+})
 
 const modalTitle = computed(() => {
   if (mode.value === 'list') return props.title
@@ -204,43 +211,55 @@ async function confirmDelete(item: Row) {
         <button type="button" class="btn btn-outline btn-sm mt-3" @click="load">تلاش دوباره</button>
       </div>
       <p v-else-if="!items.length" class="mt-4 rounded-xl border border-line p-6 text-center text-sm text-ink-2">{{ emptyText }}</p>
-      <div v-else class="mt-4 overflow-x-auto rounded-xl border border-line">
-        <table class="w-full min-w-[560px] text-sm">
-          <thead class="bg-canvas text-xs text-ink-2">
-            <tr>
-              <th v-for="col in columns" :key="col.key" scope="col" class="whitespace-nowrap px-3 py-2 text-center font-medium">{{ col.label }}</th>
-              <th scope="col" class="px-3 py-2 text-center font-medium">عملیات</th>
-            </tr>
-          </thead>
-          <tbody v-auto-animate="{ animations: { add: false } }">
-            <tr v-for="item in items" :key="keyOf(item)" class="border-t border-line align-middle">
-              <td v-for="col in columns" :key="col.key" class="px-3 py-2 text-center align-middle text-ink" :class="col.class">
-                <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>
-              </td>
-              <td class="whitespace-nowrap px-3 py-2 text-center align-middle">
-                <div class="inline-flex items-center justify-center gap-1">
-                  <button type="button" class="btn btn-ghost btn-sm" @click="startEdit(item)">
-                    <Pencil :size="15" :stroke-width="1.75" aria-hidden="true" />
-                    ویرایش
-                  </button>
-                  <HoldConfirmButton
-                    variant="ghost"
-                    label="حذف"
-                    hint-label="برای تأیید نگه دارید"
-                    aria-label="حذف"
-                    :loading="deletingId === keyOf(item)"
-                    :hold-ms="1200"
-                    @confirm="confirmDelete(item)"
-                  >
-                    <template #icon>
-                      <Trash2 :size="15" :stroke-width="1.75" class="shrink-0" />
-                    </template>
-                  </HoldConfirmButton>
-                </div>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else class="mt-4 overflow-hidden rounded-xl border border-line">
+        <div class="overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
+            <thead class="bg-canvas text-xs text-ink-2">
+              <tr>
+                <th v-for="col in columns" :key="col.key" scope="col" class="px-3 py-2 text-center font-medium">{{ col.label }}</th>
+                <th scope="col" class="whitespace-nowrap px-3 py-2 text-center font-medium">عملیات</th>
+              </tr>
+            </thead>
+            <tbody v-auto-animate="{ animations: { add: false } }">
+              <tr v-for="item in pagedItems" :key="keyOf(item)" class="border-t border-line align-middle">
+                <td v-for="col in columns" :key="col.key" class="px-3 py-2 text-center align-middle text-ink" :class="col.class">
+                  <slot :name="`cell-${col.key}`" :item="item">{{ displayText(item, col.key) }}</slot>
+                </td>
+                <td class="whitespace-nowrap px-3 py-2 text-center align-middle">
+                  <div class="inline-flex items-center justify-center gap-0.5">
+                    <Hint content="ویرایش" :delay="150">
+                      <button type="button" class="btn btn-ghost grid h-9 w-9 place-items-center p-0" aria-label="ویرایش" @click="startEdit(item)">
+                        <Pencil :size="17" :stroke-width="1.75" aria-hidden="true" />
+                      </button>
+                    </Hint>
+                    <Hint content="حذف" :delay="150">
+                      <HoldConfirmButton
+                        variant="ghost"
+                        size="icon"
+                        label="حذف"
+                        hint-label="برای تأیید نگه دارید"
+                        aria-label="حذف"
+                        :loading="deletingId === keyOf(item)"
+                        :hold-ms="1200"
+                        @confirm="confirmDelete(item)"
+                      >
+                        <template #icon>
+                          <Trash2 :size="17" :stroke-width="1.75" class="shrink-0" />
+                        </template>
+                      </HoldConfirmButton>
+                    </Hint>
+                  </div>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <AdminPagination
+          v-if="items.length > pageSize || pageSize !== 25"
+          v-model:page="page"
+          v-model:page-size="pageSize"
+          :total="items.length"
+        />
       </div>
     </div>
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ChevronLeft } from 'lucide-vue-next'
+import { Eye } from 'lucide-vue-next'
 import type { OrderList, OrderStatus } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { errorMessage } from '~/services/errors'
@@ -14,6 +14,9 @@ const search = ref('')
 const items = ref<OrderList[]>([])
 const loading = ref(true)
 const error = ref('')
+const page = ref(1)
+const pageSize = ref(25)
+const paged = computed(() => items.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
 const statusOptions = [
   { value: '', label: 'همه وضعیت‌ها' },
@@ -41,10 +44,14 @@ async function load() {
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 watch(search, () => {
+  page.value = 1
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => void load(), 350)
 })
-watch(statusFilter, () => void load())
+watch(statusFilter, () => {
+  page.value = 1
+  void load()
+})
 onMounted(load)
 onBeforeUnmount(() => clearTimeout(searchTimer))
 </script>
@@ -75,40 +82,48 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         <button type="button" class="btn btn-outline btn-sm mt-3" @click="load">تلاش دوباره</button>
       </div>
       <p v-else-if="!items.length" class="p-8 text-center text-sm text-ink-2">سفارشی با این مشخصات پیدا نشد.</p>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[900px] text-sm">
-          <thead class="bg-canvas text-xs text-ink-2">
-            <tr>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">شماره سفارش</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">وضعیت</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">روش تحویل</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">مبلغ کل</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">پرداخت‌شده</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">مانده</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">تاریخ ثبت</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">جزئیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in items" :key="item.id" class="border-t border-line align-middle">
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center font-bold text-ink" dir="ltr">{{ item.order_number }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-center">
-                <span class="badge" :class="TONE_CLASS[ORDER_STATUS[item.status].tone]">{{ ORDER_STATUS[item.status].label }}</span>
-              </td>
-              <td class="whitespace-nowrap px-4 py-3 text-center text-ink">{{ SHIPPING_METHOD_LABEL[item.shipping_method] }}</td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink">{{ formatToman(item.total_amount) }}</td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatToman(item.paid_amount) }}</td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center font-medium text-ink">{{ formatToman(item.remaining_balance) }}</td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDate(item.created_at) }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-center">
-                <NuxtLink :to="`/admin/orders/${item.order_number}`" class="btn btn-ghost btn-sm">
-                  مشاهده
-                  <ChevronLeft :size="15" :stroke-width="1.75" aria-hidden="true" />
-                </NuxtLink>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else>
+        <div class="overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
+            <thead class="bg-canvas text-xs text-ink-2">
+              <tr>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">شماره سفارش</th>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">وضعیت</th>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">روش تحویل</th>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">مبلغ کل</th>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">پرداخت‌شده</th>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">مانده</th>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">تاریخ ثبت</th>
+                <th scope="col" class="px-2.5 py-2.5 text-center font-medium">عملیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in paged" :key="item.id" class="border-t border-line align-middle">
+                <td class="tabular whitespace-nowrap px-2.5 py-2.5 text-center font-bold text-ink" dir="ltr">{{ item.order_number }}</td>
+                <td class="px-2.5 py-2.5 text-center">
+                  <span class="badge" :class="TONE_CLASS[ORDER_STATUS[item.status].tone]">{{ ORDER_STATUS[item.status].label }}</span>
+                </td>
+                <td class="px-2.5 py-2.5 text-center text-ink">{{ SHIPPING_METHOD_LABEL[item.shipping_method] }}</td>
+                <td class="tabular whitespace-nowrap px-2.5 py-2.5 text-center text-ink">{{ formatToman(item.total_amount) }}</td>
+                <td class="tabular whitespace-nowrap px-2.5 py-2.5 text-center text-ink-2">{{ formatToman(item.paid_amount) }}</td>
+                <td class="tabular whitespace-nowrap px-2.5 py-2.5 text-center font-medium text-ink">{{ formatToman(item.remaining_balance) }}</td>
+                <td class="tabular whitespace-nowrap px-2.5 py-2.5 text-center text-ink-2">{{ formatDate(item.created_at) }}</td>
+                <td class="whitespace-nowrap px-2.5 py-2.5 text-center">
+                  <Hint content="مشاهده" :delay="150">
+                    <NuxtLink
+                      :to="`/admin/orders/${item.order_number}`"
+                      class="btn btn-ghost mx-auto grid h-9 w-9 place-items-center p-0"
+                      aria-label="مشاهده"
+                    >
+                      <Eye :size="17" :stroke-width="1.75" aria-hidden="true" />
+                    </NuxtLink>
+                  </Hint>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <AdminPagination v-model:page="page" v-model:page-size="pageSize" :total="items.length" />
       </div>
     </div>
   </div>

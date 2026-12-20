@@ -204,10 +204,16 @@ function onVariantsChanged() {
         <span class="tabular text-ink-2">{{ formatDate(item.updated_at) }}</span>
       </template>
       <template #actions="{ item }">
-        <button type="button" class="btn btn-ghost btn-sm" @click="variantTarget = item as AdminProduct">
-          <Layers :size="15" :stroke-width="1.75" aria-hidden="true" />
-          واریانت‌ها
-        </button>
+        <Hint content="واریانت‌ها" :delay="150">
+          <button
+            type="button"
+            class="btn btn-ghost grid h-9 w-9 place-items-center p-0"
+            aria-label="واریانت‌ها"
+            @click="variantTarget = item as AdminProduct"
+          >
+            <Layers :size="17" :stroke-width="1.75" aria-hidden="true" />
+          </button>
+        </Hint>
       </template>
     </AdminCrud>
 

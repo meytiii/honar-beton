@@ -1,11 +1,15 @@
 <script setup lang="ts">
-import { ArrowDown, ArrowUp, ChevronsUpDown, Pencil, Plus, SlidersHorizontal, Trash2 } from 'lucide-vue-next'
+import { ArrowDown, ArrowUp, ChevronsUpDown, Filter, Pencil, Plus, SlidersHorizontal, Trash2, X } from 'lucide-vue-next'
 import { useQueryClient } from '@tanstack/vue-query'
 import {
   getCoreRowModel,
+  getFilteredRowModel,
+  getPaginationRowModel,
   getSortedRowModel,
   useVueTable,
   type ColumnDef,
+  type ColumnFiltersState,
+  type PaginationState,
   type SortingState,
   type VisibilityState,
 } from '@tanstack/vue-table'
@@ -48,7 +52,7 @@ const props = withDefaults(
     rowKey: 'id',
     removeLabel: 'حذف',
     removeBusyLabel: 'در حال حذف…',
-    iconOnlyActions: false,
+    iconOnlyActions: true,
   },
 )
 
@@ -77,10 +81,21 @@ async function load() {
 onMounted(load)
 defineExpose({ reload: load })
 
+function flattenValue(v: unknown): string {
+  if (v === null || v === undefined || v === '') return ''
+  if (typeof v === 'boolean') return v ? 'فعال بله yes true' : 'غیرفعال خیر no false'
+  if (Array.isArray(v)) return v.map(flattenValue).filter(Boolean).join(' ')
+  if (typeof v === 'object') {
+    const obj = v as Record<string, unknown>
+    return [obj.name, obj.full_name, obj.title, obj.slug, obj.label].map(flattenValue).filter(Boolean).join(' ')
+  }
+  return String(v)
+}
+
 const filtered = computed(() => {
   const q = search.value.trim().toLowerCase()
   if (!q) return items.value
-  return items.value.filter((item) => props.columns.some((c) => String(item[c.key] ?? '').toLowerCase().includes(q)))
+  return items.value.filter((item) => props.columns.some((c) => flattenValue(item[c.key]).toLowerCase().includes(q)))
 })
 
 const hasActions = computed(() => Boolean(props.remove || (props.update && props.fields.length) || slots.actions))
@@ -99,7 +114,7 @@ function displayText(item: Row, key: string): string {
   return String(v)
 }
 
-// ----- table (sorting + column visibility on @tanstack/vue-table) -----
+// ----- table (sorting + column filters + pagination + column visibility on @tanstack/vue-table) -----
 function compareValues(a: unknown, b: unknown): number {
   if (a === b) return 0
   const emptyA = a === null || a === undefined || a === ''
@@ -107,7 +122,7 @@ function compareValues(a: unknown, b: unknown): number {
   if (emptyA) return 1
   if (emptyB) return -1
   if (typeof a === 'number' && typeof b === 'number') return a - b
-  return String(a).localeCompare(String(b), 'fa', { numeric: true })
+  return flattenValue(a).localeCompare(flattenValue(b), 'fa', { numeric: true })
 }
 
 const columnDefs = computed<ColumnDef<Row, unknown>[]>(() =>
@@ -117,11 +132,21 @@ const columnDefs = computed<ColumnDef<Row, unknown>[]>(() =>
     header: col.label,
     meta: { class: col.class },
     sortingFn: (a, b, columnId) => compareValues(a.getValue(columnId), b.getValue(columnId)),
+    filterFn: (row, columnId, filterValue) => {
+      const needle = String(filterValue ?? '').trim().toLowerCase()
+      if (!needle) return true
+      return flattenValue(row.getValue(columnId)).toLowerCase().includes(needle)
+    },
   })),
 )
 
 const sorting = ref<SortingState>([])
+const columnFilters = ref<ColumnFiltersState>([])
 const columnVisibility = ref<VisibilityState>({})
+const pagination = ref<PaginationState>({ pageIndex: 0, pageSize: 25 })
+const filtersOpen = ref(false)
+
+const activeFilterCount = computed(() => columnFilters.value.filter((f) => String(f.value ?? '').trim().length > 0).length)
 
 const table = useVueTable({
   get data() {
@@ -132,22 +157,43 @@ const table = useVueTable({
   },
   getRowId: (row, index) => keyOf(row) || String(index),
   get state() {
-    return { sorting: sorting.value, columnVisibility: columnVisibility.value }
+    return {
+      sorting: sorting.value,
+      columnFilters: columnFilters.value,
+      columnVisibility: columnVisibility.value,
+      pagination: pagination.value,
+    }
   },
   onSortingChange: (updater) => {
     sorting.value = typeof updater === 'function' ? updater(sorting.value) : updater
   },
+  onColumnFiltersChange: (updater) => {
+    columnFilters.value = typeof updater === 'function' ? updater(columnFilters.value) : updater
+    pagination.value = { ...pagination.value, pageIndex: 0 }
+  },
   onColumnVisibilityChange: (updater) => {
     columnVisibility.value = typeof updater === 'function' ? updater(columnVisibility.value) : updater
   },
+  onPaginationChange: (updater) => {
+    pagination.value = typeof updater === 'function' ? updater(pagination.value) : updater
+  },
   getCoreRowModel: getCoreRowModel(),
+  getFilteredRowModel: getFilteredRowModel(),
   getSortedRowModel: getSortedRowModel(),
+  getPaginationRowModel: getPaginationRowModel(),
 })
 
-// Reading the controlled refs keeps these computed props reactive to sort/visibility changes.
+// Reading the controlled refs keeps these computed props reactive to sort/filter/pagination/visibility changes.
+const filteredCount = computed(() => {
+  void columnFilters.value
+  void filtered.value
+  return table.getFilteredRowModel().rows.length
+})
 const rows = computed(() => {
   void sorting.value
+  void columnFilters.value
   void columnVisibility.value
+  void pagination.value
   void filtered.value
   return table.getRowModel().rows
 })
@@ -158,6 +204,38 @@ const headers = computed(() => {
   return table.getHeaderGroups()[0]?.headers ?? []
 })
 
+const currentPage = computed({
+  get: () => pagination.value.pageIndex + 1,
+  set: (p: number) => {
+    pagination.value = { ...pagination.value, pageIndex: Math.max(0, p - 1) }
+  },
+})
+
+const currentPageSize = computed({
+  get: () => pagination.value.pageSize,
+  set: (s: number) => {
+    pagination.value = { pageIndex: 0, pageSize: s }
+  },
+})
+
+watch(search, () => {
+  pagination.value = { ...pagination.value, pageIndex: 0 }
+})
+
+function setColumnFilter(id: string, value: string) {
+  table.getColumn(id)?.setFilterValue(value || undefined)
+}
+
+function getColumnFilterValue(id: string): string {
+  return String(table.getColumn(id)?.getFilterValue() ?? '')
+}
+
+function clearAllFilters() {
+  columnFilters.value = []
+  search.value = ''
+  pagination.value = { ...pagination.value, pageIndex: 0 }
+}
+
 function columnClass(cell: { column: { columnDef: { meta?: unknown } } }): string | undefined {
   return (cell.column.columnDef.meta as { class?: string } | undefined)?.class
 }
@@ -166,28 +244,6 @@ function ariaSort(header: { column: { getIsSorted: () => false | 'asc' | 'desc' 
   const dir = header.column.getIsSorted()
   return dir === 'asc' ? 'ascending' : dir === 'desc' ? 'descending' : 'none'
 }
-
-// Horizontal scroll shadow cues (RTL scrollLeft is negative in Chromium/Firefox).
-const scrollEl = ref<HTMLElement | null>(null)
-const atStart = ref(true)
-const atEnd = ref(true)
-function updateScroll() {
-  const el = scrollEl.value
-  if (!el) return
-  const max = Math.max(0, el.scrollWidth - el.clientWidth)
-  const pos = Math.abs(el.scrollLeft)
-  atStart.value = pos <= 2
-  atEnd.value = max - pos <= 2
-}
-onMounted(() => window.addEventListener('resize', updateScroll))
-onBeforeUnmount(() => window.removeEventListener('resize', updateScroll))
-watch(
-  [() => rows.value.length, loading, error],
-  () => {
-    void nextTick(updateScroll)
-  },
-  { flush: 'post' },
-)
 
 // ----- create / edit modal -----
 const modalOpen = ref(false)
@@ -315,6 +371,20 @@ async function removeItem(item: Row) {
       <div class="flex flex-wrap items-center gap-2">
         <slot name="toolbar" />
         <RefreshButton :refresh="load" />
+        <button
+          v-if="columns.length > 1 && !loading && !error"
+          type="button"
+          class="btn btn-outline btn-sm"
+          :class="filtersOpen || activeFilterCount ? 'border-brand bg-brand-tint text-brand' : ''"
+          :aria-expanded="filtersOpen"
+          @click="filtersOpen = !filtersOpen"
+        >
+          <Filter :size="15" :stroke-width="1.75" aria-hidden="true" />
+          فیلتر ستون‌ها
+          <span v-if="activeFilterCount" class="tabular rounded-full bg-brand px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+            {{ toFaDigits(activeFilterCount) }}
+          </span>
+        </button>
         <details v-if="columns.length > 1 && !loading && !error" class="relative">
           <summary class="btn btn-outline btn-sm cursor-pointer list-none">
             <SlidersHorizontal :size="15" :stroke-width="1.75" aria-hidden="true" />
@@ -349,6 +419,31 @@ async function removeItem(item: Row) {
 
     <SearchBox v-if="searchable" v-model="search" :id-prefix="`${uid}-search`" label="جست‌وجو در فهرست" class="mt-4" />
 
+    <div
+      v-if="filtersOpen && !loading && !error"
+      class="card mt-3 grid grid-cols-[repeat(auto-fit,minmax(160px,1fr))] gap-2.5 p-3"
+    >
+      <div v-for="col in headers" :key="`filter-${col.id}`">
+        <label :for="`${uid}-filter-${col.id}`" class="mb-1 block text-xs font-medium text-ink-2">
+          {{ col.column.columnDef.header }}
+        </label>
+        <input
+          :id="`${uid}-filter-${col.id}`"
+          type="text"
+          class="input h-9 text-xs"
+          :value="getColumnFilterValue(col.id)"
+          :placeholder="`فیلتر ${col.column.columnDef.header}…`"
+          @input="setColumnFilter(col.id, ($event.target as HTMLInputElement).value)"
+        />
+      </div>
+      <div v-if="activeFilterCount || search.trim()" class="flex items-end">
+        <button type="button" class="btn btn-ghost btn-sm text-xs" @click="clearAllFilters">
+          <X :size="14" :stroke-width="1.75" aria-hidden="true" />
+          پاک کردن فیلترها
+        </button>
+      </div>
+    </div>
+
     <div class="card mt-4 overflow-hidden">
       <div v-if="loading" class="space-y-3 p-5" aria-hidden="true">
         <div v-for="n in 4" :key="n" class="h-9 rounded skeleton-shimmer" />
@@ -357,45 +452,45 @@ async function removeItem(item: Row) {
         <p class="text-sm text-danger" role="alert">{{ error }}</p>
         <button type="button" class="btn btn-outline btn-sm mt-3" @click="load">تلاش دوباره</button>
       </div>
-      <p v-else-if="!rows.length" class="p-8 text-center text-sm text-ink-2">
-        {{ items.length ? 'موردی با این جست‌وجو پیدا نشد.' : emptyText }}
+      <p v-else-if="!filteredCount" class="p-8 text-center text-sm text-ink-2">
+        {{ items.length ? 'موردی با این جست‌وجو یا فیلتر پیدا نشد.' : emptyText }}
       </p>
-      <div v-else class="relative">
-        <div ref="scrollEl" class="max-h-[70vh] overflow-auto" @scroll.passive="updateScroll">
-          <table class="w-full min-w-[640px] text-sm">
-            <thead class="sticky top-0 z-10 bg-canvas text-xs text-ink-2 shadow-[inset_0_-1px_0_var(--color-line)]">
+      <div v-else>
+        <div class="overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
+            <thead class="bg-canvas text-xs text-ink-2 shadow-[inset_0_-1px_0_var(--color-line)]">
               <tr>
                 <th
                   v-for="header in headers"
                   :key="header.id"
                   scope="col"
-                  class="whitespace-nowrap px-4 py-3 text-center font-medium"
+                  class="px-2.5 py-2.5 text-center font-medium"
                   :aria-sort="ariaSort(header)"
                 >
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1.5 rounded-md px-1 py-0.5 transition-colors hover:text-ink"
+                    class="inline-flex items-center justify-center gap-1 rounded-md px-1 py-0.5 transition-colors hover:text-ink"
                     @click="header.column.getToggleSortingHandler()?.($event)"
                   >
                     {{ header.column.columnDef.header }}
                     <ArrowUp
                       v-if="header.column.getIsSorted() === 'asc'"
-                      :size="14"
+                      :size="13"
                       :stroke-width="2"
-                      class="text-brand"
+                      class="shrink-0 text-brand"
                       aria-hidden="true"
                     />
                     <ArrowDown
                       v-else-if="header.column.getIsSorted() === 'desc'"
-                      :size="14"
+                      :size="13"
                       :stroke-width="2"
-                      class="text-brand"
+                      class="shrink-0 text-brand"
                       aria-hidden="true"
                     />
-                    <ChevronsUpDown v-else :size="14" :stroke-width="1.75" class="text-ink-3" aria-hidden="true" />
+                    <ChevronsUpDown v-else :size="13" :stroke-width="1.75" class="shrink-0 text-ink-3" aria-hidden="true" />
                   </button>
                 </th>
-                <th v-if="hasActions" scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">عملیات</th>
+                <th v-if="hasActions" scope="col" class="whitespace-nowrap px-2.5 py-2.5 text-center font-medium">عملیات</th>
               </tr>
             </thead>
             <tbody v-auto-animate="{ animations: { add: false } }">
@@ -403,13 +498,13 @@ async function removeItem(item: Row) {
                 <td
                   v-for="cell in row.getVisibleCells()"
                   :key="cell.id"
-                  class="px-4 py-3 text-center align-middle text-ink"
+                  class="px-2.5 py-2.5 text-center align-middle text-ink"
                   :class="columnClass(cell)"
                 >
                   <slot :name="`cell-${cell.column.id}`" :item="row.original">{{ displayText(row.original, cell.column.id) }}</slot>
                 </td>
-                <td v-if="hasActions" class="whitespace-nowrap px-4 py-3 text-center align-middle">
-                  <div class="inline-flex items-center justify-center gap-1">
+                <td v-if="hasActions" class="whitespace-nowrap px-2.5 py-2.5 text-center align-middle">
+                  <div class="inline-flex items-center justify-center gap-0.5">
                     <slot name="actions" :item="row.original" />
                     <template v-if="iconOnlyActions">
                       <Hint v-if="update && fields.length" content="ویرایش" :delay="150">
@@ -467,16 +562,7 @@ async function removeItem(item: Row) {
             </tbody>
           </table>
         </div>
-        <div
-          v-if="!atStart"
-          class="pointer-events-none absolute inset-y-0 start-0 z-20 w-6 bg-gradient-to-l from-brand-dark/10 to-transparent"
-          aria-hidden="true"
-        />
-        <div
-          v-if="!atEnd"
-          class="pointer-events-none absolute inset-y-0 end-0 z-20 w-6 bg-gradient-to-r from-brand-dark/10 to-transparent"
-          aria-hidden="true"
-        />
+        <AdminPagination v-model:page="currentPage" v-model:page-size="currentPageSize" :total="filteredCount" />
       </div>
     </div>
 

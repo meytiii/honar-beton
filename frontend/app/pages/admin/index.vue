@@ -156,8 +156,8 @@ onMounted(() => {
           </div>
         </div>
 
-        <div v-if="overview.payments.by_type.length" class="card mt-3 overflow-x-auto">
-          <table class="w-full min-w-[520px] text-sm">
+        <div v-if="overview.payments.by_type.length" class="card mt-3 overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
             <thead class="bg-canvas text-xs text-ink-2">
               <tr>
                 <th scope="col" class="px-4 py-3 text-center font-medium">نوع پرداخت</th>

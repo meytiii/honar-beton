@@ -15,6 +15,9 @@ const items = ref<AdminTeamServiceLead[]>([])
 const loading = ref(true)
 const error = ref('')
 const updatingId = ref<string | null>(null)
+const page = ref(1)
+const pageSize = ref(25)
+const paged = computed(() => items.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
 
 const statusOptions = [
   { value: '', label: 'همه وضعیت‌ها' },
@@ -63,10 +66,14 @@ async function changeStatus(item: AdminTeamServiceLead, value: string | number |
 
 let searchTimer: ReturnType<typeof setTimeout> | undefined
 watch(search, () => {
+  page.value = 1
   clearTimeout(searchTimer)
   searchTimer = setTimeout(() => void load(), 350)
 })
-watch(statusFilter, () => void load())
+watch(statusFilter, () => {
+  page.value = 1
+  void load()
+})
 onMounted(load)
 onBeforeUnmount(() => clearTimeout(searchTimer))
 </script>
@@ -95,52 +102,55 @@ onBeforeUnmount(() => clearTimeout(searchTimer))
         <button type="button" class="btn btn-outline btn-sm mt-3" @click="load">تلاش دوباره</button>
       </div>
       <p v-else-if="!items.length" class="p-8 text-center text-sm text-ink-2">درخواستی با این مشخصات ثبت نشده است.</p>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[860px] text-sm">
-          <thead class="bg-canvas text-xs text-ink-2">
-            <tr>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">کد پیگیری</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">متقاضی</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">نوع خدمت</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">شهر / متراژ</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">توضیحات</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">تاریخ ثبت</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">وضعیت</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="item in items" :key="item.id" class="border-t border-line align-middle">
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center font-bold text-ink">{{ item.tracking_code }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-center">
-                <p class="font-medium text-ink">{{ item.user.full_name || '—' }}</p>
-                <p class="tabular mt-0.5 text-xs text-ink-3" dir="ltr">{{ displayPhone(item.user.phone_number) }}</p>
-              </td>
-              <td class="whitespace-nowrap px-4 py-3 text-center text-ink">{{ item.service_type }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-center text-ink">
-                {{ item.project_city }}
-                <span class="tabular block text-xs text-ink-3">{{ formatQty(item.area_sqm) }} مترمربع</span>
-              </td>
-              <td class="max-w-xs px-4 py-3 text-center text-ink-2">
-                <p class="mx-auto line-clamp-3 leading-6">{{ item.description || '—' }}</p>
-              </td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDate(item.created_at) }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-center">
-                <div class="mx-auto w-36">
-                  <AnimatedDropdown
-                    :model-value="item.status"
-                    :options="rowStatusOptions"
-                    size="sm"
-                    :disabled="updatingId === item.id"
-                    :label="`تغییر وضعیت درخواست ${item.tracking_code}`"
-                    block
-                    @update:model-value="changeStatus(item, $event)"
-                  />
-                </div>
-                <span class="badge mt-1.5" :class="TONE_CLASS[LEAD_STATUS[item.status].tone]">{{ LEAD_STATUS[item.status].label }}</span>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else>
+        <div class="overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
+            <thead class="bg-canvas text-xs text-ink-2">
+              <tr>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">کد پیگیری</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">متقاضی</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">نوع خدمت</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">شهر / متراژ</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">توضیحات</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">تاریخ ثبت</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">وضعیت</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="item in paged" :key="item.id" class="border-t border-line align-middle">
+                <td class="tabular whitespace-nowrap px-3 py-2.5 text-center font-bold text-ink">{{ item.tracking_code }}</td>
+                <td class="px-3 py-2.5 text-center">
+                  <p class="font-medium text-ink">{{ item.user.full_name || '—' }}</p>
+                  <p class="tabular mt-0.5 text-xs text-ink-3" dir="ltr">{{ displayPhone(item.user.phone_number) }}</p>
+                </td>
+                <td class="px-3 py-2.5 text-center text-ink">{{ item.service_type }}</td>
+                <td class="px-3 py-2.5 text-center text-ink">
+                  {{ item.project_city }}
+                  <span class="tabular block text-xs text-ink-3">{{ formatQty(item.area_sqm) }} مترمربع</span>
+                </td>
+                <td class="max-w-[14rem] px-3 py-2.5 text-center text-ink-2">
+                  <p class="mx-auto line-clamp-3 leading-6">{{ item.description || '—' }}</p>
+                </td>
+                <td class="tabular whitespace-nowrap px-3 py-2.5 text-center text-ink-2">{{ formatDate(item.created_at) }}</td>
+                <td class="px-3 py-2.5 text-center">
+                  <div class="mx-auto w-32">
+                    <AnimatedDropdown
+                      :model-value="item.status"
+                      :options="rowStatusOptions"
+                      size="sm"
+                      :disabled="updatingId === item.id"
+                      :label="`تغییر وضعیت درخواست ${item.tracking_code}`"
+                      block
+                      @update:model-value="changeStatus(item, $event)"
+                    />
+                  </div>
+                  <span class="badge mt-1.5" :class="TONE_CLASS[LEAD_STATUS[item.status].tone]">{{ LEAD_STATUS[item.status].label }}</span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <AdminPagination v-model:page="page" v-model:page-size="pageSize" :total="items.length" />
       </div>
     </div>
   </div>

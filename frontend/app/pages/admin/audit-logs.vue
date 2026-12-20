@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Eye } from 'lucide-vue-next'
 import type { AuditLog } from '~/types/api'
 import * as adminApi from '~/services/admin'
 import { errorMessage } from '~/services/errors'
@@ -12,6 +13,8 @@ const loading = ref(true)
 const error = ref('')
 const search = ref('')
 const selected = ref<AuditLog | null>(null)
+const page = ref(1)
+const pageSize = ref(25)
 
 async function load() {
   if (!can('audit_logs.view')) {
@@ -40,6 +43,10 @@ const filtered = computed(() => {
       .includes(q),
   )
 })
+const paged = computed(() => filtered.value.slice((page.value - 1) * pageSize.value, page.value * pageSize.value))
+watch(search, () => {
+  page.value = 1
+})
 </script>
 
 <template>
@@ -62,32 +69,44 @@ const filtered = computed(() => {
         <button type="button" class="btn btn-outline btn-sm mt-3" @click="load">تلاش دوباره</button>
       </div>
       <p v-else-if="!filtered.length" class="p-8 text-center text-sm text-ink-2">رخدادی با این مشخصات ثبت نشده است.</p>
-      <div v-else class="overflow-x-auto">
-        <table class="w-full min-w-[760px] text-sm">
-          <thead class="bg-canvas text-xs text-ink-2">
-            <tr>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">زمان</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">کاربر</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">عملیات</th>
-              <th scope="col" class="whitespace-nowrap px-4 py-3 text-center font-medium">موجودیت</th>
-              <th scope="col" class="px-4 py-3 text-center font-medium">جزئیات</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr v-for="log in filtered" :key="log.id" class="border-t border-line align-middle">
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink-2">{{ formatDateTime(log.created_at) }}</td>
-              <td class="tabular whitespace-nowrap px-4 py-3 text-center text-ink" dir="ltr">{{ displayPhone(log.actor_phone) }}</td>
-              <td class="whitespace-nowrap px-4 py-3 text-center font-medium text-ink" dir="ltr">{{ log.action }}</td>
-              <td class="px-4 py-3 text-center text-ink-2">
-                <span dir="ltr">{{ log.entity_type }}</span>
-                <span class="tabular block text-xs text-ink-3" dir="ltr">{{ log.entity_id }}</span>
-              </td>
-              <td class="whitespace-nowrap px-4 py-3 text-center">
-                <button type="button" class="btn btn-ghost btn-sm" @click="selected = log">مشاهده تغییرات</button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+      <div v-else>
+        <div class="overflow-x-auto lg:overflow-visible">
+          <table class="w-full text-sm">
+            <thead class="bg-canvas text-xs text-ink-2">
+              <tr>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">زمان</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">کاربر</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">عملیات</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">موجودیت</th>
+                <th scope="col" class="px-3 py-2.5 text-center font-medium">جزئیات</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="log in paged" :key="log.id" class="border-t border-line align-middle">
+                <td class="tabular whitespace-nowrap px-3 py-2.5 text-center text-ink-2">{{ formatDateTime(log.created_at) }}</td>
+                <td class="tabular whitespace-nowrap px-3 py-2.5 text-center text-ink" dir="ltr">{{ displayPhone(log.actor_phone) }}</td>
+                <td class="px-3 py-2.5 text-center font-medium text-ink" dir="ltr">{{ log.action }}</td>
+                <td class="px-3 py-2.5 text-center text-ink-2">
+                  <span dir="ltr">{{ log.entity_type }}</span>
+                  <span class="tabular block break-all text-xs text-ink-3" dir="ltr">{{ log.entity_id }}</span>
+                </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-center">
+                  <Hint content="مشاهده تغییرات" :delay="150">
+                    <button
+                      type="button"
+                      class="btn btn-ghost grid h-9 w-9 place-items-center p-0 mx-auto"
+                      aria-label="مشاهده تغییرات"
+                      @click="selected = log"
+                    >
+                      <Eye :size="17" :stroke-width="1.75" aria-hidden="true" />
+                    </button>
+                  </Hint>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <AdminPagination v-model:page="page" v-model:page-size="pageSize" :total="filtered.length" />
       </div>
     </div>
 
