@@ -38,7 +38,7 @@ function logout() {
 </script>
 
 <template>
-  <div class="flex min-h-svh flex-col">
+  <div class="flex min-h-svh flex-col min-[1340px]:pe-[60px]">
     <AppHeader />
     <main id="main" class="flex-1">
       <div class="container-page py-6 lg:py-8">

@@ -12,6 +12,7 @@ const ui = useUiStore()
 
 const searchOpen = ref(false)
 const mobileOpen = ref(false)
+const reducedMotion = ref(false)
 const headerHidden = ref(false)
 let hideTrigger: { kill: () => void } | null = null
 const navRef = ref<HTMLElement | null>(null)
@@ -100,6 +101,7 @@ watch(
 )
 
 onMounted(() => {
+  reducedMotion.value = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('resize', measureIndicator)
   if (auth.isAuthenticated) void cart.fetchCart()
@@ -269,16 +271,21 @@ async function trackHeader() {
         <Motion
           key="menu-panel"
           as="aside"
-          class="fixed inset-y-0 start-0 z-[60] flex w-[88%] max-w-sm flex-col bg-surface shadow-sheet lg:hidden"
+          class="fixed inset-0 z-[60] flex w-full flex-col bg-surface lg:hidden"
           role="dialog"
           aria-modal="true"
           aria-label="منوی ناوبری"
-          :initial="{ x: '100%' }"
-          :animate="{ x: 0 }"
-          :exit="{ x: '100%' }"
-          :transition="{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }"
+          :initial="reducedMotion ? false : { x: '100%', opacity: 0 }"
+          :animate="{ x: 0, opacity: 1 }"
+          :exit="reducedMotion ? { opacity: 0, transition: { duration: 0 } } : { x: '100%', opacity: 0 }"
+          :transition="{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }"
         >
-          <div class="relative flex h-[72px] shrink-0 items-center gap-2 overflow-hidden border-b border-brand-dark-2 bg-[#112c39] ps-4 pe-2.5 text-white">
+          <Motion
+            class="relative flex h-[72px] shrink-0 items-center gap-2 overflow-hidden border-b border-brand-dark-2 bg-[#112c39] ps-4 pe-2.5 text-white"
+            :initial="reducedMotion ? false : { opacity: 0, y: -12 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :transition="{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.08 }"
+          >
             <AppLogo variant="light" class="relative z-10 shrink-0" />
             <div class="flex h-full min-w-0 flex-1 items-end justify-end overflow-hidden" aria-hidden="true">
               <div class="relative aspect-[2.08/1] max-h-full w-full overflow-hidden">
@@ -299,14 +306,27 @@ async function trackHeader() {
             >
               <X :size="20" :stroke-width="1.75" aria-hidden="true" />
             </button>
-          </div>
+          </Motion>
 
           <div class="flex-1 overflow-y-auto px-5 py-5">
-            <HeaderSearch id-prefix="mobile-search" variant="light" panel-width="full" @navigate="mobileOpen = false" />
+            <Motion
+              :initial="reducedMotion ? false : { opacity: 0, y: 14 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.14 }"
+            >
+              <HeaderSearch id-prefix="mobile-search" variant="light" panel-width="full" @navigate="mobileOpen = false" />
+            </Motion>
 
             <nav aria-label="ناوبری موبایل" class="mt-4">
               <ul class="divide-y divide-line">
-                <li v-for="item in navItems" :key="item.to">
+                <Motion
+                  v-for="(item, i) in navItems"
+                  :key="item.to"
+                  as="li"
+                  :initial="reducedMotion ? false : { opacity: 0, x: 28 }"
+                  :animate="{ opacity: 1, x: 0 }"
+                  :transition="{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.18 + i * 0.05 }"
+                >
                   <NuxtLink
                     :to="item.to"
                     class="flex items-center justify-between py-3 text-[15px] font-medium transition-colors"
@@ -326,12 +346,17 @@ async function trackHeader() {
                     </span>
                     <span v-if="isActive(item.to)" class="h-1.5 w-1.5 rounded-full bg-mint" aria-hidden="true" />
                   </NuxtLink>
-                </li>
+                </Motion>
               </ul>
             </nav>
           </div>
 
-          <div class="border-t border-line p-5">
+          <Motion
+            class="border-t border-line p-5"
+            :initial="reducedMotion ? false : { opacity: 0, y: 18 }"
+            :animate="{ opacity: 1, y: 0 }"
+            :transition="{ duration: 0.4, ease: [0.22, 1, 0.36, 1], delay: 0.18 + navItems.length * 0.05 + 0.06 }"
+          >
             <button type="button" class="btn btn-block" :class="auth.isAuthenticated ? 'btn-outline' : 'btn-primary'" @click="openMobileAccount">
               <LayoutDashboard v-if="auth.isAuthenticated" :size="18" :stroke-width="1.75" aria-hidden="true" />
               <UserRound v-else :size="18" :stroke-width="1.75" aria-hidden="true" />
@@ -351,7 +376,7 @@ async function trackHeader() {
               <LogOut :size="18" :stroke-width="1.75" aria-hidden="true" />
               خروج از حساب
             </button>
-          </div>
+          </Motion>
         </Motion>
       </template>
     </AnimatePresence>
